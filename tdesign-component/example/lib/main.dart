@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-// 示例依赖主包的日志回调。
+// The example forwards package logs to its own log printer.
 // ignore: implementation_imports
 import 'package:tdesign_flutter/src/util/log.dart';
 import 'package:tdesign_flutter/tdesign_flutter.dart';
