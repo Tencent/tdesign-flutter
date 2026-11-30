@@ -49,11 +49,12 @@ class TCupertinoActivityIndicator extends StatefulWidget {
   final int duration;
 
   @override
-  TCupertinoActivityIndicatorState createState() =>
-      TCupertinoActivityIndicatorState();
+  // ignore: library_private_types_in_public_api
+  _TCupertinoActivityIndicatorState createState() =>
+      _TCupertinoActivityIndicatorState();
 }
 
-class TCupertinoActivityIndicatorState
+class _TCupertinoActivityIndicatorState
     extends State<TCupertinoActivityIndicator>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
@@ -74,8 +75,7 @@ class TCupertinoActivityIndicatorState
   @override
   void didUpdateWidget(TCupertinoActivityIndicator oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.animating != oldWidget.animating ||
-        widget.duration != oldWidget.duration) {
+    if (widget.animating != oldWidget.animating || widget.duration != oldWidget.duration) {
       if (!widget.animating) {
         _controller.stop();
       } else {
@@ -99,8 +99,7 @@ class TCupertinoActivityIndicatorState
       child: CustomPaint(
         painter: _CupertinoActivityIndicatorPainter(
           position: _controller,
-          activeColor:
-              widget.activeColor ?? context.tTheme.textColorPlaceholder,
+          activeColor: widget.activeColor ?? context.tTheme.textColorPlaceholder,
           radius: widget.radius,
           progress: widget.progress,
         ),
@@ -137,15 +136,15 @@ class _CupertinoActivityIndicatorPainter extends CustomPainter {
     required this.activeColor,
     required this.radius,
     required this.progress,
-  }) : tickFundamentalRRect = RRect.fromLTRBXY(
-         -radius / _kDefaultIndicatorRadius,
-         -radius / 3.0,
-         radius / _kDefaultIndicatorRadius,
-         -radius,
-         radius / _kDefaultIndicatorRadius,
-         radius / _kDefaultIndicatorRadius,
-       ),
-       super(repaint: position);
+  })  : tickFundamentalRRect = RRect.fromLTRBXY(
+          -radius / _kDefaultIndicatorRadius,
+          -radius / 3.0,
+          radius / _kDefaultIndicatorRadius,
+          -radius,
+          radius / _kDefaultIndicatorRadius,
+          radius / _kDefaultIndicatorRadius,
+        ),
+        super(repaint: position);
 
   final Animation<double> position;
   final Color activeColor;
@@ -166,9 +165,8 @@ class _CupertinoActivityIndicatorPainter extends CustomPainter {
 
     for (var i = 0; i < tickCount * progress; ++i) {
       final t = (i - activeTick) % tickCount;
-      paint.color = activeColor.withAlpha(
-        progress < 1 ? _partiallyRevealedAlpha : _kAlphaValues[t],
-      );
+      paint.color = activeColor
+          .withAlpha(progress < 1 ? _partiallyRevealedAlpha : _kAlphaValues[t]);
       canvas.drawRRect(tickFundamentalRRect, paint);
       canvas.rotate(_kTwoPI / tickCount);
     }

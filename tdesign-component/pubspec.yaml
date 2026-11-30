@@ -39,6 +39,7 @@ dev_dependencies:
   analyzer: ^7.4.0
   path: ^1.9.1
   flutter_lints: ^6.0.0
+  markdown: ^7.1.1
   flutter_test:
     sdk: flutter
   image_picker_platform_interface: 2.11.1

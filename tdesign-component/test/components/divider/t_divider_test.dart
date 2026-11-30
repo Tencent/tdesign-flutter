@@ -25,10 +25,7 @@ void main() {
 
   /// 用 TTheme 包裹以提供基础 Token
   Widget wrapWithTheme(Widget child, {TDividerThemeData? dividerTheme}) {
-    final themeExtensions = <ThemeExtension>[
-      // ignore: use_null_aware_elements
-      if (dividerTheme != null) dividerTheme,
-    ];
+    final themeExtensions = <ThemeExtension>[?dividerTheme];
     // 注意：必须通过 MaterialApp.theme 传递 extensions，
     // 用外层 Theme 包 MaterialApp 会被 MaterialApp 默认 ThemeData.light() 覆盖，导致 extension 丢失。
     return MaterialApp(

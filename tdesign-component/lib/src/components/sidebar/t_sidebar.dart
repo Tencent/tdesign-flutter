@@ -132,7 +132,8 @@ class _TSideBarState extends State<TSideBar> {
         return;
       }
       final resolved = item.key.currentContext;
-      if (resolved != null && resolved.mounted) {
+      if (resolved != null) {
+        // ignore: use_build_context_synchronously
         await _ensureItemVisible(resolved);
         return;
       }

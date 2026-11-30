@@ -584,15 +584,19 @@ class TRadioGroup<T> extends StatelessWidget {
   Widget _buildOptions(BuildContext context) {
     final options = _options!;
     if (_variant == TRadioVariant.card) {
+      final cardDirection = _direction;
+      final cardColumns = _columns;
+      // 先构建卡片项，再读取副标题状态，保持原有求值顺序。
+      final cardChildren = List<Widget>.generate(options.length, (index) {
+        return _buildItem(context, options[index], index);
+      });
       return TSelectionCardGroupLayout(
-        direction: _direction,
-        columns: _columns,
+        direction: cardDirection,
+        columns: cardColumns,
         itemHasSubtitles: [
           for (final option in options) option.subTitle?.isNotEmpty == true,
         ],
-        children: List.generate(options.length, (index) {
-          return _buildItem(context, options[index], index);
-        }),
+        children: cardChildren,
       );
     }
     if (_direction == Axis.vertical && _columns == 1) {

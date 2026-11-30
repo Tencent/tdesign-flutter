@@ -87,7 +87,8 @@ class TIndexes extends StatefulWidget {
   builderIndex;
 
   @override
-  State<TIndexes> createState() => _TIndexesState();
+  // ignore: library_private_types_in_public_api
+  _TIndexesState createState() => _TIndexesState();
 }
 
 class _TIndexesState extends State<TIndexes> {
@@ -203,13 +204,11 @@ class _TIndexesState extends State<TIndexes> {
     final theme = _resolveTheme();
     Widget child = Stack(
       children: [
-        TInternalScrollScope(
-          child: CustomScrollView(
-            controller: _scrollController,
-            reverse: widget.reverse,
-            slivers: _slivers(),
-          ),
-        ),
+        TInternalScrollScope(child: CustomScrollView(
+          controller: _scrollController,
+          reverse: widget.reverse,
+          slivers: _slivers(),
+        )),
         TIndexesList(
           indexList: _indexList,
           activeIndex: _activeIndex,

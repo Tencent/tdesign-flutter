@@ -27,10 +27,11 @@ class TCircleIndicator extends StatefulWidget {
   final int duration;
 
   @override
-  TCircleIndicatorState createState() => TCircleIndicatorState();
+  // ignore: library_private_types_in_public_api
+  _TCircleIndicatorState createState() => _TCircleIndicatorState();
 }
 
-class TCircleIndicatorState extends State<TCircleIndicator>
+class _TCircleIndicatorState extends State<TCircleIndicator>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late CurvedAnimation _curve;

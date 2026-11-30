@@ -1,11 +1,12 @@
+// Keep direct stdout logging for this standalone Dart CLI.
+// ignore_for_file: avoid_print
+
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
-
 void main() {
   final currentDirectory = Directory.current;
-  debugPrint('当前运行文件所在的路径：${currentDirectory.path}');
+  print('当前运行文件所在的路径：${currentDirectory.path}');
   var basePath = '${currentDirectory.path}/shell/theme/';
   final greenFilePath = '${basePath}green.css';
   final redFilePath = '${basePath}red.css';
@@ -34,11 +35,11 @@ void genThemeJson({required List<ThemeItem> items, required String output}) {
   for (var item in items) {
     final cssFile = File(item.cssPath);
     // final jsonFile = File(jsonFilePath);
-    debugPrint('cssFilePath：${item.cssPath}');
+    print('cssFilePath：${item.cssPath}');
     // print('jsonFilePath：${jsonFilePath}');
 
     if (!cssFile.existsSync()) {
-      debugPrint('CSS file does not exist.');
+      print('CSS file does not exist.');
       return;
     }
 
@@ -125,7 +126,7 @@ Map<dynamic, dynamic> parseCss(String cssContentLight) {
 
             filterMap[newKey] = hexColor.toUpperCase();
           } catch (e) {
-            debugPrint('颜色转换错误: $valueString, 错误: $e');
+            print('颜色转换错误: $valueString, 错误: $e');
             filterMap[newKey] = '#FFFFFFFF'; // 默认白色
           }
         }

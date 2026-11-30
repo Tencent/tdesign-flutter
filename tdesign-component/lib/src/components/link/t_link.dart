@@ -51,6 +51,7 @@ class TLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).extension<TLinkThemeData>();
+    final linkChild = child;
     return _TLinkInteraction(
       prefixIcon: prefixIcon,
       suffixIcon: suffixIcon,
@@ -61,7 +62,7 @@ class TLink extends StatelessWidget {
       semanticLabel: semanticLabel,
       tooltip: tooltip,
       theme: theme,
-      child: child,
+      child: linkChild,
     );
   }
 }

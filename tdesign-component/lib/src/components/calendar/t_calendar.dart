@@ -179,7 +179,8 @@ class TCalendar extends StatefulWidget {
   List<DateTime> get _value => _normalizeDateList(value);
 
   @override
-  State<TCalendar> createState() => _TCalendarState();
+  // ignore: library_private_types_in_public_api
+  _TCalendarState createState() => _TCalendarState();
 }
 
 class _TCalendarState extends State<TCalendar> {

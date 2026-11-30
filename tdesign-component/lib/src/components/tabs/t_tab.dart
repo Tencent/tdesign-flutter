@@ -15,14 +15,17 @@ import 't_tab_bar_theme_data.dart';
 class TTab extends Tab {
   /// 文字内容；与 child 互斥，text、child、icon 至少提供一个。
   @override
+  // ignore: overridden_fields
   final String? text;
 
   /// 自定义标签内容；与 text 互斥，可与 icon 同时提供。
   @override
+  // ignore: overridden_fields
   final Widget? child;
 
   /// 图标
   @override
+  // ignore: overridden_fields
   final Widget? icon;
 
   /// 是否可用，默认 true。
