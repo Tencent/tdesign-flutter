@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show debugPrintSynchronously;
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 // The example forwards package logs to its own log printer.
@@ -21,7 +22,7 @@ Future<void> main() async {
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 
   Log.setCustomLogPrinter(
-    (level, tag, msg) => debugPrint('[$level] $tag ==> $msg'),
+    (level, tag, msg) => debugPrintSynchronously('[$level] $tag ==> $msg'),
   );
   exampleMap.forEach((key, value) {
     for (var model in value) {
@@ -52,7 +53,7 @@ class _MyAppState extends State<MyApp> {
     _themeData = TThemeData.defaultData();
     _themeModeProvider = ThemeModeProvider();
     WidgetsBinding.instance.addPostFrameCallback(_initializeTheme);
-    debugPrint(
+    debugPrintSynchronously(
       '_darkThemeData.bgColorPage： ${_themeData.bgColorPage}，_themeData.dark?.bgColorPage: ${_themeData.dark?.bgColorPage}',
     );
   }

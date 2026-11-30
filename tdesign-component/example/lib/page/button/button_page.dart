@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show debugPrintSynchronously;
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 import '../../annotation/example_code.dart';
 import '../../base/example_widget.dart';
@@ -174,7 +175,7 @@ class _TButtonPageState extends State<TButtonPage> {
                     .pushNamedAndRemoveUntil('divider', (router) {
                       return true;
                     });
-                debugPrint('pushNamedAndRemoveUntil result: $result');
+                debugPrintSynchronously('pushNamedAndRemoveUntil result: $result');
               },
               child: const Text('点击跳转'),
             );

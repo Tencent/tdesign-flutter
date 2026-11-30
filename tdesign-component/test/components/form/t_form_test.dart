@@ -1688,6 +1688,31 @@ void main() {
   });
 
   group('TFormItem layout', () {
+    for (final layout in TFormLayout.values) {
+      testWidgets(
+        'reads extra once in the ${layout.name} layout',
+        (tester) async {
+          const extraKey = ValueKey('extra');
+          var reads = 0;
+          await tester.pumpWidget(
+            wrap(
+              _FormItemWithExtraGetter(
+                readExtra: () {
+                  reads++;
+                  return reads == 1 ? const SizedBox(key: extraKey) : null;
+                },
+              ),
+              formTheme: TFormThemeData(layout: layout),
+            ),
+          );
+
+          expect(tester.takeException(), isNull);
+          expect(reads, 1);
+          expect(find.byKey(extraKey), findsOneWidget);
+        },
+      );
+    }
+
     testWidgets('horizontal label keeps the design gap before content', (
       tester,
     ) async {
@@ -2313,4 +2338,14 @@ void main() {
     expect(tester.getSize(find.byKey(plainKey)).height, 56);
     expect(tester.getSize(find.byKey(extraKey)).height, 56);
   });
+}
+
+class _FormItemWithExtraGetter extends TFormItem {
+  const _FormItemWithExtraGetter({required this.readExtra})
+    : super(child: const SizedBox());
+
+  final Widget? Function() readExtra;
+
+  @override
+  Widget? get extra => readExtra();
 }

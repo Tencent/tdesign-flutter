@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show debugPrintSynchronously;
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tdesign_flutter/tdesign_flutter.dart';
@@ -7,7 +8,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   var jsonString = await rootBundle.loadString('assets/theme.json');
-  debugPrint('jsonString:$jsonString');
+  debugPrintSynchronously('jsonString:$jsonString');
   var themeData =
       TThemeData.fromJson('greenLight', jsonString) ?? TThemeData.defaultData();
   await TFontLoader.load(
@@ -102,7 +103,7 @@ PreferredSizeWidget _buildAppBar(BuildContext context) {
           variant: TSearchBarVariant.round,
           hintText: '搜索预设文案',
           onChanged: (String text) {
-            debugPrint('input：$text');
+            debugPrintSynchronously('input：$text');
           },
         ),
         actions: [
