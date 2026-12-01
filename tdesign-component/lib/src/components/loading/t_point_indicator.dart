@@ -23,8 +23,7 @@ class TPointBounceIndicator extends StatefulWidget {
   final AnimationController? controller;
 
   @override
-  // ignore: library_private_types_in_public_api
-  _TPointBounceIndicatorState createState() => _TPointBounceIndicatorState();
+  State createState() => _TPointBounceIndicatorState();
 }
 
 class _TPointBounceIndicatorState extends State<TPointBounceIndicator>

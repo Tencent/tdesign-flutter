@@ -27,8 +27,7 @@ class TCircleIndicator extends StatefulWidget {
   final int duration;
 
   @override
-  // ignore: library_private_types_in_public_api
-  _TCircleIndicatorState createState() => _TCircleIndicatorState();
+  State createState() => _TCircleIndicatorState();
 }
 
 class _TCircleIndicatorState extends State<TCircleIndicator>

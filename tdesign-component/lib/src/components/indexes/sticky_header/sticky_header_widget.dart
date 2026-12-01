@@ -70,9 +70,7 @@ class DefaultStickyHeaderController extends StatefulWidget {
   }
 
   @override
-  // ignore: library_private_types_in_public_api
-  _DefaultStickyHeaderControllerState createState() =>
-      _DefaultStickyHeaderControllerState();
+  State createState() => _DefaultStickyHeaderControllerState();
 }
 
 class _DefaultStickyHeaderControllerState
