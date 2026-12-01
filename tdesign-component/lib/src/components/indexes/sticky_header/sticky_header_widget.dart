@@ -70,7 +70,8 @@ class DefaultStickyHeaderController extends StatefulWidget {
   }
 
   @override
-  State createState() => _DefaultStickyHeaderControllerState();
+  State<DefaultStickyHeaderController> createState() =>
+      _DefaultStickyHeaderControllerState();
 }
 
 class _DefaultStickyHeaderControllerState

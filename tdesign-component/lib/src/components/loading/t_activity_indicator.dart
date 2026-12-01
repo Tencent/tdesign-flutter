@@ -49,7 +49,8 @@ class TCupertinoActivityIndicator extends StatefulWidget {
   final int duration;
 
   @override
-  State createState() => _TCupertinoActivityIndicatorState();
+  State<TCupertinoActivityIndicator> createState() =>
+      _TCupertinoActivityIndicatorState();
 }
 
 class _TCupertinoActivityIndicatorState
