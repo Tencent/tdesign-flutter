@@ -236,6 +236,7 @@ extension MapExt<K, V> on Map<K, V> {
     final it = keys.iterator;
     while (it.moveNext()) {
       final k = it.current;
+      // ignore: null_check_on_nullable_type_parameter
       if (action(k, this[k]!)) {
         break;
       }
