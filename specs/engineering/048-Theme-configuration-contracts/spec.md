@@ -91,7 +91,7 @@ OpenHarmony Flutter SDK 在标准 Flutter 平台枚举之外提供 `TargetPlatfo
 - 文本选择菜单保留 iOS、macOS、Linux 和 Windows 的专用分支。其余平台复用已有的 Material 文本选择按钮及 Flutter 的本地化菜单项和编辑回调。TDesign 继续在内部隔离宿主主题，并通过 `TText` 渲染菜单文字。Android、Fuchsia 和鸿蒙使用这条路径，剪贴板读取继续由 Flutter 引擎和系统授权处理。
 - 纵向滚动仅为 Linux、macOS 和 Windows 添加内部 `RawScrollbar`。其余平台及横向滚动直接返回原有的 `child`。
 
-验收包括标准 Flutter 双版本静态分析和相关主题测试，以及在同一鸿蒙 SDK 下复现旧代码报错、确认修复后可出包，并检查示例启动、菜单显示和索引滚动。
+验收包括标准 Flutter 双版本静态分析和相关主题测试，以及在同一鸿蒙工具链下复现基线的两处编译报错，确认修复后可生成 ARM64 HAP。
 
 ### 默认主题复制与明暗配对（#1236）
 

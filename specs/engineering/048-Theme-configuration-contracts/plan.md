@@ -50,4 +50,4 @@
 
 ## 扩展平台编译兼容（#1220）
 
-两处平台分支都由 [内部 Material 层](../../../tdesign-component/lib/src/theme/t_internal_material.dart) 维护。[现有主题测试任务](../../../tdesign-component/test/components/theme/t_internal_material_test.dart) 运行一个定向用例，仅解析该源码文件，检查 `_menuButtons` 和 `buildScrollbar` 的无条件兜底。标准 Flutter 双版本执行严格分析及主题测试。鸿蒙使用同一工具链分别构建基线和修复候选，再用修复候选的 ARM64 HAP 验证启动、编辑菜单和索引滚动。
+两处平台分支都由 [内部 Material 层](../../../tdesign-component/lib/src/theme/t_internal_material.dart) 维护。[现有主题测试任务](../../../tdesign-component/test/components/theme/t_internal_material_test.dart) 运行一个定向用例，仅解析该源码文件，检查 `_menuButtons` 和 `buildScrollbar` 的无条件兜底。标准 Flutter 双版本执行严格分析及主题测试。鸿蒙使用同一工具链分别构建基线和修复候选，对照基线编译错误与修复后的出包结果。

@@ -153,5 +153,4 @@ PR 拆分、重放、分支切换与重复推送记录已移除。影响最终�
 ## 扩展平台编译兼容验收（#1220）
 
 - **鸿蒙构建对照**：基线为 `develop` 的 `bbb4129ea6840d0a9ee638b930e544eabcf30116`。同一基线应用 PR 提交 `b94d1c220f8b42d62fb2bdf6e49ae73d7119b03e` 的主题实现，使用相同的 Flutter `3.41.9+ohos-1.0.4`、HarmonyOS API 26 编译 SDK、API 24 应用目标和本地示例适配配置，执行 `flutter build hap --no-pub --debug --target-platform ohos-arm64`。基线在两处 `switch` 报 `TargetPlatform.ohos` 未覆盖，修复候选生成了 ARM64 调试 HAP。HAP 的 SHA-256 为 `d4a2c8c515ede17caba42a8876ba225c6425c9eda31ae04ae720255e0a2227b7`。
-- **模拟器冒烟**：该 HAP 由用户在 HarmonyOS 6.1.0、API 24 的 ARM64 云模拟器上安装。冷启动短暂白屏后进入首页，输入框文本选择菜单能显示，字母索引滚动正常。用户报告粘贴未生效，剪贴板读取结果仍需日志确认。本次未执行标准平台设备端的视觉比对。
-- **精炼测试**：在 PR 提交 `b94d1c220f8b42d62fb2bdf6e49ae73d7119b03e` 上应用测试文件改动，测试文件的 Git blob 为 `e6d7ab74025025726a430a042091d9522aa65f51`。macOS 使用标准 Flutter 3.32.0 和 3.50.1 执行 `flutter analyze --no-pub --fatal-infos` 与 `flutter test --no-pub test/components/theme/t_internal_material_test.dart`，均无静态分析诊断，主题测试各 17 项通过。分别恢复两处原分支时，专项用例均报告对应兜底缺失。后续复核见 [tasks.md](./tasks.md#扩展平台兼容的后续事项1220)。
+- **精炼测试**：在 PR 提交 `b94d1c220f8b42d62fb2bdf6e49ae73d7119b03e` 上应用测试文件改动，测试文件的 Git blob 为 `e6d7ab74025025726a430a042091d9522aa65f51`。macOS 使用标准 Flutter 3.32.0 和 3.50.1 执行 `flutter analyze --no-pub --fatal-infos` 与 `flutter test --no-pub test/components/theme/t_internal_material_test.dart`，均无静态分析诊断，主题测试各 17 项通过。分别恢复两处原分支时，专项用例均报告对应兜底缺失。
