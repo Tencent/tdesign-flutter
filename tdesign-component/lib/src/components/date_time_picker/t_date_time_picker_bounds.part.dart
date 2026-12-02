@@ -35,6 +35,7 @@ bool _isTimeOnlyColumns(List<DateTimeColumn> columns) =>
     !columns.contains(DateTimeColumn.day);
 
 /// 在 `[start, end]` 与当前选中上下文下，计算单列的 min/max（闭区间）。
+// ignore: library_private_types_in_public_api
 _IntRange columnBounds(
   DateTimeColumn col, {
   required DateTime current,

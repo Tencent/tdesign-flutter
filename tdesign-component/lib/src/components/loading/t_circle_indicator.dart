@@ -14,12 +14,12 @@ import '../../theme/t_theme.dart';
 /// 环形加载指示器。
 class TCircleIndicator extends StatefulWidget {
   const TCircleIndicator({
-    Key? key,
+    super.key,
     this.color,
     this.size = 20.0,
     this.lineWidth = 3.0,
     this.duration = 1000,
-  }) : super(key: key);
+  });
 
   final Color? color;
   final double size;
@@ -27,7 +27,7 @@ class TCircleIndicator extends StatefulWidget {
   final int duration;
 
   @override
-  _TCircleIndicatorState createState() => _TCircleIndicatorState();
+  State<TCircleIndicator> createState() => _TCircleIndicatorState();
 }
 
 class _TCircleIndicatorState extends State<TCircleIndicator>

@@ -120,15 +120,19 @@ class TCheckboxGroup<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (cardMode) {
+      final cardDirection = direction;
+      final cardColumns = columns;
+      // 先执行自定义构建器，再读取副标题状态，保持原有求值顺序。
+      final cardChildren = List<Widget>.generate(options.length, (index) {
+        return _buildItem(context, options[index], index);
+      });
       return TSelectionCardGroupLayout(
-        direction: direction,
-        columns: columns,
-        children: List.generate(options.length, (index) {
-          return _buildItem(context, options[index], index);
-        }),
+        direction: cardDirection,
+        columns: cardColumns,
         itemHasSubtitles: [
           for (final option in options) option.subTitle?.isNotEmpty == true,
         ],
+        children: cardChildren,
       );
     }
     if (direction == Axis.vertical && columns == 1) {
