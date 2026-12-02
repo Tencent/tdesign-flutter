@@ -128,7 +128,9 @@ class TCalendar extends StatefulWidget {
   // 默认值
   // ---------------------------------------------------------------------------
   static DateTime _getDefaultMinDate() => DateTime(1970, 1, 1);
+
   static DateTime _getDefaultMaxDate() => DateTime(2100, 12, 31);
+
   static DateTime _dateOnly(DateTime date) =>
       DateTime(date.year, date.month, date.day);
 
@@ -179,7 +181,7 @@ class TCalendar extends StatefulWidget {
   List<DateTime> get _value => _normalizeDateList(value);
 
   @override
-  _TCalendarState createState() => _TCalendarState();
+  State<TCalendar> createState() => _TCalendarState();
 }
 
 class _TCalendarState extends State<TCalendar> {

@@ -25,9 +25,7 @@ void main() {
 
   /// 用 TTheme 包裹以提供基础 Token
   Widget wrapWithTheme(Widget child, {TDividerThemeData? dividerTheme}) {
-    final themeExtensions = <ThemeExtension>[
-      if (dividerTheme != null) dividerTheme,
-    ];
+    final themeExtensions = <ThemeExtension>[?dividerTheme];
     // 注意：必须通过 MaterialApp.theme 传递 extensions，
     // 用外层 Theme 包 MaterialApp 会被 MaterialApp 默认 ThemeData.light() 覆盖，导致 extension 丢失。
     return MaterialApp(
@@ -97,7 +95,7 @@ void main() {
     testWidgets('align: left', (tester) async {
       await tester.pumpWidget(
         wrapWithTheme(
-          const TDivider(child: Text('左对齐'), align: TDividerAlign.left),
+          const TDivider(align: TDividerAlign.left, child: Text('左对齐')),
         ),
       );
       expect(find.text('左对齐'), findsOneWidget);
@@ -111,7 +109,7 @@ void main() {
     testWidgets('align: right', (tester) async {
       await tester.pumpWidget(
         wrapWithTheme(
-          const TDivider(child: Text('右对齐'), align: TDividerAlign.right),
+          const TDivider(align: TDividerAlign.right, child: Text('右对齐')),
         ),
       );
       expect(find.text('右对齐'), findsOneWidget);
@@ -123,7 +121,7 @@ void main() {
           wrapWithTheme(
             SizedBox(
               width: 600,
-              child: TDivider(child: const Text('文字信息'), align: align),
+              child: TDivider(align: align, child: const Text('文字信息')),
             ),
           ),
         );
