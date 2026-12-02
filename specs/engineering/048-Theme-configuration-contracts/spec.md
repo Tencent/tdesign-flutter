@@ -84,6 +84,15 @@ TD 内置视觉和行为只接受受支持的实例参数/style、TD ThemeExtens
 - 亮暗模式、平台、语言、方向、系统缩放和无障碍环境继续响应。禁止外部主题控制业务状态，不禁用内部原生能力。
 - 实例状态属性仅覆盖非空值，回退到同状态 TD 默认值；显式透明、无边框及自定义图层保持原语义。
 
+### 扩展平台的编辑菜单与滚动条（#1220）
+
+OpenHarmony Flutter SDK 在标准 Flutter 平台枚举之外提供 `TargetPlatform.ohos`。内部编辑菜单和滚动条原先只列出标准平台，导致鸿蒙构建在 Dart 的穷尽性检查阶段失败。两处改用无条件兜底，使同一份源码可由标准与鸿蒙 SDK 编译。源码直接引用 `TargetPlatform.ohos` 会超出标准 SDK 的枚举定义。
+
+- 文本选择菜单保留 iOS、macOS、Linux 和 Windows 的专用分支。其余平台复用已有的 Material 文本选择按钮及 Flutter 的本地化菜单项和编辑回调。TDesign 继续在内部隔离宿主主题，并通过 `TText` 渲染菜单文字。Android、Fuchsia 和鸿蒙使用这条路径，剪贴板读取继续由 Flutter 引擎和系统授权处理。
+- 纵向滚动仅为 Linux、macOS 和 Windows 添加内部 `RawScrollbar`。其余平台及横向滚动直接返回原有的 `child`。
+
+验收包括标准 Flutter 双版本静态分析和相关主题测试，以及在同一鸿蒙 SDK 下复现旧代码报错、确认修复后可出包，并检查示例启动、菜单显示和索引滚动。
+
 ### 默认主题复制与明暗配对（#1236）
 
 `TThemeData.defaultData()` 提供默认浅色主题，其 `.dark` 指向配对的默认暗色主题。1.1.0 中，复制默认浅色后会丢失暗色配对，使暗色构建回退到浅色 Token。1.1.1 保留工厂方法与 `copyWith` 的公开签名，并恢复配对。
