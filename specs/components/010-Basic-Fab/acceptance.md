@@ -21,3 +21,7 @@
 未绑定唯一候选的结果不作为当前通过证明；旧命令与流水由Git历史追溯。
 
 当前待办见 [tasks.md](./tasks.md)；实际执行入口见[贡献规范](../../../CONTRIBUTING.md#组件测试与-ci-回归门禁)。清理不关闭未完成项。
+
+## 2026-12-02 长按回调验证
+
+新增 `onLongPress` 的 Widget 测试 6 项：默认动作层与 `child` 模式长按触发且不触发点击、两种形态的拖拽模式长按后位置不变、两种形态的禁用态不触发。分别移除三处长按透传均有对应用例失败。macOS、Flutter 3.47.6 本地：TFab 组件测试 80 项通过，`lib/src/components/fab/` 行覆盖率 216/218（99.1%）；`flutter analyze --fatal-infos` 无诊断；`api-docs`、`contracts` 检查通过；example 中 Fab 测试结果与 develop 完全一致（Golden 差异来自本地平台，与基线环境不同）。本地未执行 Flutter 3.32.0、Linux Golden 与 Android / iOS 设备验证，远端 CI 需按 PR head 核对。
