@@ -84,6 +84,24 @@ void main() {
     }
   }
 
+  for (final (name, example, trigger) in lifecycleCases) {
+    testWidgets('Calendar $name 弹层避让底部安全区', (tester) async {
+      tester.view.padding = const FakeViewPadding(bottom: 34);
+      addTearDown(tester.view.resetPadding);
+      await tester.pumpWidget(MaterialApp(home: Scaffold(body: example)));
+      await tester.tap(find.byKey(ValueKey(trigger)));
+      await tester.pumpAndSettle();
+
+      final ratio = tester.view.devicePixelRatio;
+      final bottomInset = tester.view.padding.bottom / ratio;
+      expect(bottomInset, greaterThan(0));
+      expect(
+        tester.getBottomLeft(find.byType(PopupShell)).dy,
+        tester.view.physicalSize.height / ratio - bottomInset,
+      );
+    }, tags: 'demo');
+  }
+
   testWidgets('Calendar 日期点击仅在确认后提交，关闭保留原值', (tester) async {
     await pumpDemoPageAtPhoneViewport(
       tester,

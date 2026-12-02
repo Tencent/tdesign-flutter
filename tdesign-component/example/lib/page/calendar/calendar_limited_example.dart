@@ -60,6 +60,7 @@ class _CalendarLimitedExampleState extends State<CalendarLimitedExample> {
     popup = TPopup.show(
       Navigator.of(context).context,
       options: TPopupOptions.bottom(
+        useSafeArea: true,
         height: MediaQuery.sizeOf(context).height * 0.85,
         headerBuilder: (ctx, close) => SizedBox(
           height: TPopupHeader.headerHeight,

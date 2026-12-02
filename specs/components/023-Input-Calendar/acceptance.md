@@ -25,3 +25,7 @@
 当前待办见 [tasks.md](./tasks.md)；实际执行入口见[贡献规范](../../../CONTRIBUTING.md#组件测试与-ci-回归门禁)。清理不关闭未完成项。
 
 原始 [Figma 设计参考](evidence/figma-calendar-demo-top.png)作为独有设计依据保留；运行截图不重复归档。视觉回归引用 [Calendar Golden](../../../tdesign-component/example/test/calendar/calendar_demo_golden_test.dart)及其基线，历史结果不作为本次执行证明。
+
+## 2026-12-02 弹层示例安全区验证
+
+8 个弹层日历示例显式开启 `useSafeArea`，示例功能测试新增逐入口的底部安全区几何断言（修复前面板底边贴屏幕边缘，修复后位于安全区之上）。macOS、Flutter 3.47.6 本地：Calendar 示例功能测试 33 项通过，`flutter analyze --fatal-infos` 无诊断，示例代码片段、Demo 结构与片段分析检查通过；Calendar Golden 结果与 develop 完全一致（测试视图无安全区，基线不受影响，既有 PNG 不更新）。本地未执行 Flutter 3.32.0 与 Android / iOS 设备验证，远端 CI 需按 PR head 核对。
