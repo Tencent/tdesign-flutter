@@ -53,3 +53,7 @@
 ## 未使用版本工具清理
 
 VersionUtil 与 kIsFlutterWebAfter320 位于内部 src/util，未由包入口导出，库内无调用。删除该历史实现与重复/空注释，不新增版本探测、不改 SDK 约束、组件 API 或默认行为。依赖 package:tdesign_flutter/src/util/version_util.dart 的外部深层导入将失效，该内部文件不作为受支持入口保留；正式包入口用户无需迁移。冻结证据内的旧文件路径保留原样用于追溯。验收为全库引用/导出检查与 Flutter 双版本严格分析；清理不关闭设备、设计、Token 或发布门槛。
+
+## 未使用缩放与节流工具清理
+
+`TIntScale`、`TDoubleScale`（`src/util/auto_size.dart`）与 `Throttle`（`src/util/throttle.dart`）位于内部 src/util，0.2.7 与 1.x 包入口均未导出，库、示例和测试内无调用（#1269）。直接删除两个文件，不新增替代实现、不改 SDK 约束、组件 API 或默认行为。依赖 `package:tdesign_flutter/src/util/auto_size.dart` 或 `throttle.dart` 的外部深层导入将失效，这两个内部文件不作为受支持入口保留；正式包入口用户无需迁移。冻结证据内的旧文件路径保留原样用于追溯。验收为全库引用/导出检查与严格分析；清理不关闭设备、设计、Token 或发布门槛。
