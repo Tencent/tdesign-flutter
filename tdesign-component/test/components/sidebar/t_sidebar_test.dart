@@ -767,5 +767,28 @@ void main() {
         inInclusiveRange(sideBarRect.top, sideBarRect.bottom),
       );
     });
+
+    testWidgets('滚动中列表缩短后滚动到最新选中项', (tester) async {
+      Widget sideBar(int value, {int count = 200}) => wrapWithTheme(
+        TSideBar(
+          height: 140,
+          value: value,
+          children: buildItems(count: count),
+          onChanged: (_) {},
+        ),
+      );
+
+      await tester.pumpWidget(sideBar(0));
+      await tester.pumpWidget(sideBar(175));
+      final position = tester
+          .state<ScrollableState>(find.byType(Scrollable))
+          .position;
+      expect(position.isScrollingNotifier.value, isTrue);
+
+      await tester.pumpWidget(sideBar(0, count: 12));
+      await tester.pumpAndSettle();
+
+      expect(find.text('选项1'), findsOneWidget);
+    });
   });
 }

@@ -81,6 +81,9 @@ class _TSideBarState extends State<TSideBar> {
   final _scrollerController = ScrollController();
   final Map<int, GlobalKey> _itemKeys = {};
 
+  /// 每次滚动请求递增；旧请求发现编号过期后停止，避免继续滚向已失效的选中项。
+  int _scrollRequest = 0;
+
   TSideBarThemeData _resolveTheme() {
     return Theme.of(context).extension<TSideBarThemeData>() ??
         const TSideBarThemeData();
@@ -116,6 +119,15 @@ class _TSideBarState extends State<TSideBar> {
   }
 
   Future<void> _scrollToItem(_SideBarItemData item) async {
+    final request = ++_scrollRequest;
+    // 停止上一次请求仍在进行的滚动动画；目标项已可见时 ensureVisible
+    // 不会发起新动画，旧动画会继续滚向已失效的选中项。
+    if (_scrollerController.hasClients) {
+      final position = _scrollerController.position;
+      if (position.isScrollingNotifier.value) {
+        position.jumpTo(position.pixels);
+      }
+    }
     final itemContext = item.key.currentContext;
     if (itemContext != null) {
       await _ensureItemVisible(itemContext);
@@ -128,7 +140,9 @@ class _TSideBarState extends State<TSideBar> {
     // 延迟列表先按实际已布局项目的高度接近目标，避免字体增长后
     // 固定 56dp 估算停在错误位置；每次布局后再校正。
     for (var attempt = 0; attempt < displayChildren.length; attempt++) {
-      if (!mounted || !_scrollerController.hasClients) {
+      if (!mounted ||
+          !_scrollerController.hasClients ||
+          request != _scrollRequest) {
         return;
       }
       final resolved = item.key.currentContext;
