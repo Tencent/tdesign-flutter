@@ -113,7 +113,7 @@ class TCellThemeData extends ThemeExtension<TCellThemeData> {
   /// 未配置时由内容和内边距自然决定高度。
   final double? height;
 
-  /// 是否显示组外边框。
+  /// 是否显示组边框。卡片形态下，边框沿内侧卡片边缘绘制。
   /// 未配置时为 false。
   final bool? groupBordered;
 
