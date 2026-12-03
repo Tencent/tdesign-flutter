@@ -38,26 +38,30 @@
 
 实际结果见 [acceptance.md](./acceptance.md)，未覆盖事项见 [tasks.md](./tasks.md)。
 
-## 卡片形态背景色
+## 卡片圆角与描边
 
-本节记录 issue #1240 的修复：`TCellGroup(variant: TCellGroupVariant.card)` 的圆角一直画在组容器上，但容器本身没有 `color`；视觉上的白色来自内部 `TCell` 的 `bgColorContainer`。`cardPadding` 默认左右各 16 逻辑像素，使单元格内缩，圆角弧线所在的这一圈没有任何可填充的内容，表现即为"改了 `cardBorderRadius` 但看不到圆角"；把 `cardPadding` 设为 `EdgeInsets.zero` 时单元格贴到边缘，圆角才有可见的裁切结果。圆角与裁切本身从未失效，缺的是容器自身背景。
+[Issue #1240](https://github.com/Tencent/tdesign-flutter/issues/1240) 报告卡片圆角不可见。旧实现对组容器裁切，默认左右各 16 逻辑像素的 `cardPadding` 使单元格底色与外层圆角错开，所以设置了 `cardBorderRadius` 后仍可能看到直角。
 
-|
-配置 | 组容器装饰 | 圆角可见性 |
-| --- | --- | --- |
-| 卡片形态，未配置 `cardBackgroundColor` | `color` 回退 `bgColorContainer` Token，`borderRadius` 取 `resolveCardBorderRadius`，`clipBehavior: Clip.antiAlias` | 默认 `cardPadding` 下可见 |
-| 卡片形态，配置 `cardBackgroundColor` | `color` 取配置值，其余同上 | 可见 |
-| 通栏形态 | 不绘制 `color` | 与修复前一致 |
+### 行为契约
 
-`cardPadding` 的语义收敛为卡片内边距，不再隐含"决定圆角是否可见"。圆角解析、裁切与分隔线职责不变。
+| 形态与配置 | 可见效果 |
+| --- | --- |
+| 卡片，`groupBordered` 未配置或为 `false` | 单元格列表按卡片半径裁切，显示底色圆角 |
+| 卡片，`groupBordered: true` | 描边沿同一圆角轮廓绘制在单元格上方，留白位于描边外 |
+| 普通组，`groupBordered: true` | 边框沿组容器边缘绘制 |
 
-## 兼容性（卡片背景色）
+显式 `cardBorderRadius` 优先，缺省时使用 `radiusLarge`。单元格负责绘制自身底色和按压色。卡片沿用 `cardPadding`，开启描边时仍保留原布局计入的描边宽度。
 
-仅新增可选字段 `TCellThemeData.cardBackgroundColor`，未配置时行为在通栏形态下与修复前完全一致；卡片形态在默认 `cardPadding` 下由"边缘露出页面底色"变为"完整白色卡片"，属于缺陷修复，同步更新 `cell_card_default_radius_light.png` / `cell_card_default_radius_dark.png` 两张 golden，差异区域限于卡片矩形内部。
+### Patch 范围与兼容性
 
-## 验收标准（卡片背景色）
+本次按已有卡片样式修复纳入当前 patch。现有调用继续通过 `cardBorderRadius` 设置圆角，通过 `groupBordered` 控制描边。开启卡片描边的用户会看到边框从组边缘移至单元格底色边缘，单元格尺寸及位置沿用原有布局。
 
-- 卡片形态容器自身绘制背景色，默认 `cardPadding` 与 `EdgeInsets.zero` 下 `borderRadius` 均来自主题；
-- 通栏形态容器不绘制 `color`，行为不变；
-- 未配置 `cardBackgroundColor` 时回退 `bgColorContainer` Token；
-- iOS 真机（模拟器）截图对比：默认 `cardPadding` 下圆角可见。
+组外框方案能显出单元格的圆角，但侧边留白仍会把外框与底色隔开。本次让裁切与描边共用同一轮廓，使边框贴合卡片底色。
+
+### 验收标准
+
+- 默认、零和自定义 `cardPadding` 下，裁切范围贴合单元格列表并使用解析后的卡片半径。
+- 关闭描边时可见底色圆角。开启时描边与裁切边界重合，四角连续。
+- 同一配置下，修复前后单元格尺寸和位置一致。普通组边框仍沿组边缘绘制。
+
+当前候选的结果见 [卡片描边验收](./acceptance.md#2026-12-03-卡片描边贴合白底)。

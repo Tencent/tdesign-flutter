@@ -104,11 +104,10 @@ Cell 与 CellGroup 的组件级 ThemeExtension。
 | arrowColor | Color? | - | 箭头颜色。 未配置时使用 textColorPlaceholder Token。 | 否 |
 | backgroundColor | Color? | - | 默认背景色。 未配置时使用 bgColorContainer Token。 | 否 |
 | borderColor | Color? | - | 分隔线颜色。 未配置时使用 componentStroke Token。 | 否 |
-| cardBackgroundColor | Color? | - | 卡片组背景色。 仅卡片形态生效，未配置时使用 bgColorContainer Token。 卡片圆角绘制在组容器上，而未配置该字段时容器是透明的， 可见的白色来自内部单元格，单元格一旦被 `cardPadding` 内缩， 圆角弧线所在的这圈区域就没有可填充的内容，视觉上等同于圆角失效。 | 否 |
 | cardBorderRadius | BorderRadius? | - | 卡片组圆角。 仅卡片形态生效，未配置时使用 radiusLarge Token，默认 9 逻辑像素。 | 否 |
 | cardPadding | EdgeInsetsGeometry? | - | 卡片组内边距。 仅卡片形态生效，未配置时为左右 16 逻辑像素。 | 否 |
 | groupBorderColor | Color? | - | 单元格组边框颜色。 未配置时使用 componentStroke Token。 | 否 |
-| groupBordered | bool? | - | 是否显示组外边框。 未配置时为 false。 | 否 |
+| groupBordered | bool? | - | 是否显示组边框。卡片形态下，边框沿内侧卡片轮廓绘制。 未配置时为 false。 | 否 |
 | groupTitleStyle | TextStyle? | - | 单元格组标题样式。 默认使用 fontBodyMedium / textColorPrimary Token，按字段合并本样式。 | 否 |
 | height | double? | - | Cell 固定高度。 未配置时由内容和内边距自然决定高度。 | 否 |
 | noteStyle | TextStyle? | - | 右侧说明文字样式。 默认使用 fontBodyLarge / textColorPlaceholder Token，按字段合并本样式。 | 否 |
