@@ -71,16 +71,13 @@ void main() {
         variant: TCellGroupVariant.card,
         cells: [TCell(title: Text('单元格'))],
       );
-      BorderRadiusGeometry? radius() => tester
-          .widgetList<Container>(
+      BorderRadiusGeometry radius() => tester
+          .widget<ClipRRect>(
             find.descendant(
-              of: find.byType(TCellGroup),
-              matching: find.byType(Container),
+              of: find.byKey(const ValueKey('token-cell')),
+              matching: find.byType(ClipRRect),
             ),
           )
-          .map((w) => w.decoration)
-          .whereType<BoxDecoration>()
-          .firstWhere((d) => d.borderRadius != null)
           .borderRadius;
       await pump(tester, child, initial, dark: dark);
       final element = tester.element(find.byKey(const ValueKey('token-cell')));

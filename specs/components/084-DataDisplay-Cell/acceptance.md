@@ -77,3 +77,9 @@ Flutter 3.32.0 和 3.50.1 各通过 40 项组件测试和 2 项公开 Demo 功�
 Linux Flutter 3.32.0 上，组件深浅色截图的差异均局限于开启边框的样例。核对后更新 2 张组件基线，精确比对复跑均通过，公开 Demo 套件 11 项测试均通过。`node tool/generate_api.mjs --check` 通过。
 
 执行入口同上文「卡片圆角与留白」。结果绑定该本地候选，实际交付核对见 [未完成事项](./tasks.md)。本次 Spec 同步沿用已有证据。
+
+## 2026-12-03 CI 回归用例与测试字体
+
+PR #1262 的 `CI / Validate` 在两版 Flutter 上报告了相同的失败。Cell 主题测试沿用组容器上的圆角查找方式，现改为读取实际裁切单元格列表的 `ClipRRect`，保留对深浅色、`radiusLarge` 和显式圆角优先级的断言。共享 Demo 测试字体检查发现新增注释中的「廓」缺少字形，公开注释与生成 API 文档统一使用「边缘」。
+
+macOS arm64 使用 Flutter 3.32.0 和 3.50.1，分别运行 `flutter test --no-pub test/theme/component_token_ownership_test.dart test/tool/run_visual_regression_test.dart test/components/cell/t_cell_test.dart`，各 97 项通过，相关静态分析零诊断。当前候选相对 PR 基线的 Cell 源码、组件测试与主题测试 diff SHA-256 为 `7fece91467bcf765717d4e0a00002756c20f1cf6e77de8b264f3ff5e517da74c`。
