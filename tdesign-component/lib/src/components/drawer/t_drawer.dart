@@ -73,15 +73,22 @@ class TDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 按原顺序读取可覆写的属性，child 仍在 title 和 onItemTap 之前求值。
+    final drawerShowDivider = showDivider;
+    final drawerEnableFeedback = enableFeedback;
+    final drawerFooter = footer;
+    final drawerItems = items;
+    final drawerShowLastDivider = showLastDivider;
+    final drawerChild = child;
     return _TDrawerContent(
-      showDivider: showDivider,
-      enableFeedback: enableFeedback,
-      footer: footer,
-      items: items,
-      showLastDivider: showLastDivider,
-      child: child,
+      showDivider: drawerShowDivider,
+      enableFeedback: drawerEnableFeedback,
+      footer: drawerFooter,
+      items: drawerItems,
+      showLastDivider: drawerShowLastDivider,
       title: title,
       onItemTap: onItemTap,
+      child: drawerChild,
     );
   }
 }

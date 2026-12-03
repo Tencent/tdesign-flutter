@@ -1,3 +1,6 @@
+// Keep direct stdout logging for this standalone Dart CLI.
+// ignore_for_file: avoid_print
+
 import 'dart:convert';
 import 'dart:io';
 
@@ -142,9 +145,9 @@ Map<dynamic, dynamic> parseCss(String cssContentLight) {
     }
   });
   // 清除已处理的Key
-  removeKey.forEach((key) {
+  for (var key in removeKey) {
     filterMap.remove(key);
-  });
+  }
   var themeMap = {};
   themeMap['ref'] = refMap;
   themeMap['color'] = filterMap;

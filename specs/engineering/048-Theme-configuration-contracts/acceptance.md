@@ -143,3 +143,14 @@ PR 拆分、重放、分支切换与重复推送记录已移除。影响最终�
 相对 1.0.0 的这两个 ThemeData 公共接口是兼容性修复，既有 implements 无需新增内部成员。直接调用 develop 新增 `@internal` 类方法的代码不在此兼容承诺内；本修复也不消除其他 PR 的独立 API / implements 风险。外部实现自行覆盖的 `lerp` / `copyWith` 仍由业务负责，本次不代理或重写业务规则。
 
 验证范围是 macOS 本地编译、Widget/工具/文档与布局断言；未执行 Android/iOS 真机、Web release 或 Linux Golden，不外推这些结果。绘制算法与基线未改，不在 macOS 生成或更新 Golden；本节不包含远端 CI 结果，提交 PR 后须按最新 head 另行核对。
+
+## 默认主题复制与明暗配对验收（#1236）
+
+实现候选为 PR #1236 的提交 `1eff69f`。Flutter 3.32.0 和 3.47.8 分别执行 `test/theme/theme_test.dart`、`test/theme/theme_copy_with_test.dart` 和 `test/components/button/t_button_test.dart`，各通过 252 项主题与按钮回归。最终移除测试中的冗余导入后，在 3.32.0 复跑专项与调度器用例，共 39 项通过，修改的 Dart 文件静态分析无诊断。
+
+专项测试覆盖九类覆盖映射各两个值、两个引用别名、默认主题两侧的副本与回指、直接复制暗色、无暗色配对和颜色同步。兼容性测试在复制后修改原映射，确认已复制条目仍读副本值，同时可回退读取后来新增的 Token 和别名。内存优化属于独立后续事项。
+
+## 扩展平台编译兼容验收（#1220）
+
+- **鸿蒙构建对照**：基线为 `develop` 的 `bbb4129ea6840d0a9ee638b930e544eabcf30116`。同一基线应用 PR 提交 `b94d1c220f8b42d62fb2bdf6e49ae73d7119b03e` 的主题实现，使用相同的 Flutter `3.41.9+ohos-1.0.4`、HarmonyOS API 26 编译 SDK、API 24 应用目标和本地示例适配配置，执行 `flutter build hap --no-pub --debug --target-platform ohos-arm64`。基线在两处 `switch` 报 `TargetPlatform.ohos` 未覆盖，修复候选生成了 ARM64 调试 HAP。HAP 的 SHA-256 为 `d4a2c8c515ede17caba42a8876ba225c6425c9eda31ae04ae720255e0a2227b7`。
+- **精炼测试**：在 PR 提交 `b94d1c220f8b42d62fb2bdf6e49ae73d7119b03e` 上应用测试文件改动，测试文件的 Git blob 为 `e6d7ab74025025726a430a042091d9522aa65f51`。macOS 使用标准 Flutter 3.32.0 和 3.50.1 执行 `flutter analyze --no-pub --fatal-infos` 与 `flutter test --no-pub test/components/theme/t_internal_material_test.dart`，均无静态分析诊断，主题测试各 17 项通过。分别恢复两处原分支时，专项用例均报告对应兜底缺失。
