@@ -349,7 +349,8 @@ void main() {
           ),
         );
         final positioned = tester.widget<Positioned>(find.byType(Positioned));
-        expect(positioned.top, 22);
+        expect(positioned.top, 0);
+        expect(positioned.height, 60 + kPopupTestMediaPadding.top);
         expect(positioned.left, 0);
         expect(positioned.right, 0);
       });
@@ -518,7 +519,7 @@ void main() {
         ),
       );
       final positioned = tester.widget<Positioned>(find.byType(Positioned));
-      expect(positioned.top, 20);
+      expect(positioned.top, 0);
       expect(positioned.left, 12);
       expect(positioned.right, 18);
     });
@@ -546,7 +547,8 @@ void main() {
         ),
       );
       final positioned = tester.widget<Positioned>(find.byType(Positioned));
-      expect(positioned.top, safeTop);
+      expect(positioned.top, 0);
+      expect(positioned.height, 80 + safeTop);
       expect(positioned.left, 0);
       expect(positioned.right, 0);
     });

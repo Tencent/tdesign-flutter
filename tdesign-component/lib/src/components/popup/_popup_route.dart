@@ -147,6 +147,7 @@ class _PopupNavigatorRoute<T> extends PopupRoute<T> {
         top: safePadding.top,
         bottom: safePadding.bottom,
       ),
+      TPopupPlacement.top => EdgeInsets.only(top: safePadding.top),
       TPopupPlacement.bottom => EdgeInsets.only(bottom: safePadding.bottom),
       _ => EdgeInsets.zero,
     };

@@ -390,28 +390,45 @@ void main() {
         expect(positioned.height, 160 + safeBottom);
       });
 
-      testWidgets('top 避让 MediaQuery.padding.top', (tester) async {
+      testWidgets('top 背景和点击范围贴顶，内容保留原位置', (tester) async {
         const safeTop = 44.0;
+        const panelColor = Color(0xFF004488);
+        const contentKey = ValueKey('top content');
+        var overlayTaps = 0;
         await openPopup(
           tester,
-          mediaPadding: const EdgeInsets.only(top: safeTop),
+          mediaPadding: const EdgeInsets.only(top: safeTop, bottom: 34),
           onPressed: () {
             TPopup.show(
               tester.element(find.text('open')),
               options: TPopupOptions.top(
                 height: 100,
+                inset: const TPopupTopInset(left: 12, right: 20),
                 useSafeArea: true,
-                child: const SizedBox(height: 60),
+                backgroundColor: panelColor,
+                overlay: TPopupOverlayConfig(onTap: () => overlayTaps++),
+                child: const SizedBox.expand(key: contentKey),
               ),
             );
           },
         );
         await tester.pumpAndSettle();
 
-        final positioned = findPopupPanelPositioned(tester);
-        expect(positioned.top, safeTop);
-        expect(positioned.height, 100);
-        expect(positioned.bottom, isNull);
+        final panel = find.byType(PopupShell);
+        final shell = tester.getRect(panel);
+        final content = tester.getRect(find.byKey(contentKey));
+        final width = tester.getSize(find.byType(Overlay)).width;
+        expect(shell, Rect.fromLTRB(12, 0, width - 20, safeTop + 100));
+        expect(content, Rect.fromLTRB(12, safeTop, width - 20, safeTop + 100));
+        expect(panel, paints..rrect(color: panelColor));
+
+        await tester.tapAt(Offset(shell.center.dx, 1));
+        expect(overlayTaps, 0);
+        expect(panel, findsOneWidget);
+        await tester.tapAt(Offset(shell.center.dx, shell.bottom + 1));
+        await tester.pumpAndSettle();
+        expect(overlayTaps, 1);
+        expect(panel, findsNothing);
       });
 
       testWidgets('top useSafeArea=false 时贴屏幕顶边', (tester) async {
@@ -424,7 +441,7 @@ void main() {
               options: TPopupOptions.top(
                 height: 100,
                 useSafeArea: false,
-                child: const SizedBox(height: 60),
+                child: const SizedBox.expand(key: ValueKey('top content')),
               ),
             );
           },
@@ -433,6 +450,12 @@ void main() {
 
         final positioned = findPopupPanelPositioned(tester);
         expect(positioned.top, 0);
+        expect(positioned.height, 100);
+        final content = tester.getRect(
+          find.byKey(const ValueKey('top content')),
+        );
+        expect(content.top, 0);
+        expect(content.height, 100);
       });
 
       testWidgets('top 不受 bottom padding 影响', (tester) async {
@@ -645,7 +668,8 @@ void main() {
         await tester.pumpAndSettle();
 
         final positioned = findPopupPanelPositioned(tester);
-        expect(positioned.top, safeTop);
+        expect(positioned.top, 0);
+        expect(positioned.height, 90 + safeTop);
       });
 
       testWidgets('center 显式开启时避让全部安全区', (tester) async {
