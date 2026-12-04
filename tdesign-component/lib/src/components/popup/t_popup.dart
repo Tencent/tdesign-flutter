@@ -22,6 +22,7 @@ import '../../theme/t_overlay_themes.dart';
 import '../../theme/t_radius.dart';
 import '../../theme/t_spacers.dart';
 import '../../theme/t_theme.dart';
+import '../drawer/t_drawer_theme_data.dart';
 import '../text/t_text_style_scope.dart';
 import 't_popup_theme_data.dart';
 
@@ -74,6 +75,7 @@ final class TPopup {
     BuildContext? navigatorContext,
     bool useRootNavigator = false,
     bool reusable = true,
+    bool extendDrawerBackground = false,
   }) {
     final navContext = navigatorContext ?? context;
     final theme = Theme.of(context).extension<TPopupThemeData>();
@@ -99,6 +101,7 @@ final class TPopup {
     final handle = TPopupHandle._(
       options: resolvedOptions,
       reusable: reusable,
+      extendDrawerBackground: extendDrawerBackground,
       navigatorContext: navigatorContext,
       useRootNavigator: useRootNavigator,
       themeContext: context,
@@ -137,4 +140,9 @@ final class TPopup {
 TPopupHandle showDrawerPopupInternal(
   BuildContext context, {
   required TPopupOptions options,
-}) => TPopup._show(context, options: options, reusable: false);
+}) => TPopup._show(
+  context,
+  options: options,
+  reusable: false,
+  extendDrawerBackground: true,
+);

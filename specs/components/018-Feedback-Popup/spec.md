@@ -39,7 +39,9 @@ Popup 是承载任意内容的基础浮层。小程序基础 Popup 默认只渲�
 - child、placement、width/height/inset、生命周期和单次 animationDuration 归 TPopupOptions。TPopupThemeData 承载面板背景、圆角、默认尺寸及 barrierColor；不保存同义动画时长或 barrierOpacity。
 - TPopupOverlayConfig 只包括 showOverlay、color、preventTap、closeOnClick、onTap。color 自带 alpha，不再叠乘独立 opacity。默认显示遮罩并拦截背景；未指定色时回退组件 Theme，再到 black54。
 - 可见性与拦截独立。只有可见且拦截的蒙层响应 onTap 和 closeOnClick；穿透时由背景接收事件，不把不可见层当作可点击遮罩。
-- useSafeArea 默认 false，显式 true 按方向避让。top/bottom/center 默认大圆角；left/right 未设置圆角时为全高矩形，显式设置时只作用于内容侧边缘。
+- `TPopupOptions.useSafeArea` 默认 `false`。普通 Popup 显式开启时，面板整体按方向避让：顶部避让上侧，底部避让下侧，左右分别避让附着侧及上下，居中避让四侧。
+- Drawer 的内部 Popup 路径由外壳绘制上下安全区的背景，内容继续按原安全区位置布局。外壳的点击范围与背景一致，只有外壳之外的蒙层能触发蒙层回调与关闭。附着侧安全区和显式 `topInset` 继续作用在外部定位。
+- top/bottom/center 默认大圆角；left/right 未设置圆角时为矩形，显式设置时只作用于内容侧边缘。
 - 单次 animationDuration 优先，未设置为 240ms；不从已删除的 Theme transitionDuration 取值。减少动画等系统环境继续响应。
 
 ### 插槽与生命周期

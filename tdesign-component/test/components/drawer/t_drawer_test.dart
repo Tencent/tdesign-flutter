@@ -1,6 +1,8 @@
 // ignore_for_file: deprecated_member_use_from_same_package
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tdesign_flutter/src/components/popup/t_popup.dart'
+    show PopupShell;
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 
 import '../../helpers/text_slot_regression.dart';
@@ -835,109 +837,86 @@ void main() {
       expect(container.constraints?.maxWidth, 320);
     });
 
-    testWidgets('默认全高展示，内容避让系统安全区（issue #1225）', (tester) async {
-      await tester.pumpWidget(
-        MediaQuery(
-          data: const MediaQueryData(padding: EdgeInsets.only(top: 24)),
-          child: MaterialApp(
-            theme: fullTheme(),
+    for (final (label, useSafeArea, inset, panelTop, panelBottom) in [
+      ('默认安全区', true, 0.0, 44.0, 778.0),
+      ('关闭安全区', false, 0.0, 0.0, 812.0),
+      ('关闭安全区与顶部偏移', false, 12.0, 12.0, 812.0),
+      ('安全区与顶部偏移', true, 12.0, 56.0, 778.0),
+    ]) {
+      testWidgets('抽屉外壳延伸背景与点击范围，保留内容布局：$label', (tester) async {
+        tester.view.physicalSize = const Size(375, 812);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        const contentKey = ValueKey('drawer content');
+        const backgroundColor = Color(0xff123456);
+        const padding = EdgeInsets.fromLTRB(10, 44, 8, 34);
+        late TDrawerHandle handle;
+        EdgeInsets? contentPadding;
+        var overlayClicks = 0;
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: fullTheme(
+              drawerTheme: const TDrawerThemeData(
+                backgroundColor: backgroundColor,
+              ),
+            ),
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(padding: padding),
+              child: child!,
+            ),
             home: Scaffold(
               body: Builder(
                 builder: (context) => TButton(
                   child: const Text('打开'),
                   onPressed: () {
-                    showTDrawer(
+                    handle = showTDrawer(
                       context,
-                      drawer: const TDrawer(child: SizedBox.expand()),
+                      useSafeArea: useSafeArea,
+                      topInset: inset,
+                      onOverlayClick: () => overlayClicks++,
+                      drawer: TDrawer(
+                        child: Builder(
+                          builder: (context) {
+                            contentPadding = MediaQuery.paddingOf(context);
+                            return const SizedBox.expand(key: contentKey);
+                          },
+                        ),
+                      ),
                     );
                   },
                 ),
               ),
             ),
           ),
-        ),
-      );
+        );
 
-      await tester.tap(find.text('打开'));
-      await tester.pumpAndSettle();
-      // 面板全高：顶部不再被安全区下移，上下不再镂空
-      expect(tester.getTopLeft(find.byType(TDrawer)).dy, 0);
-      expect(
-        tester.getSize(find.byType(TDrawer)).height,
-        tester.view.physicalSize.height / tester.view.devicePixelRatio,
-      );
-    });
+        await tester.tap(find.text('打开'));
+        await tester.pumpAndSettle();
+        final panel = tester.getRect(find.byType(TDrawer));
+        expect(panel.top, panelTop);
+        expect(panel.bottom, panelBottom);
+        expect(panel.right, useSafeArea ? 367 : 375);
+        expect(tester.getRect(find.byKey(contentKey)), panel);
+        expect(contentPadding, padding);
 
-    testWidgets('内容避让上下安全区（全面屏 home 指示条）', (tester) async {
-      tester.view.physicalSize = const Size(375, 812);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      await tester.pumpWidget(
-        MediaQuery(
-          data: const MediaQueryData(
-            padding: EdgeInsets.only(top: 44, bottom: 34),
-          ),
-          child: MaterialApp(
-            theme: fullTheme(),
-            home: Scaffold(
-              body: Builder(
-                builder: (context) => TButton(
-                  child: const Text('打开'),
-                  onPressed: () {
-                    showTDrawer(
-                      context,
-                      drawer: const TDrawer(title: Text('标题'), items: []),
-                    );
-                  },
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
+        final shell = tester.getRect(find.byType(PopupShell));
+        expect(shell, Rect.fromLTRB(panel.left, inset, panel.right, 812));
 
-      await tester.tap(find.text('打开'));
-      await tester.pumpAndSettle();
-      // 面板仍是全高矩形
-      final panelRect = tester.getRect(find.byType(TDrawer));
-      expect(panelRect.top, 0);
-      expect(panelRect.bottom, 812);
-      // 内容从安全区之下开始
-      final titleRect = tester.getRect(find.text('标题'));
-      expect(titleRect.top, greaterThanOrEqualTo(44));
-      expect(titleRect.bottom, lessThanOrEqualTo(812 - 34));
-    });
+        if (useSafeArea) {
+          await tester.tapAt(Offset(shell.center.dx, shell.top + 1));
+          await tester.tapAt(Offset(shell.center.dx, shell.bottom - 1));
+          await tester.pumpAndSettle();
+          expect(overlayClicks, 0);
+          expect(handle.isShowing, isTrue);
+        }
 
-    testWidgets('展示层参数控制安全区与顶部偏移', (tester) async {
-      await tester.pumpWidget(
-        MediaQuery(
-          data: const MediaQueryData(padding: EdgeInsets.only(top: 24)),
-          child: MaterialApp(
-            theme: fullTheme(),
-            home: Scaffold(
-              body: Builder(
-                builder: (context) => TButton(
-                  child: const Text('打开'),
-                  onPressed: () {
-                    showTDrawer(
-                      context,
-                      topInset: 12,
-                      useSafeArea: false,
-                      drawer: const TDrawer(child: SizedBox.expand()),
-                    );
-                  },
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-
-      await tester.tap(find.text('打开'));
-      await tester.pumpAndSettle();
-      expect(tester.getTopLeft(find.byType(TDrawer)).dy, 12);
-    });
+        await tester.tapAt(Offset(shell.left - 1, shell.center.dy));
+        await tester.pumpAndSettle();
+        expect(overlayClicks, 1);
+        expect(handle.isShowing, isFalse);
+      });
+    }
 
     testWidgets('placement 分别从左右侧打开', (tester) async {
       tester.view.physicalSize = const Size(375, 812);

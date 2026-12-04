@@ -7,8 +7,15 @@ class PopupShell extends StatelessWidget {
     super.key,
     required this.options,
     required this.onCloseWithTrigger,
-  });
+  }) : _verticalSafeArea = EdgeInsets.zero;
 
+  const PopupShell._withDrawerSafeArea({
+    required this.options,
+    required this.onCloseWithTrigger,
+    required EdgeInsets verticalSafeArea,
+  }) : _verticalSafeArea = verticalSafeArea;
+
+  final EdgeInsets _verticalSafeArea;
   final TPopupOptions options;
   final void Function(TPopupTrigger trigger) onCloseWithTrigger;
 
@@ -87,7 +94,19 @@ class PopupShell extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(color: background, borderRadius: borderRadius),
       clipBehavior: Clip.antiAlias,
-      child: body,
+      child: _verticalSafeArea == EdgeInsets.zero
+          ? body
+          : CustomPaint(
+              painter: _DrawerSafeAreaBackground(
+                color:
+                    Theme.of(
+                      context,
+                    ).extension<TDrawerThemeData>()?.backgroundColor ??
+                    context.tTheme.bgColorContainer,
+                padding: _verticalSafeArea,
+              ),
+              child: Padding(padding: _verticalSafeArea, child: body),
+            ),
     );
   }
 
@@ -113,4 +132,32 @@ class PopupShell extends StatelessWidget {
         return BorderRadius.circular(radius ?? 0);
     }
   }
+}
+
+// The shell already paints its own base color. Continue the Drawer surface
+// through its vertical padding without painting it over the Drawer twice.
+class _DrawerSafeAreaBackground extends CustomPainter {
+  const _DrawerSafeAreaBackground({required this.color, required this.padding});
+
+  final Color color;
+  final EdgeInsets padding;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color;
+    canvas.drawRect(Rect.fromLTWH(0, 0, size.width, padding.top), paint);
+    canvas.drawRect(
+      Rect.fromLTWH(
+        0,
+        size.height - padding.bottom,
+        size.width,
+        padding.bottom,
+      ),
+      paint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_DrawerSafeAreaBackground oldDelegate) =>
+      color != oldDelegate.color || padding != oldDelegate.padding;
 }

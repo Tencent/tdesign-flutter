@@ -7,6 +7,7 @@ class _PopupNavigatorRoute<T> extends PopupRoute<T> {
     required this.onCloseWithTrigger,
     required this.capturedThemes,
     this.retention,
+    required this.extendDrawerBackground,
     this.maintainWhenCovered = true,
     this.onDisposed,
   }) : _layout = PopupLayout(
@@ -14,11 +15,11 @@ class _PopupNavigatorRoute<T> extends PopupRoute<T> {
          inset: options.inset,
          width: options.width,
          height: options.height,
-         fullHeightSides: options.fullHeightSides,
        ),
        super(traversalEdgeBehavior: TraversalEdgeBehavior.closedLoop);
 
   final TPopupOptions options;
+  final bool extendDrawerBackground;
   final _PopupRetention? retention;
   final bool maintainWhenCovered;
   final VoidCallback? onDisposed;
@@ -128,17 +129,31 @@ class _PopupNavigatorRoute<T> extends PopupRoute<T> {
       inset: options.inset,
       width: options.width,
       height: options.height,
-      fullHeightSides: options.fullHeightSides,
     );
 
     final t = animation.status == AnimationStatus.reverse
         ? Curves.easeOut.transform(animation.value)
         : Curves.decelerate.transform(animation.value);
-    final panel = PopupShell(
-      options: options,
-      onCloseWithTrigger: onCloseWithTrigger,
+    final safePadding = PopupLayout.safePaddingFor(
+      options.placement,
+      MediaQuery.paddingOf(context),
+      options.useSafeArea,
     );
+    final extendBackground =
+        extendDrawerBackground &&
+        (safePadding.top > 0 || safePadding.bottom > 0);
+    final panel = extendBackground
+        ? PopupShell._withDrawerSafeArea(
+            options: options,
+            onCloseWithTrigger: onCloseWithTrigger,
+            verticalSafeArea: EdgeInsets.only(
+              top: safePadding.top,
+              bottom: safePadding.bottom,
+            ),
+          )
+        : PopupShell(options: options, onCloseWithTrigger: onCloseWithTrigger);
 
+    final slideOffset = _layout.slideOffset(t);
     final retainedPanel = retention?.visible(this, panel) ?? panel;
     Widget popupContent;
     if (options.placement == TPopupPlacement.center) {
@@ -149,19 +164,16 @@ class _PopupNavigatorRoute<T> extends PopupRoute<T> {
       );
     } else {
       popupContent = FractionalTranslation(
-        translation: _layout.slideOffset(t),
+        translation: slideOffset,
         child: retainedPanel,
       );
     }
 
-    final safePadding = PopupLayout.safePaddingFor(
-      options.placement,
-      MediaQuery.paddingOf(context),
-      options.useSafeArea,
-    );
     final positioned = _layout.wrapPositioned(
       child: popupContent,
-      safePadding: safePadding,
+      safePadding: extendBackground
+          ? safePadding.copyWith(top: 0, bottom: 0)
+          : safePadding,
       availableSize: MediaQuery.sizeOf(context),
     );
 
