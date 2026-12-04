@@ -54,6 +54,14 @@ void main() {
       testWidgets('drawer ${entry.$1} ${mode.name} opened golden', (
         tester,
       ) async {
+        // Exercise the panel background at both vertical system insets.
+        if (entry.$1 == 'left' || entry.$1 == 'right') {
+          const padding = FakeViewPadding(top: 44, bottom: 34);
+          tester.view.padding = padding;
+          tester.view.viewPadding = padding;
+          addTearDown(tester.view.resetPadding);
+          addTearDown(tester.view.resetViewPadding);
+        }
         await pumpDemoPageAtPhoneViewport(tester, drawerDemoPageTestSpec, mode);
         await tester.tap(find.widgetWithText(TButton, entry.$2));
         await tester.pumpAndSettle();
