@@ -35,6 +35,98 @@ jobs:
       version: ${{ needs.prepare-demo.outputs.version }}
       build-number: ${{ needs.prepare-demo.outputs.build-number }}
 
+  # 只验证 example 应用的 Ohos HAP 打包；使用预置鸿蒙工具链的容器。
+  ohos:
+    name: Build / Ohos / HAP
+    needs: prepare-demo
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/niuhuan/harmony-next-flutter-pipeline-docker/image:3.35.7
+    timeout-minutes: 45
+    env:
+      FLUTTER_STORAGE_BASE_URL: https://storage.flutter-io.cn
+      PUB_HOSTED_URL: https://pub.flutter-io.cn
+    steps:
+      - uses: actions/checkout@v7
+
+      # 容器预置的 SDK 来自旧 fork，这里改用迁移后的 CPF 仓库同版本分支。
+      - name: Use CPF Flutter OHOS SDK
+        run: |
+          set -euo pipefail
+          command -v git >/dev/null || { echo "::error::git is required in the Ohos build container" >&2; exit 1; }
+          git clone --depth 1 --branch oh-3.35.7-release \
+            https://gitcode.com/CPF-Flutter/flutter_flutter.git /opt/flutter_cpf
+          echo "FLUTTER_ROOT=/opt/flutter_cpf" >> "$GITHUB_ENV"
+          echo "/opt/flutter_cpf/bin" >> "$GITHUB_PATH"
+
+      - name: Configure Ohos signing for CI
+        working-directory: ./tdesign-component/example/ohos
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          profile = Path('build-profile.json5')
+          content = profile.read_text(encoding='utf-8')
+          content, count = re.subn(
+            r'"signingConfigs"\s*:\s*\[[\s\S]*?\n\s*\],',
+            '"signingConfigs": [],',
+            content,
+            count=1,
+          )
+          if count != 1:
+            raise SystemExit('failed to clear signingConfigs')
+          content, count = re.subn(
+            r'\n\s*"signingConfig"\s*:\s*"default",',
+            '',
+            content,
+            count=1,
+          )
+          if count != 1:
+            raise SystemExit('failed to remove signingConfig')
+          profile.write_text(content, encoding='utf-8')
+          PY
+          grep -Fq '"signingConfigs": []' build-profile.json5
+          ! grep -Fq 'signingConfig' build-profile.json5
+
+      - name: Verify Ohos toolchain
+        run: |
+          set -euo pipefail
+          flutter --version
+          dart --version
+          flutter config --no-analytics
+          ohpm --version
+
+      - name: Install component dependencies
+        working-directory: ./tdesign-component
+        run: flutter pub get ${{ runner.debug && '--verbose' || '' }}
+
+      - name: Install example dependencies
+        working-directory: ./tdesign-component/example
+        run: flutter pub get ${{ runner.debug && '--verbose' || '' }}
+
+      - name: Download prepared resources
+        uses: actions/download-artifact@v4
+        with:
+          name: demo-assets
+          path: tdesign-component/example/assets
+
+      - name: Build debug HAP
+        working-directory: ./tdesign-component/example
+        run: flutter build hap --no-pub --debug --no-codesign --target-platform ohos-arm64 ${{ runner.debug && '--verbose' || '' }}
+
+      - name: Verify HAP output
+        working-directory: ./tdesign-component/example
+        run: |
+          set -euo pipefail
+          mapfile -t HAPS < <(find build -type f -name '*.hap')
+          if [[ ${#HAPS[@]} -eq 0 ]]; then
+            echo "::error::Ohos HAP was not produced" >&2
+            exit 1
+          fi
+          printf 'Built HAP:\n%s\n' "${HAPS[@]}"
+
   analyze:
     name: Analyze / Flutter ${{ matrix.flutter-version }}
     strategy:
