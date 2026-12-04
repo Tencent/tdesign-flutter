@@ -131,4 +131,4 @@ showList、showGrid 和 showGridSections 使用 Popup 默认 false 配置，随 
 
 ## 底部安全区
 
-内部列表的底部安全区由 `useSafeArea` 决定，不依赖 `showCancel`。命令式入口继续由 Popup 统一避让，内部列表关闭自身避让，避免重复留白；不改变公开入口默认值。
+内部列表的底部安全区由 `useSafeArea` 决定，不依赖 `showCancel`。命令式入口默认开启安全区，由 Popup 背景覆盖底部系统区域，列表、宫格和分组内容在面板内避让。各变体关闭自身避让以避免重复留白。

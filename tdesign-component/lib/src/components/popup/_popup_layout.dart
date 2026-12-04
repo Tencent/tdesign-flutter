@@ -67,8 +67,8 @@ class PopupLayout {
         return Positioned(
           left: (inset?.left ?? 0) + safePadding.left,
           right: (inset?.right ?? 0) + safePadding.right,
-          bottom: safePadding.bottom,
-          height: clampHeight(height ?? defaultEdgeHeight),
+          bottom: 0,
+          height: clampHeight(height ?? defaultEdgeHeight) + safePadding.bottom,
           child: child,
         );
       case TPopupPlacement.left:

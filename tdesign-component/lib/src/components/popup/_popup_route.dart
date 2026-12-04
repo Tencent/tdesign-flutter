@@ -142,12 +142,18 @@ class _PopupNavigatorRoute<T> extends PopupRoute<T> {
     final isSide =
         options.placement == TPopupPlacement.left ||
         options.placement == TPopupPlacement.right;
+    final verticalSafeArea = switch (options.placement) {
+      TPopupPlacement.left || TPopupPlacement.right => EdgeInsets.only(
+        top: safePadding.top,
+        bottom: safePadding.bottom,
+      ),
+      TPopupPlacement.bottom => EdgeInsets.only(bottom: safePadding.bottom),
+      _ => EdgeInsets.zero,
+    };
     final panel = PopupShell._withVerticalSafeArea(
       options: options,
       onCloseWithTrigger: onCloseWithTrigger,
-      verticalSafeArea: isSide
-          ? EdgeInsets.only(top: safePadding.top, bottom: safePadding.bottom)
-          : EdgeInsets.zero,
+      verticalSafeArea: verticalSafeArea,
       verticalSafeAreaColor: verticalSafeAreaColor,
     );
 

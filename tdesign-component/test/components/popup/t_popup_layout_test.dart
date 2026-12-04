@@ -468,7 +468,7 @@ void main() {
       });
     });
 
-    testWidgets('bottom 应用 safePadding 时贴安全区上沿', (tester) async {
+    testWidgets('bottom 面板贴底并包含底部安全区', (tester) async {
       const safeBottom = 34.0;
       final layout = PopupLayout(
         placement: TPopupPlacement.bottom,
@@ -489,8 +489,8 @@ void main() {
         ),
       );
       final positioned = tester.widget<Positioned>(find.byType(Positioned));
-      expect(positioned.bottom, safeBottom);
-      expect(positioned.height, 200);
+      expect(positioned.bottom, 0);
+      expect(positioned.height, 200 + safeBottom);
     });
 
     testWidgets('top 应用 safePadding 时 left/right 与 inset 叠加', (tester) async {
@@ -551,7 +551,7 @@ void main() {
       expect(positioned.right, 0);
     });
 
-    testWidgets('bottom inset 与 safePadding 叠加', (tester) async {
+    testWidgets('bottom 保留左右 inset 并向底部安全区延伸', (tester) async {
       const safeBottom = 34.0;
       final layout = PopupLayout(
         placement: TPopupPlacement.bottom,
@@ -573,13 +573,13 @@ void main() {
         ),
       );
       final positioned = tester.widget<Positioned>(find.byType(Positioned));
-      expect(positioned.bottom, safeBottom);
+      expect(positioned.bottom, 0);
       expect(positioned.left, 10);
       expect(positioned.right, 16);
-      expect(positioned.height, 180);
+      expect(positioned.height, 180 + safeBottom);
     });
 
-    testWidgets('bottom 无 height 时使用默认高度并贴安全区上沿', (tester) async {
+    testWidgets('bottom 无 height 时在默认高度外包含底部安全区', (tester) async {
       const safeBottom = 21.0;
       final layout = PopupLayout(placement: TPopupPlacement.bottom);
       await tester.pumpWidget(
@@ -597,8 +597,8 @@ void main() {
         ),
       );
       final positioned = tester.widget<Positioned>(find.byType(Positioned));
-      expect(positioned.bottom, safeBottom);
-      expect(positioned.height, PopupLayout.defaultEdgeHeight);
+      expect(positioned.bottom, 0);
+      expect(positioned.height, PopupLayout.defaultEdgeHeight + safeBottom);
     });
 
     testWidgets('left/right 应用 safePadding 时避让侧栏与上下安全区', (tester) async {
