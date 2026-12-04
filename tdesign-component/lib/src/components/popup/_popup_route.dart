@@ -7,7 +7,7 @@ class _PopupNavigatorRoute<T> extends PopupRoute<T> {
     required this.onCloseWithTrigger,
     required this.capturedThemes,
     this.retention,
-    required this.extendDrawerBackground,
+    this.verticalSafeAreaColor,
     this.maintainWhenCovered = true,
     this.onDisposed,
   }) : _layout = PopupLayout(
@@ -19,7 +19,7 @@ class _PopupNavigatorRoute<T> extends PopupRoute<T> {
        super(traversalEdgeBehavior: TraversalEdgeBehavior.closedLoop);
 
   final TPopupOptions options;
-  final bool extendDrawerBackground;
+  final Color Function(BuildContext)? verticalSafeAreaColor;
   final _PopupRetention? retention;
   final bool maintainWhenCovered;
   final VoidCallback? onDisposed;
@@ -139,19 +139,17 @@ class _PopupNavigatorRoute<T> extends PopupRoute<T> {
       MediaQuery.paddingOf(context),
       options.useSafeArea,
     );
-    final extendBackground =
-        extendDrawerBackground &&
-        (safePadding.top > 0 || safePadding.bottom > 0);
-    final panel = extendBackground
-        ? PopupShell._withDrawerSafeArea(
-            options: options,
-            onCloseWithTrigger: onCloseWithTrigger,
-            verticalSafeArea: EdgeInsets.only(
-              top: safePadding.top,
-              bottom: safePadding.bottom,
-            ),
-          )
-        : PopupShell(options: options, onCloseWithTrigger: onCloseWithTrigger);
+    final isSide =
+        options.placement == TPopupPlacement.left ||
+        options.placement == TPopupPlacement.right;
+    final panel = PopupShell._withVerticalSafeArea(
+      options: options,
+      onCloseWithTrigger: onCloseWithTrigger,
+      verticalSafeArea: isSide
+          ? EdgeInsets.only(top: safePadding.top, bottom: safePadding.bottom)
+          : EdgeInsets.zero,
+      verticalSafeAreaColor: verticalSafeAreaColor,
+    );
 
     final slideOffset = _layout.slideOffset(t);
     final retainedPanel = retention?.visible(this, panel) ?? panel;
@@ -171,7 +169,7 @@ class _PopupNavigatorRoute<T> extends PopupRoute<T> {
 
     final positioned = _layout.wrapPositioned(
       child: popupContent,
-      safePadding: extendBackground
+      safePadding: isSide
           ? safePadding.copyWith(top: 0, bottom: 0)
           : safePadding,
       availableSize: MediaQuery.sizeOf(context),

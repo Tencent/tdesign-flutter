@@ -42,9 +42,7 @@ void main() {
       await tester.pump();
       await expectLater(
         find.byType(Overlay),
-        matchesGoldenFile(
-          'goldens/drawer_basic_pressed_${mode.name}.png',
-        ),
+        matchesGoldenFile('goldens/drawer_basic_pressed_${mode.name}.png'),
       );
       await gesture.up();
       await disposeDemoPage(tester);
@@ -56,11 +54,7 @@ void main() {
       ) async {
         // Exercise the panel background at both vertical system insets.
         if (entry.$1 == 'left' || entry.$1 == 'right') {
-          const padding = FakeViewPadding(top: 44, bottom: 34);
-          tester.view.padding = padding;
-          tester.view.viewPadding = padding;
-          addTearDown(tester.view.resetPadding);
-          addTearDown(tester.view.resetViewPadding);
+          setDemoVerticalSafeArea(tester);
         }
         await pumpDemoPageAtPhoneViewport(tester, drawerDemoPageTestSpec, mode);
         await tester.tap(find.widgetWithText(TButton, entry.$2));

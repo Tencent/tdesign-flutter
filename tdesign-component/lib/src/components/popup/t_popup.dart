@@ -75,7 +75,7 @@ final class TPopup {
     BuildContext? navigatorContext,
     bool useRootNavigator = false,
     bool reusable = true,
-    bool extendDrawerBackground = false,
+    Color Function(BuildContext)? verticalSafeAreaColor,
   }) {
     final navContext = navigatorContext ?? context;
     final theme = Theme.of(context).extension<TPopupThemeData>();
@@ -101,7 +101,7 @@ final class TPopup {
     final handle = TPopupHandle._(
       options: resolvedOptions,
       reusable: reusable,
-      extendDrawerBackground: extendDrawerBackground,
+      verticalSafeAreaColor: verticalSafeAreaColor,
       navigatorContext: navigatorContext,
       useRootNavigator: useRootNavigator,
       themeContext: context,
@@ -144,5 +144,8 @@ TPopupHandle showDrawerPopupInternal(
   context,
   options: options,
   reusable: false,
-  extendDrawerBackground: true,
+  // Continue the Drawer theme's surface color through the shared Popup padding.
+  verticalSafeAreaColor: (context) =>
+      Theme.of(context).extension<TDrawerThemeData>()?.backgroundColor ??
+      context.tTheme.bgColorContainer,
 );

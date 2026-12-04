@@ -259,6 +259,14 @@ Future<void> pumpFullDemoPage(
   addTearDown(tester.view.resetDevicePixelRatio);
 }
 
+void setDemoVerticalSafeArea(WidgetTester tester) {
+  const padding = FakeViewPadding(top: 44, bottom: 34);
+  tester.view.padding = padding;
+  tester.view.viewPadding = padding;
+  addTearDown(tester.view.resetPadding);
+  addTearDown(tester.view.resetViewPadding);
+}
+
 Future<void> pumpDemoPageAtPhoneViewport(
   WidgetTester tester,
   DemoPageTestSpec spec,

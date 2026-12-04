@@ -39,8 +39,8 @@ Popup 是承载任意内容的基础浮层。小程序基础 Popup 默认只渲�
 - child、placement、width/height/inset、生命周期和单次 animationDuration 归 TPopupOptions。TPopupThemeData 承载面板背景、圆角、默认尺寸及 barrierColor；不保存同义动画时长或 barrierOpacity。
 - TPopupOverlayConfig 只包括 showOverlay、color、preventTap、closeOnClick、onTap。color 自带 alpha，不再叠乘独立 opacity。默认显示遮罩并拦截背景；未指定色时回退组件 Theme，再到 black54。
 - 可见性与拦截独立。只有可见且拦截的蒙层响应 onTap 和 closeOnClick；穿透时由背景接收事件，不把不可见层当作可点击遮罩。
-- `TPopupOptions.useSafeArea` 默认 `false`。普通 Popup 显式开启时，面板整体按方向避让：顶部避让上侧，底部避让下侧，左右分别避让附着侧及上下，居中避让四侧。
-- Drawer 的内部 Popup 路径由外壳绘制上下安全区的背景，内容继续按原安全区位置布局。外壳的点击范围与背景一致，只有外壳之外的蒙层能触发蒙层回调与关闭。附着侧安全区和显式 `topInset` 继续作用在外部定位。
+- `TPopupOptions.useSafeArea` 默认 `false`。开启时，顶部面板避让上侧，底部面板避让下侧，居中面板避让四侧。
+- 左右 Popup 开启 `useSafeArea` 时，附着侧安全区与显式 `inset` 仍作用于外壳定位，上下安全区用作外壳内边距。背景和点击范围覆盖上下内边距，内容按原位置避让。只有外壳外的蒙层触发蒙层回调及关闭。Drawer 等左右 Popup 消费者使用同一布局。
 - top/bottom/center 默认大圆角；left/right 未设置圆角时为矩形，显式设置时只作用于内容侧边缘。
 - 单次 animationDuration 优先，未设置为 240ms；不从已删除的 Theme transitionDuration 取值。减少动画等系统环境继续响应。
 
@@ -89,6 +89,16 @@ Popup 是承载任意内容的基础浮层。小程序基础 Popup 默认只渲�
 验收标准描述应满足的行为，不表示已执行或通过；执行范围与证据见 [acceptance.md](./acceptance.md)，剩余事项只在 [tasks.md](./tasks.md) 维护。
 
 跨组件配置职责见 [Theme 契约](../../engineering/048-Theme-configuration-contracts/spec.md)，视觉方法见 [Golden 规范](../../engineering/044-Testing-golden-regression/spec.md)。
+
+### 安全区回归覆盖
+
+| 场景 | 代表性快照 | 直接断言 |
+| --- | --- | --- |
+| 普通 Popup | 保留五个方向的明暗 Demo 打开态 | 左右两侧验证开启和关闭避让、背景画到面板边缘、原内容位置和蒙层命中；顶部、底部和居中验证各自的避让方向 |
+| Drawer | 左右打开态在明暗主题都注入上 44、下 34；其他样式沿用各自场景 | 验证抽屉内容位置和上下留白的点击行为 |
+| Indexes Demo | 字母、数字、胶囊的明暗打开态，以及不同于普通锚点的胶囊选中态。打开态与胶囊选中态均注入上 44、下 34 | 三种真实入口验证面板和内容的上下边界并选择锚点；字母与数字的普通选中位置不重复截图 |
+| Picker 和 DateTimePicker | Picker 城市面板以明暗底部 34 的快照覆盖普通打开和安全区；联动只截图最终结果。DateTimePicker 保留各日期模式的视觉快照，底部安全区复用 Picker 的面板快照 | Picker 验证各 Demo 的底部位置及联动每步值；DateTimePicker 验证真实确认流程和底部位置 |
+| ActionSheet、Calendar、Cascader | 保留各自布局快照。ActionSheet 的列表底部安全区快照验证内联列表 | ActionSheet 的命令式入口跟随底部 Popup；Calendar 与 Cascader 的 Demo 也使用底部 Popup |
 
 ## destroyOnClose 关闭销毁修复（独立交付）
 

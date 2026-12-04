@@ -248,7 +248,9 @@ class TPopupOptions {
   /// 打开时同步触发 true，开始关闭时触发 false，均不等待动画结束；第二个参数为 [TPopupTrigger]。
   final TPopupVisibleChangeCallback? onVisibleChange;
 
-  /// 避让安全区：顶部仅上边，底部仅下边，左侧避让左/上/下边，右侧避让右/上/下边，居中避让全部边；与 [inset] 叠加。仅内容需避让时可在 [child] 中使用 [SafeArea]。
+  /// 避让安全区：顶部面板避让上边，底部面板避让下边，居中面板避让四边。
+  /// 左右面板避让贴靠侧，上下安全区由面板背景覆盖，内容避让。
+  /// 显式 [inset] 额外应用于面板外部。
   final bool useSafeArea;
 
   /// 复制配置。
