@@ -42,9 +42,7 @@ void main() {
       await tester.pump();
       await expectLater(
         find.byType(Overlay),
-        matchesGoldenFile(
-          'goldens/drawer_basic_pressed_${mode.name}.png',
-        ),
+        matchesGoldenFile('goldens/drawer_basic_pressed_${mode.name}.png'),
       );
       await gesture.up();
       await disposeDemoPage(tester);
@@ -54,6 +52,10 @@ void main() {
       testWidgets('drawer ${entry.$1} ${mode.name} opened golden', (
         tester,
       ) async {
+        // Exercise the panel background at both vertical system insets.
+        if (entry.$1 == 'left' || entry.$1 == 'right') {
+          setDemoVerticalSafeArea(tester);
+        }
         await pumpDemoPageAtPhoneViewport(tester, drawerDemoPageTestSpec, mode);
         await tester.tap(find.widgetWithText(TButton, entry.$2));
         await tester.pumpAndSettle();

@@ -116,4 +116,4 @@ TPickerThemeData 的 height 必须为有限正数、itemCount 必须大于零（
 
 ## 示例的安全区职责
 
-公开选择器示例显式使用 `TPickerPopup.show(useSafeArea: true)`，让整个面板避让底部系统区域；保留标准头部与滚轮高度。`TPickerPopup` 的公开默认值仍为 false，业务可选择背景贴边并仅在内容内部处理安全区。复用已有几何测试覆盖五个示例入口，并仅增加明暗两张代表性安全区 Golden。
+公开选择器示例显式使用 `TPickerPopup.show(useSafeArea: true)`，由 Popup 背景覆盖底部系统区域，头部与滚轮保持原尺寸和位置。`TPickerPopup` 默认关闭内容避让。明暗两张城市打开态以非零底部安全区覆盖背景，五个入口仍由既有几何测试验证。

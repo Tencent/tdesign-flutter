@@ -1,5 +1,7 @@
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tdesign_flutter/src/components/popup/t_popup.dart'
+    show PopupShell;
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 
 import 'package:tdesign_flutter_example/base/notification_center.dart';
@@ -133,6 +135,7 @@ void main() {
           778,
           reason: '${entry.key} should avoid the bottom system inset',
         );
+        expect(tester.getRect(find.byType(PopupShell)).bottom, 812);
         final wheel = find.byType(ListWheelScrollView).first;
         expect(tester.getSize(wheel).height, 200, reason: entry.key);
         expect(
