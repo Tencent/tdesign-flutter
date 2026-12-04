@@ -47,3 +47,7 @@
 ## 默认主题复制与明暗配对（#1236）
 
 单份 Token 复制由私有逻辑负责。公开 `copyWith` 对调用对象及其直接暗色配对各复制一次，再在新对象之间建立反向引用。沿用现有 Map 回退，使用现有 Theme CI 套件执行回归，并用按钮用例验证共享尺寸可同时用于明暗两侧。站点主题指南展示按模式调用 Flutter `ThemeData.copyWith`。
+
+## 扩展平台编译兼容（#1220）
+
+两处平台分支都由 [内部 Material 层](../../../tdesign-component/lib/src/theme/t_internal_material.dart) 维护。[现有主题测试任务](../../../tdesign-component/test/components/theme/t_internal_material_test.dart) 运行一个定向用例，仅解析该源码文件，检查 `_menuButtons` 和 `buildScrollbar` 的无条件兜底。标准 Flutter 双版本执行严格分析及主题测试。鸿蒙使用同一工具链分别构建基线和修复候选，对照基线编译错误与修复后的出包结果。

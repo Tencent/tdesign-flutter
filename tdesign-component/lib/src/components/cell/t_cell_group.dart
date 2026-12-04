@@ -51,7 +51,17 @@ class TCellGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).extension<TCellThemeData>();
-    final resolvedVariant = variant ?? TCellGroupVariant.standard;
+    final groupBorder = theme?.groupBordered ?? false
+        ? Border.all(
+            color: theme?.groupBorderColor ?? context.tTheme.componentStroke,
+          )
+        : null;
+    BorderRadius? cardRadius;
+    if (variant == TCellGroupVariant.card) {
+      final fallbackRadius = BorderRadius.circular(context.tTheme.radiusLarge);
+      cardRadius =
+          theme?.resolveCardBorderRadius(fallbackRadius) ?? fallbackRadius;
+    }
     final children = [
       for (var index = 0; index < cells.length; index++)
         _withDivider(
@@ -73,29 +83,32 @@ class TCellGroup extends StatelessWidget {
               ),
             )
           : Column(mainAxisSize: MainAxisSize.min, children: children);
-      final content = Container(
-        padding: resolvedVariant == TCellGroupVariant.card
-            ? theme?.cardPadding ?? const EdgeInsets.symmetric(horizontal: 16)
-            : null,
-        decoration: BoxDecoration(
-          border: theme?.groupBordered ?? false
-              ? Border.all(
-                  color:
-                      theme?.groupBorderColor ?? context.tTheme.componentStroke,
-                )
-              : null,
-          borderRadius: resolvedVariant == TCellGroupVariant.card
-              ? theme?.resolveCardBorderRadius(
-                      BorderRadius.circular(context.tTheme.radiusLarge),
-                    ) ??
-                    BorderRadius.circular(context.tTheme.radiusLarge)
-              : null,
-        ),
-        clipBehavior: resolvedVariant == TCellGroupVariant.card
-            ? Clip.antiAlias
-            : Clip.none,
-        child: list,
-      );
+      final Widget content;
+      final radius = cardRadius;
+      if (radius == null) {
+        content = Container(
+          decoration: BoxDecoration(border: groupBorder),
+          child: list,
+        );
+      } else {
+        final cardPadding =
+            theme?.cardPadding ?? const EdgeInsets.symmetric(horizontal: 16);
+        final clippedList = ClipRRect(borderRadius: radius, child: list);
+        content = Padding(
+          // Keep the inset previously contributed by the container border.
+          padding: cardPadding.add(groupBorder?.dimensions ?? EdgeInsets.zero),
+          child: groupBorder == null
+              ? clippedList
+              : DecoratedBox(
+                  position: DecorationPosition.foreground,
+                  decoration: BoxDecoration(
+                    border: groupBorder,
+                    borderRadius: radius,
+                  ),
+                  child: clippedList,
+                ),
+        );
+      }
       return Column(
         mainAxisSize: canExpand ? MainAxisSize.max : MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
