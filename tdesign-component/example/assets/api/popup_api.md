@@ -93,7 +93,7 @@
 | overlay | TPopupOverlayConfig? | - | 蒙层配置；未指定时显示蒙层、拦截背景交互并支持点击关闭。 | 否 |
 | placement | TPopupPlacement | TPopupPlacement.bottom | 弹出方向。 | 否 |
 | radius | double? | - | 顶部/底部/居中默认取主题大圆角，左侧/右侧默认无圆角；显式值或 `TPopupThemeData.panelRadius` 可覆盖。 | 否 |
-| useSafeArea | bool | false | 避让安全区：顶部仅上边，底部仅下边，左侧避让左/上/下边，右侧避让右/上/下边，居中避让全部边；与 `inset` 叠加。仅内容需避让时可在 `child` 中使用 `SafeArea`。 | 否 |
+| useSafeArea | bool | false | 避让安全区：顶部面板避让上边，底部面板避让下边，居中面板避让四边。 左右面板避让贴靠侧，上下安全区由面板背景覆盖，内容避让。 显式 `inset` 额外应用于面板外部。 | 否 |
 | width | double? | - | 面板宽度，受可用宽度约束；未传时取方向对应的 Popup 主题值，再回退到左侧/右侧 280、居中 240。其他方向不支持。 | 否 |
 
 
@@ -115,7 +115,7 @@
 | onOpened | VoidCallback? | - | 打开动画结束后触发。 | 否 |
 | onClosed | VoidCallback? | - | 关闭动画结束后触发；非栈顶浮层直接移除时在路由释放时触发。关闭完成前重新 `TPopupHandle.open`，旧周期不触发。 | 否 |
 | onVisibleChange | TPopupVisibleChangeCallback? | - | 打开时同步触发 true，开始关闭时触发 false，均不等待动画结束；第二个参数为 `TPopupTrigger`。 | 否 |
-| useSafeArea | bool | false | 避让安全区：顶部仅上边，底部仅下边，左侧避让左/上/下边，右侧避让右/上/下边，居中避让全部边；与 `inset` 叠加。仅内容需避让时可在 `child` 中使用 `SafeArea`。 | 否 |
+| useSafeArea | bool | false | 避让安全区：顶部面板避让上边，底部面板避让下边，居中面板避让四边。 左右面板避让贴靠侧，上下安全区由面板背景覆盖，内容避让。 显式 `inset` 额外应用于面板外部。 | 否 |
 
 
 ##### TPopupOptions.center
@@ -136,7 +136,7 @@
 | onOpened | VoidCallback? | - | 打开动画结束后触发。 | 否 |
 | onClosed | VoidCallback? | - | 关闭动画结束后触发；非栈顶浮层直接移除时在路由释放时触发。关闭完成前重新 `TPopupHandle.open`，旧周期不触发。 | 否 |
 | onVisibleChange | TPopupVisibleChangeCallback? | - | 打开时同步触发 true，开始关闭时触发 false，均不等待动画结束；第二个参数为 `TPopupTrigger`。 | 否 |
-| useSafeArea | bool | false | 避让安全区：顶部仅上边，底部仅下边，左侧避让左/上/下边，右侧避让右/上/下边，居中避让全部边；与 `inset` 叠加。仅内容需避让时可在 `child` 中使用 `SafeArea`。 | 否 |
+| useSafeArea | bool | false | 避让安全区：顶部面板避让上边，底部面板避让下边，居中面板避让四边。 左右面板避让贴靠侧，上下安全区由面板背景覆盖，内容避让。 显式 `inset` 额外应用于面板外部。 | 否 |
 
 
 ##### TPopupOptions.left
@@ -156,7 +156,7 @@
 | onOpened | VoidCallback? | - | 打开动画结束后触发。 | 否 |
 | onClosed | VoidCallback? | - | 关闭动画结束后触发；非栈顶浮层直接移除时在路由释放时触发。关闭完成前重新 `TPopupHandle.open`，旧周期不触发。 | 否 |
 | onVisibleChange | TPopupVisibleChangeCallback? | - | 打开时同步触发 true，开始关闭时触发 false，均不等待动画结束；第二个参数为 `TPopupTrigger`。 | 否 |
-| useSafeArea | bool | false | 避让安全区：顶部仅上边，底部仅下边，左侧避让左/上/下边，右侧避让右/上/下边，居中避让全部边；与 `inset` 叠加。仅内容需避让时可在 `child` 中使用 `SafeArea`。 | 否 |
+| useSafeArea | bool | false | 避让安全区：顶部面板避让上边，底部面板避让下边，居中面板避让四边。 左右面板避让贴靠侧，上下安全区由面板背景覆盖，内容避让。 显式 `inset` 额外应用于面板外部。 | 否 |
 
 
 ##### TPopupOptions.right
@@ -176,7 +176,7 @@
 | onOpened | VoidCallback? | - | 打开动画结束后触发。 | 否 |
 | onClosed | VoidCallback? | - | 关闭动画结束后触发；非栈顶浮层直接移除时在路由释放时触发。关闭完成前重新 `TPopupHandle.open`，旧周期不触发。 | 否 |
 | onVisibleChange | TPopupVisibleChangeCallback? | - | 打开时同步触发 true，开始关闭时触发 false，均不等待动画结束；第二个参数为 `TPopupTrigger`。 | 否 |
-| useSafeArea | bool | false | 避让安全区：顶部仅上边，底部仅下边，左侧避让左/上/下边，右侧避让右/上/下边，居中避让全部边；与 `inset` 叠加。仅内容需避让时可在 `child` 中使用 `SafeArea`。 | 否 |
+| useSafeArea | bool | false | 避让安全区：顶部面板避让上边，底部面板避让下边，居中面板避让四边。 左右面板避让贴靠侧，上下安全区由面板背景覆盖，内容避让。 显式 `inset` 额外应用于面板外部。 | 否 |
 
 
 ##### TPopupOptions.top
@@ -196,7 +196,7 @@
 | onOpened | VoidCallback? | - | 打开动画结束后触发。 | 否 |
 | onClosed | VoidCallback? | - | 关闭动画结束后触发；非栈顶浮层直接移除时在路由释放时触发。关闭完成前重新 `TPopupHandle.open`，旧周期不触发。 | 否 |
 | onVisibleChange | TPopupVisibleChangeCallback? | - | 打开时同步触发 true，开始关闭时触发 false，均不等待动画结束；第二个参数为 `TPopupTrigger`。 | 否 |
-| useSafeArea | bool | false | 避让安全区：顶部仅上边，底部仅下边，左侧避让左/上/下边，右侧避让右/上/下边，居中避让全部边；与 `inset` 叠加。仅内容需避让时可在 `child` 中使用 `SafeArea`。 | 否 |
+| useSafeArea | bool | false | 避让安全区：顶部面板避让上边，底部面板避让下边，居中面板避让四边。 左右面板避让贴靠侧，上下安全区由面板背景覆盖，内容避让。 显式 `inset` 额外应用于面板外部。 | 否 |
 
 
 #### 属性
