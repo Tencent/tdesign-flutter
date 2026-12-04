@@ -206,6 +206,46 @@ void main() {
     });
 
     group('useSafeArea 安全区', () {
+      testWidgets('Drawer 安全区背景属于侧边 Popup 的点击范围', (tester) async {
+        const safeArea = kPopupTestMediaPadding;
+        var overlayTaps = 0;
+        await openPopup(
+          tester,
+          mediaPadding: safeArea,
+          onPressed: () {
+            showTDrawer(
+              tester.element(find.text('open')),
+              placement: TDrawerPlacement.left,
+              drawer: const TDrawer(child: Text('drawer content')),
+              onOverlayClick: () => overlayTaps++,
+            );
+          },
+        );
+        await tester.pumpAndSettle();
+
+        final panel = findPopupPanelPositioned(tester);
+        expect(panel.left, safeArea.left);
+        expect(panel.top, 0);
+        expect(panel.bottom, 0);
+
+        final drawer = find.byType(TDrawer);
+        final rect = tester.getRect(drawer);
+        expect(rect.top, safeArea.top);
+        expect(
+          rect.bottom,
+          tester.getSize(find.byType(Overlay)).height - safeArea.bottom,
+        );
+        await tester.tapAt(Offset(rect.center.dx, rect.top - 1));
+        await tester.tapAt(Offset(rect.center.dx, rect.bottom + 1));
+        expect(overlayTaps, 0);
+        expect(drawer, findsOneWidget);
+
+        await tester.tapAt(Offset(rect.right + 1, rect.center.dy));
+        await tester.pumpAndSettle();
+        expect(overlayTaps, 1);
+        expect(drawer, findsNothing);
+      });
+
       testWidgets('MediaQuery.padding 全零时 bottom 贴屏幕底', (tester) async {
         await openPopup(
           tester,
