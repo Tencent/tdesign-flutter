@@ -19,7 +19,9 @@ class TPopupHandle {
     this.navigatorContext,
     this.useRootNavigator = false,
     bool reusable = true,
-  }) : _reusable = reusable;
+    Color Function(BuildContext)? verticalSafeAreaColor,
+  }) : _reusable = reusable,
+       _verticalSafeAreaColor = verticalSafeAreaColor;
 
   /// [TPopup.show] 合并显式配置与 [TPopupThemeData] 后的配置；重新 [open] 不重新解析已合并的主题值，并按 [TPopupOptions.placement] 裁剪无效字段。
   final TPopupOptions options;
@@ -35,6 +37,7 @@ class TPopupHandle {
 
   // Drawer has no reopen entry and keeps its legacy one-shot lifecycle.
   final bool _reusable;
+  final Color Function(BuildContext)? _verticalSafeAreaColor;
   _PopupNavigatorRoute<dynamic>? _route;
   NavigatorState? _lastNavigator;
   _PopupRetention? _retention;
@@ -131,6 +134,7 @@ class TPopupHandle {
 
     route = _PopupNavigatorRoute<dynamic>(
       retention: _retention,
+      verticalSafeAreaColor: _verticalSafeAreaColor,
       maintainWhenCovered: _reusable || !options.destroyOnClose,
       onDisposed: () {
         untrack();

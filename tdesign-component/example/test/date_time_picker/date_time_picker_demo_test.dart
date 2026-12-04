@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tdesign_flutter/src/components/popup/t_popup.dart'
+    show PopupShell;
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 import 'package:tdesign_flutter_example/base/example_widget.dart';
 import 'package:tdesign_flutter_example/base/notification_center.dart';
@@ -216,6 +218,10 @@ void main() {
     expect(
       tester.getBottomLeft(panel).dy,
       tester.view.physicalSize.height / tester.view.devicePixelRatio - 34,
+    );
+    expect(
+      tester.getRect(find.byType(PopupShell)).bottom,
+      tester.view.physicalSize.height / tester.view.devicePixelRatio,
     );
     tester.widget<TDateTimePicker>(panel).onChanged!(
       const TDateTimePickerValue(year: 2026, month: 8),

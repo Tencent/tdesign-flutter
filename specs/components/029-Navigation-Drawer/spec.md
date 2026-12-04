@@ -41,6 +41,7 @@
 - `TDrawer` 是可用于 `Scaffold.drawer` / `Scaffold.endDrawer` 的声明式 Widget，只持有内容与组件视觉/交互参数。
 - `showTDrawer(...)` 的 `placement` 非空默认 `right`；Demo 的基础与图标示例显式使用小程序公开示例的 `left`，左右方向都有回归。
 - `showTDrawer(...)` 的 `showOverlay`、`closeOnOverlayClick` 非空默认 `true`；`onOverlayClick` 每次有效蒙层点击触发一次，是否关闭只由 `closeOnOverlayClick` 决定。
+- `showTDrawer(...)` 继续由 Popup 应用 `useSafeArea`。启用避让时，Popup 外壳背景和点击范围覆盖上下安全区，内容仍按原安全区布局，显式 `topInset` 保留。外壳内的安全区留白不触发蒙层点击。
 - `showTDrawer(...)` 的 `destroyOnClose` 非空默认 `false`，保留 1.0.0 的遮挡与关闭规则；`onClose` 在一次展示周期真正结束后触发；`topInset` 替代旧 `drawerTop`。
 - `TDrawer.enableFeedback`、`TDrawer.showDivider`、`TDrawer.showLastDivider` 为组件实例状态，非空默认 `true`，Theme 不保存同义开关。
 - `showDivider` 控制菜单项分隔线，不在列表四周额外绘制整圈边框；末项是否显示分隔线由 `showLastDivider` 决定。

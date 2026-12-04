@@ -39,7 +39,11 @@ Popup 是承载任意内容的基础浮层。小程序基础 Popup 默认只渲�
 - child、placement、width/height/inset、生命周期和单次 animationDuration 归 TPopupOptions。TPopupThemeData 承载面板背景、圆角、默认尺寸及 barrierColor；不保存同义动画时长或 barrierOpacity。
 - TPopupOverlayConfig 只包括 showOverlay、color、preventTap、closeOnClick、onTap。color 自带 alpha，不再叠乘独立 opacity。默认显示遮罩并拦截背景；未指定色时回退组件 Theme，再到 black54。
 - 可见性与拦截独立。只有可见且拦截的蒙层响应 onTap 和 closeOnClick；穿透时由背景接收事件，不把不可见层当作可点击遮罩。
-- useSafeArea 默认 false，显式 true 按方向避让。top/bottom/center 默认大圆角；left/right 未设置圆角时为全高矩形，显式设置时只作用于内容侧边缘。
+- `TPopupOptions.useSafeArea` 默认 `false`。开启时，居中面板避让四侧。
+- 左右 Popup 开启 `useSafeArea` 时，附着侧安全区与显式 `inset` 仍作用于外壳定位，上下安全区用作外壳内边距。背景和点击范围覆盖上下内边距，内容按原位置避让。只有外壳外的蒙层触发蒙层回调及关闭。Drawer 等左右 Popup 消费者使用同一布局。
+- 顶部 Popup 开启 `useSafeArea` 时，背景画到屏幕顶边，内容保留原来的顶部避让位置和可用高度。顶部安全区留白属于面板，左右 `inset` 继续作用于面板外部。关闭安全区时，内容沿用原来的贴顶布局。
+- 底部 Popup 开启 `useSafeArea` 时，背景延伸至屏幕底边，头部和内容保留原来的避让位置。面板在原可用内容高度之外覆盖底部安全区，左右 `inset` 继续作用于面板外部。点击底部安全区留白按面板处理，外部蒙层按现有配置关闭。
+- top/bottom/center 默认大圆角；left/right 未设置圆角时为矩形，显式设置时只作用于内容侧边缘。
 - 单次 animationDuration 优先，未设置为 240ms；不从已删除的 Theme transitionDuration 取值。减少动画等系统环境继续响应。
 
 ### 插槽与生命周期
@@ -87,6 +91,16 @@ Popup 是承载任意内容的基础浮层。小程序基础 Popup 默认只渲�
 验收标准描述应满足的行为，不表示已执行或通过；执行范围与证据见 [acceptance.md](./acceptance.md)，剩余事项只在 [tasks.md](./tasks.md) 维护。
 
 跨组件配置职责见 [Theme 契约](../../engineering/048-Theme-configuration-contracts/spec.md)，视觉方法见 [Golden 规范](../../engineering/044-Testing-golden-regression/spec.md)。
+
+### 安全区回归覆盖
+
+| 场景 | 代表性快照 | 直接断言 |
+| --- | --- | --- |
+| 普通 Popup | 保留五个方向的明暗 Demo 打开态 | 四个贴边方向验证安全区开关、背景绘制、内容位置和点击范围；居中验证四边避让 |
+| Drawer | 左右打开态在明暗主题都注入上 44、下 34；其他样式沿用各自场景 | 验证抽屉内容位置和上下留白的点击行为 |
+| Indexes Demo | 字母、数字、胶囊的明暗打开态，以及不同于普通锚点的胶囊选中态。打开态与胶囊选中态均注入上 44、下 34 | 三种真实入口验证面板和内容的上下边界并选择锚点；字母与数字的普通选中位置不重复截图 |
+| Picker 和 DateTimePicker | Picker 城市面板以明暗底部 34 的快照覆盖普通打开和安全区；联动只截图最终结果。DateTimePicker 保留各日期模式的视觉快照，底部安全区复用 Picker 的面板快照 | Picker 验证各 Demo 面板贴底、内容避让及联动每步值；DateTimePicker 验证面板和内容的底边以及真实确认流程 |
+| ActionSheet、Calendar、Cascader | 保留各自布局快照。ActionSheet 的列表底部安全区快照验证内联列表 | 在同一测试中验证 ActionSheet 的列表、宫格和分组开关安全区时的面板与内容边界；Calendar 与 Cascader 的 Demo 也使用底部 Popup |
 
 ## destroyOnClose 关闭销毁修复（独立交付）
 

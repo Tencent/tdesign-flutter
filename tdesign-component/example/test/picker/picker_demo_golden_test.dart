@@ -61,16 +61,17 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.widget<TPicker>(panel).value, expected[column]);
         expect(tester.takeException(), isNull);
-        await expectLater(
-          find.byType(Overlay),
-          matchesGoldenFile(
-            'goldens/picker_area_changed_column_${column}_${mode.name}.png',
-          ),
-        );
       }
+      await expectLater(
+        find.byType(Overlay),
+        matchesGoldenFile(
+          'goldens/picker_area_changed_column_0_${mode.name}.png',
+        ),
+      );
       await disposeDemoPage(tester);
     }, tags: 'golden');
-    for (final id in ['city', 'time', 'area', 'title', 'without-title']) {
+    // The city popup is already captured with a nonzero bottom inset.
+    for (final id in ['time', 'area', 'title', 'without-title']) {
       testWidgets('picker $id ${mode.name} opened golden', (tester) async {
         await pumpDemoPageAtPhoneViewport(tester, pickerDemoPageTestSpec, mode);
         final trigger = find.byKey(ValueKey('picker-$id-trigger'));
