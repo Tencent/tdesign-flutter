@@ -81,6 +81,14 @@ class _TSideBarState extends State<TSideBar> {
   final _scrollerController = ScrollController();
   final Map<int, GlobalKey> _itemKeys = {};
 
+  /// 程序化滚动任务序号。只有最后一次请求可以继续驱动滚动；
+  /// 列表被替换或已有更新的请求时，旧任务必须退出，
+  /// 不能再用过期的 index 估算位置去覆盖最新选中项。
+  int _scrollTask = 0;
+
+  /// 是否有程序化滚动（`animateTo` / `ensureVisible`）正在进行。
+  bool _isProgrammaticScroll = false;
+
   TSideBarThemeData _resolveTheme() {
     return Theme.of(context).extension<TSideBarThemeData>() ??
         const TSideBarThemeData();
@@ -116,6 +124,24 @@ class _TSideBarState extends State<TSideBar> {
   }
 
   Future<void> _scrollToItem(_SideBarItemData item) async {
+    final task = ++_scrollTask;
+    // 中断仍在进行的上一次程序化滚动：它的目标基于旧列表，继续运行会在列表
+    // 缩短后被 clamp 到新的 maxScrollExtent，已定位好的视口会再次被拖回列表末端。
+    if (_isProgrammaticScroll && _scrollerController.hasClients) {
+      _scrollerController.jumpTo(_scrollerController.position.pixels);
+    }
+    _isProgrammaticScroll = true;
+    try {
+      await _runScrollToItem(item, task);
+    } finally {
+      // 只有最后一次请求负责结束程序化滚动态
+      if (task == _scrollTask) {
+        _isProgrammaticScroll = false;
+      }
+    }
+  }
+
+  Future<void> _runScrollToItem(_SideBarItemData item, int task) async {
     final itemContext = item.key.currentContext;
     if (itemContext != null) {
       await _ensureItemVisible(itemContext);
@@ -128,7 +154,7 @@ class _TSideBarState extends State<TSideBar> {
     // 延迟列表先按实际已布局项目的高度接近目标，避免字体增长后
     // 固定 56dp 估算停在错误位置；每次布局后再校正。
     for (var attempt = 0; attempt < displayChildren.length; attempt++) {
-      if (!mounted || !_scrollerController.hasClients) {
+      if (!mounted || !_scrollerController.hasClients || task != _scrollTask) {
         return;
       }
       final resolved = item.key.currentContext;
@@ -188,6 +214,8 @@ class _TSideBarState extends State<TSideBar> {
   }
 
   void getDisplayChildren() {
+    // 列表可能被缩短或重排，进行中的滚动任务基于旧 index 估算，必须作废。
+    _scrollTask++;
     _itemKeys.removeWhere((index, _) => index >= widget.children.length);
     displayChildren = widget.children
         .asMap()

@@ -132,5 +132,38 @@ void main() {
       await tester.pumpAndSettle();
       expect(selected, 3);
     });
-  });
+
+    testWidgets('列表缩短后滚动到最新选中项，不被旧滚动任务回写', (tester) async {
+      final longItems = List.generate(
+        200,
+        (i) => TSideBarItem(value: i, label: 'Item $i'),
+      );
+
+      Widget sidebar(int value, {int count = 200}) => MaterialApp(
+        theme: ThemeData(extensions: [TThemeData.defaultData()]),
+        home: Scaffold(
+          body: TSideBar(
+            height: 140,
+            value: value,
+            children: longItems.take(count).toList(),
+            onChanged: (_) {},
+          ),
+        ),
+      );
+
+      await tester.pumpWidget(sidebar(0));
+      // 选中未构建的远端项，开启一次程序化滚动
+      await tester.pumpWidget(sidebar(175));
+
+      final position = tester
+          .state<ScrollableState>(find.byType(Scrollable))
+          .position;
+      expect(position.isScrollingNotifier.value, isTrue);
+
+      // 滚动尚未结束时缩短列表，并把选中值改回 0
+      await tester.pumpWidget(sidebar(0, count: 12));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Item 0'), findsOneWidget);
+    });  });
 }
