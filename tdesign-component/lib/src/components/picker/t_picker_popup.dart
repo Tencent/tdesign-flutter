@@ -72,7 +72,7 @@ final class TPickerPopup {
     /// 弹层显隐变化回调。
     TPopupVisibleChangeCallback? onVisibleChange,
 
-    /// 是否避让底部安全区，默认 false。
+    /// 是否让头部和内容避让底部安全区。面板背景仍铺到屏幕底边。默认 false。
     bool useSafeArea = false,
 
     /// 可选的 Navigator 上下文；默认使用 `context`。
