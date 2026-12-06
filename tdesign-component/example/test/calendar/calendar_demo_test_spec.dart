@@ -2,9 +2,36 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 import 'package:tdesign_flutter_example/base/intl_resource_delegate.dart';
 import 'package:tdesign_flutter_example/l10n/app_localizations.dart';
+import 'package:tdesign_flutter_example/page/calendar/calendar_described_example.dart';
+import 'package:tdesign_flutter_example/page/calendar/calendar_double_described_example.dart';
+import 'package:tdesign_flutter_example/page/calendar/calendar_limited_example.dart';
+import 'package:tdesign_flutter_example/page/calendar/calendar_localized_example.dart';
+import 'package:tdesign_flutter_example/page/calendar/calendar_multiple_example.dart';
 import 'package:tdesign_flutter_example/page/calendar/calendar_page.dart';
+import 'package:tdesign_flutter_example/page/calendar/calendar_range_example.dart';
+import 'package:tdesign_flutter_example/page/calendar/calendar_single_example.dart';
+import 'package:tdesign_flutter_example/page/calendar/calendar_switch_mode_example.dart';
 
 import '../demo_page_test_utils.dart';
+
+const calendarPopupDemoCases = <(String, Widget, String)>[
+  ('single', CalendarSingleExample(), 'calendar-single-trigger'),
+  ('multiple', CalendarMultipleExample(), 'calendar-multiple-trigger'),
+  (
+    'single-description',
+    CalendarDescribedExample(),
+    'calendar-single-description-trigger',
+  ),
+  (
+    'double-description',
+    CalendarDoubleDescribedExample(),
+    'calendar-double-description-trigger',
+  ),
+  ('switch', CalendarSwitchModeExample(), 'calendar-switch-trigger'),
+  ('range', CalendarRangeExample(), 'calendar-range-trigger'),
+  ('localized', CalendarLocalizedExample(), 'calendar-localized-trigger'),
+  ('limited', CalendarLimitedExample(), 'calendar-limited-trigger'),
+];
 
 final calendarDemoPageTestSpec = DemoPageTestSpec(
   name: 'calendar',

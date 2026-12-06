@@ -9,23 +9,14 @@ void main() {
   registerDemoGoldenTests(calendarDemoPageTestSpec);
 
   for (final mode in [ThemeMode.light, ThemeMode.dark]) {
-    for (final id in [
-      'single',
-      'multiple',
-      'single-description',
-      'double-description',
-      'switch',
-      'range',
-      'localized',
-      'limited',
-    ]) {
+    for (final (id, _, triggerKey) in calendarPopupDemoCases) {
       testWidgets('calendar $id ${mode.name} opened golden', (tester) async {
         await pumpDemoPageAtPhoneViewport(
           tester,
           calendarDemoPageTestSpec,
           mode,
         );
-        final trigger = find.byKey(ValueKey('calendar-$id-trigger'));
+        final trigger = find.byKey(ValueKey(triggerKey));
         for (var attempt = 0; attempt < 12; attempt++) {
           if (trigger.evaluate().isNotEmpty &&
               tester.getRect(trigger).bottom < 760) {
@@ -44,9 +35,7 @@ void main() {
         expect(tester.takeException(), isNull);
         await expectLater(
           find.byType(Overlay),
-          matchesGoldenFile(
-            'goldens/calendar_${id}_opened_${mode.name}.png',
-          ),
+          matchesGoldenFile('goldens/calendar_${id}_opened_${mode.name}.png'),
         );
         await disposeDemoPage(tester);
       }, tags: 'golden');
