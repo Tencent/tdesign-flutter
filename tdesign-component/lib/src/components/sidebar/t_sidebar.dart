@@ -74,6 +74,7 @@ class TSideBar extends StatefulWidget {
 
 class _TSideBarState extends State<TSideBar> {
   static const _estimatedItemHeight = 56.0;
+  static const _selectionScrollDuration = Duration(milliseconds: 150);
 
   late List<_SideBarItemData> displayChildren;
   int? currentValue;
@@ -125,15 +126,6 @@ class _TSideBarState extends State<TSideBar> {
     }
     final position = _scrollerController.position;
     position.cancelSelectionAnimation();
-    if (position.isUserScrolling) {
-      return;
-    }
-    final itemContext = item.key.currentContext;
-    if (itemContext != null) {
-      await _ensureItemVisible(itemContext);
-      return;
-    }
-
     // 延迟列表先按实际已布局项目的高度接近目标，避免字体增长后
     // 固定 56dp 估算停在错误位置；每次布局后再校正。
     for (var attempt = 0; attempt < displayChildren.length; attempt++) {
@@ -145,10 +137,8 @@ class _TSideBarState extends State<TSideBar> {
         return;
       }
       final resolved = item.key.currentContext;
-      if (resolved != null) {
-        // ignore: use_build_context_synchronously
-        await _ensureItemVisible(resolved);
-        return;
+      if (resolved != null && resolved.mounted) {
+        return _ensureItemVisible(resolved);
       }
       _SideBarItemData? nearest;
       RenderBox? box;
@@ -178,7 +168,7 @@ class _TSideBarState extends State<TSideBar> {
       await position.runSelectionAnimation(
         () => position.animateTo(
           target,
-          duration: const Duration(milliseconds: 150),
+          duration: _selectionScrollDuration,
           curve: Curves.easeInOut,
         ),
       );
@@ -190,7 +180,7 @@ class _TSideBarState extends State<TSideBar> {
       () => Scrollable.ensureVisible(
         context,
         alignment: 0.5,
-        duration: const Duration(milliseconds: 150),
+        duration: _selectionScrollDuration,
         curve: Curves.easeInOut,
       ),
     );
@@ -345,7 +335,7 @@ class _SideBarScrollPosition extends ScrollPositionWithSingleContext {
     super.oldPosition,
   });
 
-  ScrollActivity? _selectionActivity;
+  DrivenScrollActivity? _selectionActivity;
 
   bool get isUserScrolling =>
       activity is HoldScrollActivity ||

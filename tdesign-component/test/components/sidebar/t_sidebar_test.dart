@@ -880,6 +880,9 @@ void main() {
         expect(position.pixels, greaterThan(20));
         await drag.up();
         await tester.pumpAndSettle();
+        if (selection == 175) {
+          expect(find.text('选项176').hitTestable(), findsNothing);
+        }
       });
     }
 
