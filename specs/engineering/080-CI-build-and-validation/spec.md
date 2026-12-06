@@ -1,5 +1,11 @@
 # CI 与 Demo APK 构建优化
 
+## 鸿蒙示例调试包（#1277）
+
+GitHub CI 在 Linux x64 上复用 Demo 资源任务，使用固定版本的 HarmonyOS CLI 和 CPF Flutter OH 构建示例。采用 API 26 SDK 编译，HAP 目标为 `6.1.1(24)`。工作流上传一个 ARM64 Debug HAP。调试包使用无签名构建配置，发布签名由独立流程处理。
+
+验收要求是鸿蒙任务成功，且从 GitHub Actions 下载的归档包含一个完整的 ARM64 Debug HAP，包内清单的目标 API 为 24。
+
 ## 背景与目标
 
 PR 的相同 SDK APK 重复构建，平台矩阵反复生成资源，网站与 APK 串行。只在本轮减少重复工作，保留双 SDK、release 和现有回归口径。

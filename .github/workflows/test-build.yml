@@ -35,76 +35,108 @@ jobs:
       version: ${{ needs.prepare-demo.outputs.version }}
       build-number: ${{ needs.prepare-demo.outputs.build-number }}
 
-  # 只验证 example 应用的 Ohos HAP 打包；使用预置鸿蒙工具链的容器。
+  # 与其他平台共用本次运行生成的 Demo 资源。
   ohos:
     name: Build / Ohos / HAP
     needs: prepare-demo
     runs-on: ubuntu-latest
-    container:
-      image: ghcr.io/niuhuan/harmony-next-flutter-pipeline-docker/image:3.35.7
     timeout-minutes: 45
-    env:
-      FLUTTER_STORAGE_BASE_URL: https://storage.flutter-io.cn
-      PUB_HOSTED_URL: https://pub.flutter-io.cn
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
-      # 容器预置的 SDK 来自旧 fork，这里改用迁移后的 CPF 仓库同版本分支。
-      - name: Use CPF Flutter OHOS SDK
-        run: |
-          set -euo pipefail
-          command -v git >/dev/null || { echo "::error::git is required in the Ohos build container" >&2; exit 1; }
-          git clone --depth 1 --branch oh-3.35.7-release \
-            https://gitcode.com/CPF-Flutter/flutter_flutter.git /opt/flutter_cpf
-          echo "FLUTTER_ROOT=/opt/flutter_cpf" >> "$GITHUB_ENV"
-          echo "/opt/flutter_cpf/bin" >> "$GITHUB_PATH"
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
 
-      - name: Configure Ohos signing for CI
-        working-directory: ./tdesign-component/example/ohos
+      - name: Set up HarmonyOS command line tools
+        id: setup-ohos
+        uses: ErBWs/setup-ohos@4dbb63025116eb6165ceac58a4bf47cbdc5ac721 # v2.0.0
+        with:
+          version: '26.0.0.821'
+          cache: true
+
+      - name: Verify HarmonyOS SDK
+        shell: bash
+        env:
+          SDK_API: ${{ steps.setup-ohos.outputs.api-version }}
+          SDK_VERSION: ${{ steps.setup-ohos.outputs.sdk-version }}
         run: |
-          set -euo pipefail
-          python3 - <<'PY'
+          cd "$HOME/ohos-sdk"
+          printf '%s\n' '0cbdf7ac5c1be1e42694d448ffaee0c0be0ba9a948197e2bc5b61ca5bdc481f2  ohos-sdk-linux-amd64.tar.gz' | sha256sum --check
+          test "$SDK_API" = 26
+          test "$SDK_VERSION" = 26.0.0.105
+          ohpm --version
+          hvigorw --version
+
+      - name: Set up CPF Flutter OH
+        shell: bash
+        run: |
+          flutter_dir="$RUNNER_TEMP/flutter-ohos"
+          git clone --depth 1 --branch '3.41.9+ohos-1.0.4' \
+            https://gitcode.com/CPF-Flutter/flutter_flutter.git "$flutter_dir"
+          test "$(git -C "$flutter_dir" rev-parse HEAD)" = 4496580ac8668b23e2dfbd0b732c889f818e6e05
+          echo "$flutter_dir/bin" >> "$GITHUB_PATH"
+          npm config set '@ohos:registry' https://repo.harmonyos.com/npm/
+
+      - name: Configure example for HarmonyOS
+        shell: bash
+        working-directory: tdesign-component/example
+        run: |
+          python3 - <<'PYTHON'
           import re
           from pathlib import Path
 
-          profile = Path('build-profile.json5')
-          content = profile.read_text(encoding='utf-8')
-          content, count = re.subn(
-            r'"signingConfigs"\s*:\s*\[[\s\S]*?\n\s*\],',
-            '"signingConfigs": [],',
-            content,
-            count=1,
-          )
-          if count != 1:
-            raise SystemExit('failed to clear signingConfigs')
-          content, count = re.subn(
-            r'\n\s*"signingConfig"\s*:\s*"default",',
-            '',
-            content,
-            count=1,
-          )
-          if count != 1:
-            raise SystemExit('failed to remove signingConfig')
-          profile.write_text(content, encoding='utf-8')
-          PY
-          grep -Fq '"signingConfigs": []' build-profile.json5
-          ! grep -Fq 'signingConfig' build-profile.json5
+          def replace_once(path, pattern, replacement):
+              text = path.read_text(encoding='utf-8')
+              text, replacements = re.subn(pattern, replacement, text)
+              if replacements != 1:
+                  raise SystemExit(f'Expected one match in {path}: {pattern}')
+              path.write_text(text, encoding='utf-8')
 
-      - name: Verify Ohos toolchain
-        run: |
-          set -euo pipefail
-          flutter --version
-          dart --version
-          flutter config --no-analytics
-          ohpm --version
+          profile = Path('ohos/build-profile.json5')
+          replace_once(profile, r'"signingConfigs"\s*:\s*\[[\s\S]*?\n\s*\],',
+                       '"signingConfigs": [],')
+          replace_once(profile, r'\n[^\S\n]*"signingConfig"\s*:\s*"default",', '')
+          replace_once(profile, r'("compatibleSdkVersion"\s*:\s*"[^"]+",)',
+                       r'\1\n        "compileSdkVersion": "26.0.0",\n        "targetSdkVersion": "6.1.1(24)",')
+          for name in ('ohos/oh-package.json5', 'ohos/hvigor/hvigor-config.json5'):
+              replace_once(Path(name), r'"modelVersion"\s*:\s*"[^"]+"',
+                           '"modelVersion": "6.0.0"')
+          PYTHON
 
-      - name: Install component dependencies
-        working-directory: ./tdesign-component
-        run: flutter pub get ${{ runner.debug && '--verbose' || '' }}
+          # 用鸿蒙插件实现示例中的选图、偏好设置和外部链接。
+          cat > pubspec_overrides.yaml <<'YAML'
+          dependency_overrides:
+            flutter_plugin_android_lifecycle: 2.0.32
+            image_picker:
+              git:
+                url: https://gitcode.com/CPF-Flutter/flutter_packages.git
+                ref: 1af98579e1a95d4fca19e422d26f5b6856ac38ba
+                path: packages/image_picker/image_picker
+            shared_preferences:
+              git:
+                url: https://gitcode.com/CPF-Flutter/flutter_packages.git
+                ref: 143d83e7669a359a1ab1ee6558c4a2e4f7f4c53f
+                path: packages/shared_preferences/shared_preferences
+            url_launcher:
+              git:
+                url: https://gitcode.com/CPF-Flutter/flutter_packages.git
+                ref: ae4494a78db5a9e0fe760b0eba9231605ae45716
+                path: packages/url_launcher/url_launcher
+          YAML
 
       - name: Install example dependencies
-        working-directory: ./tdesign-component/example
-        run: flutter pub get ${{ runner.debug && '--verbose' || '' }}
+        shell: bash
+        working-directory: tdesign-component/example
+        run: |
+          flutter --version
+          flutter pub get
 
       - name: Download prepared resources
         uses: actions/download-artifact@v4
@@ -112,20 +144,17 @@ jobs:
           name: demo-assets
           path: tdesign-component/example/assets
 
-      - name: Build debug HAP
-        working-directory: ./tdesign-component/example
-        run: flutter build hap --no-pub --debug --no-codesign --target-platform ohos-arm64 ${{ runner.debug && '--verbose' || '' }}
+      - name: Build ARM64 debug HAP
+        working-directory: tdesign-component/example
+        run: flutter build hap --no-pub --debug --no-codesign --target-platform ohos-arm64
 
-      - name: Verify HAP output
-        working-directory: ./tdesign-component/example
-        run: |
-          set -euo pipefail
-          mapfile -t HAPS < <(find build -type f -name '*.hap')
-          if [[ ${#HAPS[@]} -eq 0 ]]; then
-            echo "::error::Ohos HAP was not produced" >&2
-            exit 1
-          fi
-          printf 'Built HAP:\n%s\n' "${HAPS[@]}"
+      - name: Upload ARM64 debug HAP
+        uses: actions/upload-artifact@v4
+        with:
+          name: tdesign-flutter-ohos-arm64-debug
+          path: tdesign-component/example/ohos/entry/build/default/outputs/default/entry-default-unsigned.hap
+          if-no-files-found: error
+          compression-level: 0
 
   analyze:
     name: Analyze / Flutter ${{ matrix.flutter-version }}
