@@ -16,6 +16,13 @@
 - 仅设置选中字号的状态色修复：两版本组件75项、Demo8项、严格分析通过，生产覆盖237/237（100%）；Linux3.32共享导航2张与Demo6张精确比较通过，未更新基线。32组配置矩阵验证文字、图标及指示线颜色。
 - 较早Android16记录覆盖锚点、禁用、切页、图标/tag、明暗及集成1项；不等于后续状态色修复已上机。后续安装返回INSTALL_FAILED_USER_RESTRICTED，尚未运行该版设备验证。
 
+## #1268 与 #1273 的滚动回归
+
+- 当前源码指纹：`t_sidebar.dart` SHA-256 `cfa03c2f8fa947743c94df630017b7f550b862b664cdc73b2b6107c91de73e37`，`t_sidebar_test.dart` SHA-256 `189fa25bdbaada5aa1f37b0d01c9eef4b39e6360799e7f885529264b84ed961b`。
+- macOS 上用 Flutter 3.32.0 和 3.50.1 执行 `flutter test --no-pub --coverage test/components/sidebar`，各通过 73 项，行覆盖率均为 264/265（99.62%）。对改动的源码和测试执行 `flutter analyze --no-pub --fatal-infos`，两版均无诊断。
+- 测试覆盖列表缩短与选中值同时变化、原列表和同内容新列表触发的父组件重建、拖动期间改选可见或屏外项、触摸接管动画及已构建项的旧动画取消。
+- 上一候选 [`a69d4fa`](https://github.com/Tencent/tdesign-flutter/commit/a69d4fa32cc81e59120c6ee18c0388ad9dc9dd36) 的 Linux Golden 已用现有基线通过。当前候选的 Linux Golden 以对应 PR head 的 CI 为准；模拟器对照运行的是上一候选。
+
 ## 未覆盖范围
 
 - 状态色修复的默认/仅改字号明暗场景仍需允许安装后上机，旧截图不能代替。

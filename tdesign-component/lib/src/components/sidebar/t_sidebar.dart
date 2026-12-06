@@ -74,12 +74,16 @@ class TSideBar extends StatefulWidget {
 
 class _TSideBarState extends State<TSideBar> {
   static const _estimatedItemHeight = 56.0;
+  static const _selectionScrollDuration = Duration(milliseconds: 150);
 
   late List<_SideBarItemData> displayChildren;
   int? currentValue;
   int? currentIndex;
-  final _scrollerController = ScrollController();
+  final _scrollerController = _SideBarScrollController();
   final Map<int, GlobalKey> _itemKeys = {};
+
+  /// 每次滚动请求递增；旧请求发现编号过期后停止，避免继续滚向已失效的选中项。
+  int _scrollRequest = 0;
 
   TSideBarThemeData _resolveTheme() {
     return Theme.of(context).extension<TSideBarThemeData>() ??
@@ -116,26 +120,25 @@ class _TSideBarState extends State<TSideBar> {
   }
 
   Future<void> _scrollToItem(_SideBarItemData item) async {
-    final itemContext = item.key.currentContext;
-    if (itemContext != null) {
-      await _ensureItemVisible(itemContext);
-      return;
-    }
+    final request = ++_scrollRequest;
     if (!_scrollerController.hasClients) {
       return;
     }
-
+    final position = _scrollerController.position;
+    position.cancelSelectionAnimation();
     // 延迟列表先按实际已布局项目的高度接近目标，避免字体增长后
     // 固定 56dp 估算停在错误位置；每次布局后再校正。
     for (var attempt = 0; attempt < displayChildren.length; attempt++) {
-      if (!mounted || !_scrollerController.hasClients) {
+      if (!mounted ||
+          !_scrollerController.hasClients ||
+          _scrollerController.position != position ||
+          position.isUserScrolling ||
+          request != _scrollRequest) {
         return;
       }
       final resolved = item.key.currentContext;
-      if (resolved != null) {
-        // ignore: use_build_context_synchronously
-        await _ensureItemVisible(resolved);
-        return;
+      if (resolved != null && resolved.mounted) {
+        return _ensureItemVisible(resolved);
       }
       _SideBarItemData? nearest;
       RenderBox? box;
@@ -151,7 +154,6 @@ class _TSideBarState extends State<TSideBar> {
           box = render;
         }
       }
-      final position = _scrollerController.position;
       final estimated = nearest == null || box == null
           ? item.index * _estimatedItemHeight
           : RenderAbstractViewport.of(box).getOffsetToReveal(box, 0).offset +
@@ -163,20 +165,24 @@ class _TSideBarState extends State<TSideBar> {
       if (target == position.pixels) {
         return;
       }
-      await _scrollerController.animateTo(
-        target,
-        duration: const Duration(milliseconds: 150),
-        curve: Curves.easeInOut,
+      await position.runSelectionAnimation(
+        () => position.animateTo(
+          target,
+          duration: _selectionScrollDuration,
+          curve: Curves.easeInOut,
+        ),
       );
     }
   }
 
   Future<void> _ensureItemVisible(BuildContext context) {
-    return Scrollable.ensureVisible(
-      context,
-      alignment: 0.5,
-      duration: const Duration(milliseconds: 150),
-      curve: Curves.easeInOut,
+    return _scrollerController.position.runSelectionAnimation(
+      () => Scrollable.ensureVisible(
+        context,
+        alignment: 0.5,
+        duration: _selectionScrollDuration,
+        curve: Curves.easeInOut,
+      ),
     );
   }
 
@@ -302,5 +308,64 @@ class _TSideBarState extends State<TSideBar> {
   void dispose() {
     _scrollerController.dispose();
     super.dispose();
+  }
+}
+
+class _SideBarScrollController extends ScrollController {
+  @override
+  _SideBarScrollPosition get position =>
+      super.position as _SideBarScrollPosition;
+
+  @override
+  ScrollPosition createScrollPosition(
+    ScrollPhysics physics,
+    ScrollContext context,
+    ScrollPosition? oldPosition,
+  ) => _SideBarScrollPosition(
+    physics: physics,
+    context: context,
+    oldPosition: oldPosition,
+  );
+}
+
+class _SideBarScrollPosition extends ScrollPositionWithSingleContext {
+  _SideBarScrollPosition({
+    required super.physics,
+    required super.context,
+    super.oldPosition,
+  });
+
+  DrivenScrollActivity? _selectionActivity;
+
+  bool get isUserScrolling =>
+      activity is HoldScrollActivity ||
+      activity is DragScrollActivity ||
+      userScrollDirection != ScrollDirection.idle;
+
+  Future<void> runSelectionAnimation(Future<void> Function() scroll) async {
+    final previous = activity;
+    final completion = scroll();
+    final started = activity;
+    // ensureVisible may leave the inner position untouched when already aligned.
+    if (started == previous || started is! DrivenScrollActivity) {
+      await completion;
+      return;
+    }
+    _selectionActivity = started;
+    try {
+      await completion;
+    } finally {
+      if (identical(_selectionActivity, started)) {
+        _selectionActivity = null;
+      }
+    }
+  }
+
+  void cancelSelectionAnimation() {
+    // A drag, hold or other activity can replace the animation before its
+    // Future completes. Cancel only if this exact animation still owns the position.
+    if (_selectionActivity != null && identical(activity, _selectionActivity)) {
+      jumpTo(pixels);
+    }
   }
 }
