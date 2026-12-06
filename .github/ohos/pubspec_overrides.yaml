@@ -1,0 +1,17 @@
+dependency_overrides:
+  flutter_plugin_android_lifecycle: 2.0.32
+  image_picker:
+    git:
+      url: https://gitcode.com/CPF-Flutter/flutter_packages.git
+      ref: 1af98579e1a95d4fca19e422d26f5b6856ac38ba
+      path: packages/image_picker/image_picker
+  shared_preferences:
+    git:
+      url: https://gitcode.com/CPF-Flutter/flutter_packages.git
+      ref: 143d83e7669a359a1ab1ee6558c4a2e4f7f4c53f
+      path: packages/shared_preferences/shared_preferences
+  url_launcher:
+    git:
+      url: https://gitcode.com/CPF-Flutter/flutter_packages.git
+      ref: ae4494a78db5a9e0fe760b0eba9231605ae45716
+      path: packages/url_launcher/url_launcher

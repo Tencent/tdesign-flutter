@@ -55,24 +55,15 @@ jobs:
           java-version: '21'
 
       - name: Set up HarmonyOS command line tools
-        id: setup-ohos
         uses: ErBWs/setup-ohos@4dbb63025116eb6165ceac58a4bf47cbdc5ac721 # v2.0.0
         with:
           version: '26.0.0.821'
           cache: true
 
-      - name: Verify HarmonyOS SDK
-        shell: bash
-        env:
-          SDK_API: ${{ steps.setup-ohos.outputs.api-version }}
-          SDK_VERSION: ${{ steps.setup-ohos.outputs.sdk-version }}
+      - name: Verify pinned HarmonyOS archive
         run: |
           cd "$HOME/ohos-sdk"
           printf '%s\n' '0cbdf7ac5c1be1e42694d448ffaee0c0be0ba9a948197e2bc5b61ca5bdc481f2  ohos-sdk-linux-amd64.tar.gz' | sha256sum --check
-          test "$SDK_API" = 26
-          test "$SDK_VERSION" = 26.0.0.105
-          ohpm --version
-          hvigorw --version
 
       - name: Set up CPF Flutter OH
         shell: bash
@@ -110,33 +101,11 @@ jobs:
                            '"modelVersion": "6.0.0"')
           PYTHON
 
-          # 用鸿蒙插件实现示例中的选图、偏好设置和外部链接。
-          cat > pubspec_overrides.yaml <<'YAML'
-          dependency_overrides:
-            flutter_plugin_android_lifecycle: 2.0.32
-            image_picker:
-              git:
-                url: https://gitcode.com/CPF-Flutter/flutter_packages.git
-                ref: 1af98579e1a95d4fca19e422d26f5b6856ac38ba
-                path: packages/image_picker/image_picker
-            shared_preferences:
-              git:
-                url: https://gitcode.com/CPF-Flutter/flutter_packages.git
-                ref: 143d83e7669a359a1ab1ee6558c4a2e4f7f4c53f
-                path: packages/shared_preferences/shared_preferences
-            url_launcher:
-              git:
-                url: https://gitcode.com/CPF-Flutter/flutter_packages.git
-                ref: ae4494a78db5a9e0fe760b0eba9231605ae45716
-                path: packages/url_launcher/url_launcher
-          YAML
+          cp "$GITHUB_WORKSPACE/.github/ohos/pubspec_overrides.yaml" pubspec_overrides.yaml
 
       - name: Install example dependencies
-        shell: bash
         working-directory: tdesign-component/example
-        run: |
-          flutter --version
-          flutter pub get
+        run: flutter pub get
 
       - name: Download prepared resources
         uses: actions/download-artifact@v4

@@ -2,7 +2,7 @@
 
 ## 鸿蒙示例调试包（#1277）
 
-以固定提交调用 `ErBWs/setup-ohos`，选择命令行工具 `26.0.0.821` 并核对 Linux 归档的 SHA-256。搭配 JDK 21 和 CPF Flutter `3.41.9+ohos-1.0.4`。工作流在构建副本中配好编译与目标 SDK、调试签名和示例插件，上传 entry 模块的 HAP。首次远端执行需验证安装工具链、编译和上传三步，再下载产物检查归档内容。
+以固定提交调用 `ErBWs/setup-ohos`，选择命令行工具 `26.0.0.821` 并核对 Linux 归档的 SHA-256。搭配 JDK 21 和 CPF Flutter `3.41.9+ohos-1.0.4`。Action 负责安装工具并输出 SDK 版本，工作流额外固定 Linux 归档摘要。构建副本设置编译与目标 SDK、清理本地签名配置，并复制独立 YAML 中固定的鸿蒙依赖。上传 entry 模块的 HAP 后，从该提交的工作流下载归档并检查目标 API 和架构。
 
 复用资源准备和 APK workflow，保持 Web/APK 并行；只保留 NDK 跟随 SDK、Gradle bin 与缓存相关 Android 改动。
 
