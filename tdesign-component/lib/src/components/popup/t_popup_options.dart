@@ -207,6 +207,7 @@ class TPopupOptions {
   final double? width;
 
   /// 面板高度，受可用高度约束；底部包含头部，居中不包含面板外关闭区。未传时取方向对应的 Popup 主题值，再回退到 240；仅顶部/底部/居中支持。
+  /// 顶部和底部弹层开启 [useSafeArea] 时，面板在此高度之外覆盖贴靠侧的安全区。
   final double? height;
 
   /// 交叉轴留白；须使用当前方向的 Inset 类型，居中不支持。
@@ -248,7 +249,10 @@ class TPopupOptions {
   /// 打开时同步触发 true，开始关闭时触发 false，均不等待动画结束；第二个参数为 [TPopupTrigger]。
   final TPopupVisibleChangeCallback? onVisibleChange;
 
-  /// 避让安全区：顶部仅上边，底部仅下边，左侧避让左/上/下边，右侧避让右/上/下边，居中避让全部边；与 [inset] 叠加。仅内容需避让时可在 [child] 中使用 [SafeArea]。
+  /// 居中面板避让四侧。
+  /// 顶部面板背景覆盖顶部安全区，内容在面板内避让。
+  /// 左右面板避让贴靠侧的安全区，其背景覆盖上下安全区，内容在面板内避让。
+  /// 底部面板的背景铺到屏幕底边，头部和内容在面板内避让底部安全区。
   final bool useSafeArea;
 
   /// 复制配置。

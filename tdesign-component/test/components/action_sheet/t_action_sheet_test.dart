@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tdesign_flutter/src/components/action_sheet/t_action_sheet_grid.dart';
 import 'package:tdesign_flutter/src/components/action_sheet/t_action_sheet_list.dart';
+import 'package:tdesign_flutter/src/components/popup/t_popup.dart'
+    show PopupShell;
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 
 void main() {
@@ -419,70 +421,65 @@ void main() {
       expect(closed, isTrue);
     });
 
-    testWidgets('showList 透传 useSafeArea 到底部弹层定位', (tester) async {
-      final key = GlobalKey();
-      await tester.pumpWidget(
-        MediaQuery(
-          data: const MediaQueryData(
-            size: Size(375, 812),
-            padding: EdgeInsets.only(bottom: 34),
-          ),
-          child: MaterialApp(
-            theme: TThemeBuilder.light(TThemeData.defaultData()),
-            home: Scaffold(body: SizedBox(key: key)),
-          ),
-        ),
-      );
-      final context = key.currentContext!;
+    testWidgets('列表、宫格和分组共用底部 Popup 的安全区布局', (tester) async {
+      const bottomInset = 34.0;
+      tester.view.physicalSize = const Size(375, 812);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      tester.view.padding = const FakeViewPadding(bottom: bottomInset);
+      addTearDown(tester.view.resetPadding);
+      final context = await pumpHost(tester);
+      final actions = items();
+      final viewportBottom = tester.getSize(find.byType(Overlay)).height;
+      final panel = find.byType(PopupShell);
 
-      final safeHandle = TActionSheet.showList(
-        context,
-        items: items(),
-        showCancel: false,
-      );
-      await tester.pumpAndSettle();
-      expect(
-        tester
-            .widget<TActionSheetList<String>>(
-              find.byType(TActionSheetList<String>),
-            )
-            .useSafeArea,
-        isFalse,
-      );
-      final safePositioned = tester.widgetList<Positioned>(
-        find.ancestor(
-          of: find.byType(TActionSheetList<String>),
-          matching: find.byType(Positioned),
+      for (final (contentType, open) in [
+        (
+          TActionSheetList<String>,
+          (bool safe) => TActionSheet.showList(
+            context,
+            items: actions,
+            showCancel: false,
+            useSafeArea: safe,
+          ),
         ),
-      );
-      expect(safePositioned.last.bottom, 34);
-      safeHandle.close();
-      await tester.pumpAndSettle();
+        (
+          TActionSheetGrid<String>,
+          (bool safe) => TActionSheet.showGrid(
+            context,
+            items: actions,
+            showCancel: false,
+            useSafeArea: safe,
+          ),
+        ),
+        (
+          TActionSheetSectionGrid<String>,
+          (bool safe) => TActionSheet.showGridSections(
+            context,
+            sections: [TActionSheetGridSection(title: '媒体', items: actions)],
+            showCancel: false,
+            useSafeArea: safe,
+          ),
+        ),
+      ]) {
+        final content = find.byType(contentType);
+        final handle = open(true);
+        await tester.pumpAndSettle();
+        expect(tester.getRect(panel).bottom, viewportBottom);
+        expect(tester.getRect(content).bottom, viewportBottom - bottomInset);
+        final contentHeight = tester.getSize(content).height;
+        handle.close();
+        await tester.pumpAndSettle();
 
-      final unsafeHandle = TActionSheet.showList(
-        context,
-        items: items(),
-        showCancel: false,
-        useSafeArea: false,
-      );
-      await tester.pumpAndSettle();
-      expect(
-        tester
-            .widget<TActionSheetList<String>>(
-              find.byType(TActionSheetList<String>),
-            )
-            .useSafeArea,
-        isFalse,
-      );
-      final unsafePositioned = tester.widgetList<Positioned>(
-        find.ancestor(
-          of: find.byType(TActionSheetList<String>),
-          matching: find.byType(Positioned),
-        ),
-      );
-      expect(unsafePositioned.last.bottom, 0);
-      unsafeHandle.close();
-      await tester.pumpAndSettle();
+        final handleWithoutSafeArea = open(false);
+        await tester.pumpAndSettle();
+        expect(tester.getRect(panel).bottom, viewportBottom);
+        expect(tester.getRect(content).bottom, viewportBottom);
+        expect(tester.getSize(content).height, contentHeight);
+        handleWithoutSafeArea.close();
+        await tester.pumpAndSettle();
+      }
     });
 
     testWidgets('长列表在小屏下可滚动且不溢出', (tester) async {

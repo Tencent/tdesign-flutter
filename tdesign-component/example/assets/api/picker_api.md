@@ -52,7 +52,7 @@ Picker 专用弹层入口。
 | onOpened | VoidCallback? | - | 打开动画完成回调。 | 否 |
 | onClosed | VoidCallback? | - | 关闭动画完成回调。 | 否 |
 | onVisibleChange | TPopupVisibleChangeCallback? | - | 弹层显隐变化回调。 | 否 |
-| useSafeArea | bool | false | 是否避让底部安全区，默认 false。 | 否 |
+| useSafeArea | bool | false | 是否让头部和内容避让底部安全区。面板背景仍铺到屏幕底边。默认 false。 | 否 |
 | navigatorContext | BuildContext? | - | 可选的 Navigator 上下文；默认使用 `context`。 | 否 |
 | useRootNavigator | bool | false | 是否使用根 Navigator，默认 false。 | 否 |
 

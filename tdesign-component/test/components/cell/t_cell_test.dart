@@ -499,6 +499,94 @@ void main() {
       expect(find.byType(TCellGroup), findsOneWidget);
     });
 
+    testWidgets('card 描边贴合单元格圆角并保留原有布局', (tester) async {
+      const radius = BorderRadius.all(Radius.circular(12));
+      const groupKey = ValueKey('card-group');
+      const cellKey = ValueKey('card-cell');
+      const cellColor = Colors.amber;
+
+      for (final padding in <EdgeInsets?>[
+        null,
+        EdgeInsets.zero,
+        const EdgeInsets.fromLTRB(8, 4, 20, 6),
+      ]) {
+        for (final bordered in [false, true]) {
+          await tester.pumpWidget(
+            app(
+              const TCellGroup(
+                key: groupKey,
+                variant: TCellGroupVariant.card,
+                cells: [TCell(key: cellKey, title: Text('Card'))],
+              ),
+              cellTheme: TCellThemeData(
+                cardPadding: padding,
+                cardBorderRadius: radius,
+                groupBordered: bordered,
+                groupBorderColor: Colors.red,
+                backgroundColor: cellColor,
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          final group = find.byKey(groupKey);
+          final cardBorder = find.descendant(
+            of: group,
+            matching: find.byWidgetPredicate(
+              (widget) =>
+                  widget is DecoratedBox &&
+                  (widget.decoration as BoxDecoration).borderRadius == radius,
+            ),
+          );
+          final groupRect = tester.getRect(group);
+          final cellRect = tester.getRect(find.byKey(cellKey));
+          final insets = padding ?? const EdgeInsets.symmetric(horizontal: 16);
+          final stroke = bordered ? 1.0 : 0.0;
+
+          expect(
+            cellRect,
+            Rect.fromLTRB(
+              groupRect.left + insets.left + stroke,
+              groupRect.top + insets.top + stroke,
+              groupRect.right - insets.right - stroke,
+              groupRect.bottom - insets.bottom - stroke,
+            ),
+          );
+          final cellClip = find.descendant(
+            of: group,
+            matching: find.byType(ClipRRect),
+          );
+          expect(tester.getRect(cellClip), cellRect);
+          expect(tester.widget<ClipRRect>(cellClip).borderRadius, radius);
+          if (bordered) {
+            final borderBox = tester.widget<DecoratedBox>(cardBorder);
+            final decoration = borderBox.decoration as BoxDecoration;
+            expect(tester.getRect(cardBorder), cellRect);
+            expect(borderBox.position, DecorationPosition.foreground);
+            expect(decoration.border, Border.all(color: Colors.red));
+            expect(decoration.color, isNull);
+            expect(
+              find.descendant(of: cardBorder, matching: cellClip),
+              findsOneWidget,
+            );
+          } else {
+            expect(cardBorder, findsNothing);
+          }
+          expect(
+            find.descendant(
+              of: find.byKey(cellKey),
+              matching: find.byWidgetPredicate(
+                (widget) =>
+                    widget is DecoratedBox &&
+                    (widget.decoration as BoxDecoration).color == cellColor,
+              ),
+            ),
+            findsOneWidget,
+          );
+        }
+      }
+    });
+
     testWidgets('Theme 控制组边框、末尾分隔线和标题', (tester) async {
       await tester.pumpWidget(
         app(
