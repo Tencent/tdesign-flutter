@@ -85,20 +85,38 @@ void main() {
   }
 
   for (final (name, example, trigger) in lifecycleCases) {
-    testWidgets('Calendar $name 弹层避让底部安全区', (tester) async {
-      tester.view.padding = const FakeViewPadding(bottom: 34);
+    testWidgets('Calendar $name 底部安全区内容和确认按钮', (tester) async {
+      const screenSize = Size(390, 844);
+      const bottomInset = 34.0;
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = screenSize;
+      tester.view.padding = const FakeViewPadding(bottom: bottomInset);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetPadding);
       await tester.pumpWidget(MaterialApp(home: Scaffold(body: example)));
       await tester.tap(find.byKey(ValueKey(trigger)));
       await tester.pumpAndSettle();
 
-      final ratio = tester.view.devicePixelRatio;
-      final bottomInset = tester.view.padding.bottom / ratio;
-      expect(bottomInset, greaterThan(0));
-      expect(
-        tester.getBottomLeft(find.byType(PopupShell)).dy,
-        tester.view.physicalSize.height / ratio - bottomInset,
+      final shell = find.byType(PopupShell);
+      final calendar = find.descendant(
+        of: shell,
+        matching: find.byType(TCalendar),
       );
+      final confirmText = find.descendant(
+        of: shell,
+        matching: find.text(name == 'localized' ? 'Confirm' : '确定'),
+      );
+      final button = find.ancestor(
+        of: confirmText,
+        matching: find.byType(TButton),
+      );
+      final safeBottom = screenSize.height - bottomInset;
+
+      expect(tester.getRect(shell).bottom, closeTo(screenSize.height, 0.1));
+      expect(tester.getRect(calendar).bottom, lessThanOrEqualTo(safeBottom));
+      expect(tester.getRect(button).bottom, lessThanOrEqualTo(safeBottom));
+      expect(confirmText.hitTestable(), findsOneWidget);
     }, tags: 'demo');
   }
 

@@ -26,6 +26,8 @@
 
 原始 [Figma 设计参考](evidence/figma-calendar-demo-top.png)作为独有设计依据保留；运行截图不重复归档。视觉回归引用 [Calendar Golden](../../../tdesign-component/example/test/calendar/calendar_demo_golden_test.dart)及其基线，历史结果不作为本次执行证明。
 
-## 2026-12-02 弹层示例安全区验证
+## 弹层示例安全区
 
-8 个弹层日历示例显式开启 `useSafeArea`，示例功能测试新增逐入口的底部安全区几何断言（修复前面板底边贴屏幕边缘，修复后位于安全区之上）。macOS、Flutter 3.47.6 本地：Calendar 示例功能测试 33 项通过，`flutter analyze --fatal-infos` 无诊断，示例代码片段、Demo 结构与片段分析检查通过；Calendar Golden 结果与 develop 完全一致（测试视图无安全区，基线不受影响，既有 PNG 不更新）。本地未执行 Flutter 3.32.0 与 Android / iOS 设备验证，远端 CI 需按 PR head 核对。
+- 对照基线为 `develop` 的 `4404db7`，其中已包含 #1254。模拟 390 × 844、DPR 1 和底部安全区 34 时，八个未开启安全区的示例中，确认按钮的底边都低于安全区上沿 18 个逻辑像素。应用示例配置后，八个弹层外壳仍贴底，日历内容和确认按钮均位于安全区上方。
+- 本次在 `dc31719` 上修正测试，`calendar_demo_test.dart` SHA-256 为 `380e96b6a8a57473ed515a31c2d4b5562dbae08ad9e780d513d70d183b01c03c`。macOS 上用 Flutter 3.32.0 和 3.50.1 分别运行 `flutter test --no-pub test/calendar/calendar_demo_test.dart`，各通过 32 项。对该文件运行 `flutter analyze --no-pub --fatal-infos` 均无诊断。
+- 此处记录本地 Widget Test。Linux Golden 与真机结果按实际运行环境核对。
