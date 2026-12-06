@@ -1,4 +1,3 @@
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tdesign_flutter/src/components/sidebar/t_wrap_sidebar_item.dart';
 import 'package:tdesign_flutter/tdesign_flutter.dart';
@@ -766,6 +765,177 @@ void main() {
         selectedCenter.dy,
         inInclusiveRange(sideBarRect.top, sideBarRect.bottom),
       );
+    });
+
+    testWidgets('滚动中列表缩短后滚动到最新选中项', (tester) async {
+      Widget sideBar(int value, {int count = 200}) => wrapWithTheme(
+        TSideBar(
+          height: 140,
+          value: value,
+          children: buildItems(count: count),
+          onChanged: (_) {},
+        ),
+      );
+
+      await tester.pumpWidget(sideBar(0));
+      await tester.pumpWidget(sideBar(175));
+      final position = tester
+          .state<ScrollableState>(find.byType(Scrollable))
+          .position;
+      expect(position.isScrollingNotifier.value, isTrue);
+
+      await tester.pumpWidget(sideBar(0, count: 12));
+      await tester.pumpAndSettle();
+
+      expect(find.text('选项1'), findsOneWidget);
+    });
+
+    for (final replaceList in [false, true]) {
+      testWidgets('父组件普通重建后仍滚到远处选中项，复制列表=$replaceList', (tester) async {
+        var items = List.generate(
+          200,
+          (index) => TSideBarItem(
+            value: index,
+            label: '选项${index + 1}',
+            icon: index >= 30 ? TIcons.add : null,
+          ),
+        );
+        var value = 0;
+        late StateSetter rebuild;
+        await tester.pumpWidget(
+          wrapWithTheme(
+            StatefulBuilder(
+              builder: (context, setState) {
+                rebuild = setState;
+                return TSideBar(
+                  height: 140,
+                  value: value,
+                  children: items,
+                  onChanged: (_) {},
+                );
+              },
+            ),
+            sideBarTheme: const TSideBarThemeData(
+              contentPadding: EdgeInsets.all(8),
+              textStyle: TextStyle(fontSize: 8, height: 1),
+            ),
+          ),
+        );
+        final position = tester
+            .state<ScrollableState>(find.byType(Scrollable))
+            .position;
+
+        rebuild(() => value = 175);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 40));
+        expect(position.isScrollingNotifier.value, isTrue);
+        expect(find.text('选项176').hitTestable(), findsNothing);
+
+        rebuild(() {
+          if (replaceList) {
+            items = items.toList();
+          }
+        });
+        await tester.pump();
+        await tester.pumpAndSettle(const Duration(milliseconds: 16));
+
+        expect(find.text('选项176').hitTestable(), findsOneWidget);
+      });
+    }
+
+    for (final selection in [0, 175]) {
+      testWidgets('用户拖动期间更新选中项 $selection 不会中断手势', (tester) async {
+        final items = buildItems(count: 200);
+        Widget sideBar(int value) => wrapWithTheme(
+          TSideBar(
+            height: 140,
+            value: value,
+            children: items,
+            onChanged: (_) {},
+          ),
+        );
+
+        await tester.pumpWidget(sideBar(1));
+        final scrollable = find.byType(Scrollable);
+        final position = tester.state<ScrollableState>(scrollable).position;
+        position.jumpTo(30);
+        await tester.pumpAndSettle();
+
+        final start = tester.getTopLeft(scrollable) + const Offset(50, 25);
+        final drag = await tester.startGesture(start);
+        await drag.moveBy(const Offset(0, 28));
+        await tester.pump();
+        await drag.moveBy(const Offset(0, 65));
+        await tester.pump();
+        expect(position.pixels, 0);
+        expect(position.isScrollingNotifier.value, isTrue);
+
+        await tester.pumpWidget(sideBar(selection));
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(position.pixels, 0);
+        expect(position.isScrollingNotifier.value, isTrue);
+
+        await drag.moveBy(const Offset(0, -50));
+        await tester.pump();
+        expect(position.pixels, greaterThan(20));
+        await drag.up();
+        await tester.pumpAndSettle();
+        if (selection == 175) {
+          expect(find.text('选项176').hitTestable(), findsNothing);
+        }
+      });
+    }
+
+    testWidgets('手指按住侧边栏后旧自动滚动不再继续', (tester) async {
+      final items = buildItems(count: 200);
+      Widget sideBar(int value) => wrapWithTheme(
+        TSideBar(height: 140, value: value, children: items, onChanged: (_) {}),
+      );
+
+      await tester.pumpWidget(sideBar(0));
+      await tester.pumpWidget(sideBar(175));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 8));
+
+      final scrollable = find.byType(Scrollable);
+      final position = tester.state<ScrollableState>(scrollable).position;
+      final offsetAtTouch = position.pixels;
+      expect(offsetAtTouch, greaterThan(0));
+      expect(position.isScrollingNotifier.value, isTrue);
+
+      final start = tester.getTopLeft(scrollable) + const Offset(50, 25);
+      final drag = await tester.startGesture(start);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 32));
+      expect(position.pixels, closeTo(offsetAtTouch, 0.1));
+
+      await drag.moveBy(const Offset(0, -40));
+      await drag.moveBy(const Offset(0, -40));
+      await tester.pump();
+      expect(position.pixels, greaterThan(offsetAtTouch));
+      await drag.up();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('已构建选项发起的旧定位动画也会被新选择取消', (tester) async {
+      final items = buildItems(count: 20);
+      Widget sideBar(int value) => wrapWithTheme(
+        TSideBar(height: 140, value: value, children: items, onChanged: (_) {}),
+      );
+
+      await tester.pumpWidget(sideBar(0));
+      expect(find.text('选项3'), findsOneWidget);
+      await tester.pumpWidget(sideBar(2));
+      final position = tester
+          .state<ScrollableState>(find.byType(Scrollable))
+          .position;
+      expect(position.pixels, 0);
+      expect(position.isScrollingNotifier.value, isTrue);
+
+      await tester.pumpWidget(sideBar(0));
+      await tester.pumpAndSettle();
+      expect(position.pixels, 0);
+      expect(find.text('选项1').hitTestable(), findsOneWidget);
     });
   });
 }
