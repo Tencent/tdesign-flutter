@@ -36,3 +36,12 @@
 - 扫描组件库、示例和测试的 Dart 文件：无 `VersionUtil`、`kIsFlutterWebAfter320`、`version_util` 消费或导出。
 - 冻结 JSON 证据中的旧路径保留，不修改历史指纹；公开包入口和组件 API 未改。外部深层导入被删除的内部 src 文件会失效。
 - 未执行全组件功能、Golden、设备、构建或发布验收；不关闭既有发布门槛。最终远端 head CI 待核对。
+
+## 2026-12-02 未使用缩放与节流工具清理
+
+基线 `bbb4129ea6840d0a9ee638b930e544eabcf30116`；本分支 `tdesign-component` 源码补丁 SHA-256 `4783d15bf53f893e7826faafb59924c61f6ba66c6622123a644ea635db8cfa28`（`git diff bbb4129ea6840d0a9ee638b930e544eabcf30116 -- tdesign-component` 的 UTF-8 字节）。此标识不包含验收记录本身。
+
+- macOS，Flutter 3.47.6：在 `tdesign-component` 执行 `flutter analyze --fatal-infos` 无诊断；`flutter test --no-pub test/tool` 181 项通过；`scripts/run-tooling-checks.sh` 的 `api-docs`、`contracts`、`structure` 步骤通过。本地未执行 Flutter 3.32.0，以远端 CI 为准。
+- 扫描组件库、示例、测试与工具目录的 Dart 文件：无 `TIntScale`、`TDoubleScale`、`Throttle`、`auto_size`、`util/throttle` 消费或导出；0.2.7 与当前包入口均未导出两者；GitHub 公开代码搜索未发现外部仓库深层导入这两个文件。
+- 冻结 JSON 证据中的旧路径保留，不修改历史指纹；公开包入口和组件 API 未改。外部深层导入被删除的内部 src 文件会失效。
+- 未执行全组件功能、Golden、设备、构建或发布验收；不关闭既有发布门槛。最终远端 head CI 待核对。
