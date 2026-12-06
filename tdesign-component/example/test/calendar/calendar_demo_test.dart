@@ -4,14 +4,6 @@ import 'package:tdesign_flutter/src/components/popup/t_popup.dart'
     show PopupShell;
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 import 'package:tdesign_flutter_example/base/example_widget.dart';
-import 'package:tdesign_flutter_example/page/calendar/calendar_described_example.dart';
-import 'package:tdesign_flutter_example/page/calendar/calendar_double_described_example.dart';
-import 'package:tdesign_flutter_example/page/calendar/calendar_limited_example.dart';
-import 'package:tdesign_flutter_example/page/calendar/calendar_localized_example.dart';
-import 'package:tdesign_flutter_example/page/calendar/calendar_multiple_example.dart';
-import 'package:tdesign_flutter_example/page/calendar/calendar_range_example.dart';
-import 'package:tdesign_flutter_example/page/calendar/calendar_single_example.dart';
-import 'package:tdesign_flutter_example/page/calendar/calendar_switch_mode_example.dart';
 
 import '../demo_page_test_utils.dart';
 import 'calendar_demo_test_spec.dart';
@@ -20,28 +12,7 @@ void main() {
   configureCalendarDemoResources();
   registerDemoStructureTests(calendarDemoPageTestSpec);
 
-  final lifecycleCases = <(String, Widget, String)>[
-    ('single', const CalendarSingleExample(), 'calendar-single-trigger'),
-    ('multiple', const CalendarMultipleExample(), 'calendar-multiple-trigger'),
-    (
-      'described',
-      const CalendarDescribedExample(),
-      'calendar-single-description-trigger',
-    ),
-    (
-      'double described',
-      const CalendarDoubleDescribedExample(),
-      'calendar-double-description-trigger',
-    ),
-    ('switch', const CalendarSwitchModeExample(), 'calendar-switch-trigger'),
-    ('range', const CalendarRangeExample(), 'calendar-range-trigger'),
-    (
-      'localized',
-      const CalendarLocalizedExample(),
-      'calendar-localized-trigger',
-    ),
-    ('limited', const CalendarLimitedExample(), 'calendar-limited-trigger'),
-  ];
+  const lifecycleCases = calendarPopupDemoCases;
   for (final (name, example, trigger) in lifecycleCases) {
     for (final rebuildHeader in [true, false]) {
       testWidgets(
@@ -130,6 +101,13 @@ void main() {
     Future<void> choose() async {
       await tester.tap(trigger);
       await tester.pumpAndSettle();
+      final panel = find.byKey(const ValueKey('calendar-popup-panel'));
+      final popupCalendar = tester.widget<TCalendar>(panel);
+      expect(popupCalendar.variant, TCalendarVariant.single);
+      expect(popupCalendar.onChanged, isNotNull);
+      expect(find.byTooltip('关闭'), findsOneWidget);
+      expect(find.text('确定'), findsOneWidget);
+      expect(find.text('请选择日期'), findsOneWidget);
       final day = find.byWidgetPredicate(
         (widget) =>
             widget is TCalendarCell &&
@@ -154,9 +132,16 @@ void main() {
     await choose();
     await tester.tap(find.byTooltip('关闭'));
     await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('calendar-popup-panel')), findsNothing);
+    expect(
+      find.descendant(of: trigger, matching: find.text('2022-02-18')),
+      findsOneWidget,
+    );
+
     await choose();
     await tester.tap(find.text('确定'));
     await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('calendar-popup-panel')), findsNothing);
     expect(
       find.descendant(of: trigger, matching: find.text('2022-02-20')),
       findsOneWidget,
@@ -232,15 +217,8 @@ void main() {
   ) async {
     await pumpFullDemoPage(tester, calendarDemoPageTestSpec, ThemeMode.light);
 
-    const keys = [
-      'calendar-single-trigger',
-      'calendar-multiple-trigger',
-      'calendar-single-description-trigger',
-      'calendar-double-description-trigger',
-      'calendar-switch-trigger',
-      'calendar-range-trigger',
-      'calendar-localized-trigger',
-      'calendar-limited-trigger',
+    final keys = [
+      for (final (_, _, trigger) in calendarPopupDemoCases) trigger,
       'calendar-inline-panel',
     ];
     final tops = [
@@ -260,35 +238,6 @@ void main() {
     expect(inlineCalendar.minDate, DateTime(2021, 3));
     expect(inlineCalendar.maxDate, DateTime(2030, 3, 2));
 
-    await disposeDemoPage(tester);
-  }, tags: 'demo');
-
-  testWidgets('Calendar popup remains controlled until confirm', (
-    tester,
-  ) async {
-    await pumpDemoPageAtPhoneViewport(
-      tester,
-      calendarDemoPageTestSpec,
-      ThemeMode.light,
-    );
-
-    await tester.tap(find.byKey(const ValueKey('calendar-single-trigger')));
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(const ValueKey('calendar-popup-panel')), findsOneWidget);
-    expect(find.byTooltip('关闭'), findsOneWidget);
-    expect(find.text('确定'), findsOneWidget);
-    expect(find.text('请选择日期'), findsOneWidget);
-
-    final calendar = tester.widget<TCalendar>(
-      find.byKey(const ValueKey('calendar-popup-panel')),
-    );
-    expect(calendar.variant, TCalendarVariant.single);
-    expect(calendar.onChanged, isNotNull);
-
-    await tester.tap(find.byTooltip('关闭'));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('calendar-popup-panel')), findsNothing);
     await disposeDemoPage(tester);
   }, tags: 'demo');
 
