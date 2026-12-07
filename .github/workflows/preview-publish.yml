@@ -2,12 +2,12 @@ name: PREVIEW_PUBLISH
 
 on:
   workflow_run:
-    workflows: ["PREVIEW_BUILD"]
+    workflows: ["PREVIEW_BUILD", "CI / Validate"]
     types: [completed]
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event.workflow_run.head_repository.id }}-${{ github.event.workflow_run.head_branch }}
+  queue: max
 
 permissions:
   actions: read
@@ -16,11 +16,9 @@ permissions:
 jobs:
   preview-success:
     runs-on: ubuntu-latest
-    if: >
-      github.event.workflow_run.event == 'pull_request' &&
-      github.event.workflow_run.conclusion == 'success'
+    if: github.event.workflow_run.event == 'pull_request'
     steps:
-      - name: Resolve source PR
+      - name: Match completed builds for the source PR
         id: pr
         # 按来源分支查询 PR，并校验来源仓库和提交，避免信任 Artifact 中的 PR 编号。
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
@@ -48,21 +46,68 @@ jobs:
               pull.head.ref === run.head_branch
             );
             if (matches.length !== 1) {
-              core.setFailed(`Expected one source PR for ${run.head_sha}, found ${matches.length}`);
+              core.notice(`Expected one current PR for ${run.head_sha}, found ${matches.length}`);
               return;
             }
-            core.setOutput('base-ref', matches[0].base.ref);
-            return String(matches[0].number);
+            const [pr] = matches;
+            const { owner, repo } = context.repo;
+            // Fork runs may omit pull_requests. Always match the source repo, branch and full SHA.
+            const matchesRun = (candidate) =>
+              candidate.event === 'pull_request' &&
+              candidate.head_repository?.id === run.head_repository.id &&
+              candidate.head_branch === run.head_branch &&
+              candidate.head_sha === run.head_sha &&
+              (!candidate.pull_requests?.length || candidate.pull_requests.some((pull) =>
+                pull.number === pr.number && pull.base.ref === pr.base.ref
+              ));
+            const latestRun = async (workflowId) => {
+              const { data } = await github.rest.actions.listWorkflowRuns({
+                owner, repo, workflow_id: workflowId, event: 'pull_request',
+                branch: run.head_branch, head_sha: run.head_sha, per_page: 100,
+              });
+              const candidates = run.path?.split('@')[0] === `.github/workflows/${workflowId}`
+                ? [run, ...data.workflow_runs] : data.workflow_runs;
+              return candidates.filter(matchesRun).sort((a, b) =>
+                b.id - a.id || b.run_attempt - a.run_attempt
+              )[0];
+            };
+            const [preview, validation] = await Promise.all([
+              latestRun('preview-build.yml'), latestRun('test-build.yml'),
+            ]);
+            if (preview?.status !== 'completed' || preview.conclusion !== 'success' ||
+                validation?.status !== 'completed') {
+              core.info('Web/APK and HAP workflows are not both ready for this commit.');
+              return;
+            }
+
+            // A rerun of unrelated jobs can reuse the last successful HAP job and its artifact.
+            const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, {
+              owner, repo, run_id: validation.id, filter: 'all', per_page: 100,
+            });
+            const hap = jobs.filter(({ name }) => name === 'Build / Ohos / HAP')
+              .sort((a, b) => b.id - a.id)[0];
+            if (hap?.conclusion !== 'success' || !hap.steps?.some(({ name, conclusion }) =>
+              name === 'Upload ARM64 debug HAP' && conclusion === 'success'
+            )) {
+              core.notice('No successful HAP upload for this commit.');
+              return;
+            }
+            core.setOutput('preview-run-id', String(preview.id));
+            core.setOutput('hap-run-id', String(validation.id));
+            core.setOutput('base-ref', pr.base.ref);
+            return String(pr.number);
 
       - name: Download preview metadata
+        if: steps.pr.outputs.preview-run-id != ''
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           name: build-env
           path: ${{ runner.temp }}/preview-metadata
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          run-id: ${{ github.event.workflow_run.id }}
+          run-id: ${{ steps.pr.outputs.preview-run-id }}
 
       - name: Validate preview metadata
+        if: steps.pr.outputs.preview-run-id != ''
         id: build_env
         shell: bash
         env:
@@ -119,44 +164,72 @@ jobs:
           fi
           echo "package-basename=$PACKAGE_BASENAME" >> "$GITHUB_OUTPUT"
 
-      - name: Download Web artifact
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          name: tdesign-flutter-web
-          path: ${{ runner.temp }}/tdesign-flutter-web
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          run-id: ${{ github.event.workflow_run.id }}
-
-      - name: Resolve APK artifact URL
-        id: apk
+      - name: Resolve uploaded artifacts and check for an existing publication
+        if: steps.pr.outputs.preview-run-id != ''
+        id: artifacts
         env:
+          PR_NUMBER: ${{ steps.pr.outputs.result }}
+          PREVIEW_RUN_ID: ${{ steps.pr.outputs.preview-run-id }}
+          HAP_RUN_ID: ${{ steps.pr.outputs.hap-run-id }}
           PACKAGE_BASENAME: ${{ steps.build_env.outputs.package-basename }}
-        # 固定 github-script v9.0.0：查询本次 Build run 的 APK Artifact ID，生成可点击的下载地址。
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          result-encoding: string
           script: |
-            const runId = context.payload.workflow_run.id;
-            const { data } = await github.rest.actions.listWorkflowRunArtifacts({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              run_id: runId,
-            });
-            const apkArtifactName = process.env.PACKAGE_BASENAME;
-            if (!apkArtifactName) {
-              throw new Error('Current preview metadata must include the package basename');
+            const { owner, repo } = context.repo;
+            const issue_number = Number(process.env.PR_NUMBER);
+            const previewRunId = Number(process.env.PREVIEW_RUN_ID);
+            const hapRunId = Number(process.env.HAP_RUN_ID);
+            const basename = process.env.PACKAGE_BASENAME;
+            const listArtifacts = async (run_id) =>
+              (await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
+                owner, repo, run_id, per_page: 100,
+              })).filter(({ expired }) => !expired);
+
+            const [preview, validation] = await Promise.all([
+              listArtifacts(previewRunId), listArtifacts(hapRunId),
+            ]);
+            const web = preview.find(({ name }) => name === 'tdesign-flutter-web');
+            const apk = preview.find(({ name }) => name === basename);
+            const hap = validation.find(({ name }) => name === basename);
+            if (!web || !apk || !hap) {
+              throw new Error('The completed workflows do not contain all required preview artifacts');
             }
-            const artifact = data.artifacts.find(
-              ({ name, expired }) => name === apkArtifactName && !expired,
+
+            const publicationKey = [context.payload.workflow_run.head_sha, web.id, apk.id, hap.id].join(':');
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner, repo, issue_number, per_page: 100,
+            });
+            const comment = comments.find(({ user, body }) =>
+              user?.login === 'github-actions[bot]' && body?.includes('<!-- AUTO_PREVIEW_HOOK -->')
             );
-            if (!artifact) {
-              core.setFailed(`APK artifact not found in run ${runId}`);
+            if (comment?.body.includes(`<!-- AUTO_PREVIEW_ARTIFACTS:${publicationKey} -->`)) {
+              core.info(`This preview was already published in comment ${comment.id}`);
               return;
             }
-            return `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${runId}/artifacts/${artifact.id}`;
+
+            const downloadUrl = (runId, artifactId) =>
+              `${context.serverUrl}/${owner}/${repo}/actions/runs/${runId}/artifacts/${artifactId}`;
+            core.setOutput('web-artifact-id', String(web.id));
+            core.setOutput('apk-url', downloadUrl(previewRunId, apk.id));
+            core.setOutput('hap-url', downloadUrl(hapRunId, hap.id));
+            core.setOutput('publication-key', publicationKey);
+            if (comment) {
+              core.setOutput('comment-id', String(comment.id));
+            }
+
+      - name: Download Web artifact
+        if: steps.artifacts.outputs.publication-key != ''
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          artifact-ids: ${{ steps.artifacts.outputs.web-artifact-id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/tdesign-flutter-web
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ steps.pr.outputs.preview-run-id }}
 
       - name: Deploy preview to Surge
+        if: steps.artifacts.outputs.publication-key != ''
         id: deploy
         env:
           PR_NUMBER: ${{ steps.pr.outputs.result }}
@@ -174,6 +247,7 @@ jobs:
           echo "url=$DEPLOY_DOMAIN" >> "$GITHUB_OUTPUT"
 
       - name: Verify deployed Flutter Web assets
+        if: steps.artifacts.outputs.publication-key != ''
         env:
           DEPLOY_URL: ${{ steps.deploy.outputs.url }}
         run: |
@@ -206,71 +280,8 @@ jobs:
           echo "Flutter Web deployment is incomplete; preview comment will not publish a broken URL" >&2
           exit 1
 
-      - name: Wait for HAP artifact for the preview commit
-        id: hap
-        timeout-minutes: 45
-        env:
-          PACKAGE_BASENAME: ${{ steps.build_env.outputs.package-basename }}
-          PR_NUMBER: ${{ steps.pr.outputs.result }}
-          BASE_REF: ${{ steps.pr.outputs.base-ref }}
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          result-encoding: string
-          script: |
-            const preview = context.payload.workflow_run;
-            const prNumber = Number(process.env.PR_NUMBER);
-            const baseRef = process.env.BASE_REF;
-            const basename = process.env.PACKAGE_BASENAME;
-            const { owner, repo } = context.repo;
-            // GitHub may omit pull_requests for fork runs. The source repository, branch and
-            // full head SHA are checked independently, and the source PR was resolved above.
-            const started = Date.now();
-            const deadline = started + 44 * 60 * 1000;
-            while (Date.now() < deadline) {
-              const { data } = await github.rest.actions.listWorkflowRuns({
-                owner, repo,
-                workflow_id: 'test-build.yml',
-                event: 'pull_request',
-                branch: preview.head_branch,
-                head_sha: preview.head_sha,
-                per_page: 100,
-              });
-              const [build] = data.workflow_runs.filter((run) =>
-                run.head_repository?.id === preview.head_repository.id &&
-                run.head_branch === preview.head_branch &&
-                run.head_sha === preview.head_sha &&
-                (!run.pull_requests?.length || run.pull_requests.some((pr) =>
-                  pr.number === prNumber && pr.base.ref === baseRef
-                ))
-              ).sort((left, right) => right.id - left.id);
-
-              if (build) {
-                const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRunAttempt, {
-                  owner, repo, run_id: build.id, attempt_number: build.run_attempt, per_page: 100,
-                });
-                const hap = jobs.find(({ name }) => name === 'Build / Ohos / HAP');
-                if (hap?.steps?.some(({ name, conclusion }) =>
-                  name === 'Upload ARM64 debug HAP' && conclusion === 'success'
-                )) {
-                  const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
-                    owner, repo, run_id: build.id, per_page: 100,
-                  });
-                  const artifact = artifacts.find(({ name, expired }) => name === basename && !expired);
-                  if (artifact) {
-                    return `${context.serverUrl}/${owner}/${repo}/actions/runs/${build.id}/artifacts/${artifact.id}`;
-                  }
-                } else if (hap?.status === 'completed' || build.status === 'completed') {
-                  throw new Error(`HAP upload did not succeed: ${build.html_url}`);
-                }
-              } else if (Date.now() - started >= 2 * 60 * 1000) {
-                throw new Error(`No matching HAP build was scheduled for ${preview.head_sha}`);
-              }
-              await new Promise((resolve) => setTimeout(resolve, 30_000));
-            }
-            throw new Error(`HAP artifact for ${preview.head_sha} did not become available`);
-
       - name: Confirm PR still points to the preview commit
+        if: steps.artifacts.outputs.publication-key != ''
         id: current_pr
         env:
           PR_NUMBER: ${{ steps.pr.outputs.result }}
@@ -299,10 +310,10 @@ jobs:
 
       - name: Update preview comment
         if: steps.current_pr.outputs.current == 'true'
-        uses: TDesignOteam/workflows/actions/maintain-one-comment@4e2d1063b106761c54bf9bf58a7502f9017c4b4b
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          body: |
+        env:
+          PR_NUMBER: ${{ steps.pr.outputs.result }}
+          COMMENT_ID: ${{ steps.artifacts.outputs.comment-id }}
+          BODY: |
             ## Web Site
 
             <a href="${{ steps.deploy.outputs.url }}"><img height="96" alt="完成" src="https://user-images.githubusercontent.com/15634204/150816437-9f5bb788-cd67-4cbc-9897-b82d74e9aa65.png" /></a>
@@ -312,9 +323,23 @@ jobs:
 
             ## APK Download
 
-            - [下载 APK：${{ steps.build_env.outputs.package-basename }}.apk (unzip and install)](${{ steps.apk.outputs.result }})
-            - [下载 ohos：${{ steps.build_env.outputs.package-basename }}.hap (unzip and install)](${{ steps.hap.outputs.result }})
+            - [下载 APK：${{ steps.build_env.outputs.package-basename }}.apk (unzip and install)](${{ steps.artifacts.outputs.apk-url }})
+            - [下载 ohos：${{ steps.build_env.outputs.package-basename }}.hap (unzip and install)](${{ steps.artifacts.outputs.hap-url }})
 
             <!-- AUTO_PREVIEW_HOOK -->
-          number: ${{ steps.pr.outputs.result }}
-          body-include: "<!-- AUTO_PREVIEW_HOOK -->"
+            <!-- AUTO_PREVIEW_ARTIFACTS:${{ steps.artifacts.outputs.publication-key }} -->
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const { owner, repo } = context.repo;
+            const body = process.env.BODY;
+            if (process.env.COMMENT_ID) {
+              await github.rest.issues.updateComment({
+                owner, repo, comment_id: Number(process.env.COMMENT_ID), body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner, repo, issue_number: Number(process.env.PR_NUMBER), body,
+              });
+            }
