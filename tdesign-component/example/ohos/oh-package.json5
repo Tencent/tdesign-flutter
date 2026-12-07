@@ -14,7 +14,7 @@
 */
 
 {
-  "modelVersion": "5.0.0",
+  "modelVersion": "6.0.0",
   "name": "tdesign_flutter_example",
   "version": "1.0.0",
   "description": "Please describe the basic information.",

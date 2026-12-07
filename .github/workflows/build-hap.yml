@@ -52,32 +52,9 @@ jobs:
           echo "$flutter_dir/bin" >> "$GITHUB_PATH"
           npm config set '@ohos:registry' https://repo.harmonyos.com/npm/
 
-      - name: Configure example for HarmonyOS
+      - name: Configure HarmonyOS dependencies
         working-directory: tdesign-component/example
-        run: |
-          python3 - <<'PYTHON'
-          import re
-          from pathlib import Path
-
-          def replace_once(path, pattern, replacement):
-              text = path.read_text(encoding='utf-8')
-              text, replacements = re.subn(pattern, replacement, text)
-              if replacements != 1:
-                  raise SystemExit(f'Expected one match in {path}: {pattern}')
-              path.write_text(text, encoding='utf-8')
-
-          profile = Path('ohos/build-profile.json5')
-          replace_once(profile, r'"signingConfigs"\s*:\s*\[[\s\S]*?\n\s*\],',
-                       '"signingConfigs": [],')
-          replace_once(profile, r'\n[^\S\n]*"signingConfig"\s*:\s*"default",', '')
-          replace_once(profile, r'("compatibleSdkVersion"\s*:\s*"[^"]+",)',
-                       r'\1\n        "compileSdkVersion": "26.0.0",\n        "targetSdkVersion": "6.1.1(24)",')
-          for name in ('ohos/oh-package.json5', 'ohos/hvigor/hvigor-config.json5'):
-              replace_once(Path(name), r'"modelVersion"\s*:\s*"[^"]+"',
-                           '"modelVersion": "6.0.0"')
-          PYTHON
-
-          cp "$GITHUB_WORKSPACE/.github/ohos/pubspec_overrides.yaml" pubspec_overrides.yaml
+        run: cp "$GITHUB_WORKSPACE/.github/ohos/pubspec_overrides.yaml" pubspec_overrides.yaml
 
       - name: Install example dependencies
         working-directory: tdesign-component/example
