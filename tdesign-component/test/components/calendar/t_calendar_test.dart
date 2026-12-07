@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:tdesign_flutter/src/components/calendar/t_calendar_cell.dart';
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 
 Widget _buildTestApp(Widget child) {
@@ -15,237 +15,135 @@ Widget _buildTestApp(Widget child) {
 DateTime _day(int y, int m, int d) => DateTime(y, m, d);
 
 void main() {
-  // -----------------------------------------------------------------------
-  // 单选
-  // -----------------------------------------------------------------------
-  group('TCalendar — 单选 (single)', () {
-    testWidgets('点击日期触发 onChanged', (tester) async {
-      final day15 = _day(2024, 6, 15);
-      final day20 = _day(2024, 6, 20);
-      final minDate = _day(2024, 6, 1);
-      final maxDate = _day(2024, 6, 30);
-      List<DateTime>? result;
+  group('TCalendar 日期选择', () {
+    final firstDate = _day(2024, 6, 1);
+    final firstChoice = _day(2024, 6, 15);
+    final secondChoice = _day(2024, 6, 20);
+    final earlierChoice = _day(2024, 6, 10);
+    final changes = <List<DateTime>>[];
 
+    setUp(changes.clear);
+
+    Finder cell(DateTime date) => find.byWidgetPredicate(
+      (widget) => widget is TCalendarCell && widget.cell?.date == date,
+      description: 'Calendar cell for ${date.toIso8601String()}',
+    );
+
+    Future<void> tapDate(WidgetTester tester, DateTime date) async {
+      final target = cell(date).hitTestable();
+      expect(target, findsOneWidget);
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> mountCalendar(
+      WidgetTester tester, {
+      TCalendarVariant variant = TCalendarVariant.single,
+      List<DateTime> initialValue = const [],
+      DateTime? minDate,
+      bool enabled = true,
+    }) async {
+      var value = initialValue;
       await tester.pumpWidget(
         _buildTestApp(
-          TCalendar(
-            variant: TCalendarVariant.single,
-            value: [day15],
-            minDate: minDate,
-            maxDate: maxDate,
-            onChanged: (v) => result = v,
+          StatefulBuilder(
+            builder: (context, setState) => TCalendar(
+              variant: variant,
+              value: value,
+              minDate: minDate ?? firstDate,
+              maxDate: _day(2024, 6, 30),
+              onChanged: enabled
+                  ? (next) {
+                      changes.add(next);
+                      setState(() => value = next);
+                    }
+                  : null,
+            ),
           ),
         ),
       );
       await tester.pumpAndSettle();
+    }
 
-      // 点击 20 号
-      await tester.tap(find.text('20'));
-      await tester.pump();
+    testWidgets('单选只在选中值变化时发出完整日期', (tester) async {
+      await mountCalendar(tester, initialValue: [firstChoice]);
 
-      expect(result, isNotNull);
-      expect(result!.length, 1);
-      expect(result!.first, day20);
+      await tapDate(tester, firstChoice);
+      expect(changes, isEmpty);
+
+      await tapDate(tester, secondChoice);
+      expect(changes, [
+        [secondChoice],
+      ]);
     });
 
-    testWidgets('点击已选中日期不重复触发 onChanged', (tester) async {
-      final day15 = _day(2024, 6, 15);
-      final minDate = _day(2024, 6, 1);
-      final maxDate = _day(2024, 6, 30);
-      var callCount = 0;
-
-      await tester.pumpWidget(
-        _buildTestApp(
-          TCalendar(
-            variant: TCalendarVariant.single,
-            value: [day15],
-            minDate: minDate,
-            maxDate: maxDate,
-            onChanged: (_) => callCount++,
-          ),
-        ),
+    testWidgets('超出可选范围的日期不会发出选中值', (tester) async {
+      final disabledDate = _day(2024, 6, 5);
+      await mountCalendar(
+        tester,
+        initialValue: [firstChoice],
+        minDate: earlierChoice,
       );
-      await tester.pumpAndSettle();
 
-      // 点击已选中的 15 号
-      await tester.tap(find.text('15'));
-      await tester.pump();
-
-      expect(callCount, 0);
+      expect(
+        tester.widget<TCalendarCell>(cell(disabledDate)).cell?.selectType,
+        DateSelectType.disabled,
+      );
+      await tapDate(tester, disabledDate);
+      expect(changes, isEmpty);
     });
 
-    testWidgets('点击 disabled 日期不改变选中状态', (tester) async {
-      final day15 = _day(2024, 6, 15);
-      final minDate = _day(2024, 6, 10);
-      final maxDate = _day(2024, 6, 25);
-      List<DateTime>? result;
+    testWidgets('未传 onChanged 时保持原选中值', (tester) async {
+      await mountCalendar(tester, initialValue: [firstChoice], enabled: false);
 
-      await tester.pumpWidget(
-        _buildTestApp(
-          TCalendar(
-            variant: TCalendarVariant.single,
-            value: [day15],
-            minDate: minDate,
-            maxDate: maxDate,
-            onChanged: (v) => result = v,
-          ),
-        ),
-      );
+      final target = cell(secondChoice);
+      expect(target, findsOneWidget);
+      expect(target.hitTestable(), findsNothing);
+      await tester.tapAt(tester.getCenter(target));
       await tester.pumpAndSettle();
-
-      // 点击超出范围的 5 号（disabled）
-      final finder5 = find.text('5');
-      if (finder5.evaluate().isNotEmpty) {
-        await tester.tap(finder5.first);
-        await tester.pump();
-      }
-
-      // onChanged 不应被触发
-      expect(result, isNull);
-    });
-  });
-
-  // -----------------------------------------------------------------------
-  // 多选
-  // -----------------------------------------------------------------------
-  group('TCalendar — 多选 (multiple)', () {
-    testWidgets('点击新日期添加选中', (tester) async {
-      final day15 = _day(2024, 6, 15);
-      final minDate = _day(2024, 6, 1);
-      final maxDate = _day(2024, 6, 30);
-      List<DateTime>? result;
-
-      await tester.pumpWidget(
-        _buildTestApp(
-          TCalendar(
-            variant: TCalendarVariant.multiple,
-            value: [day15],
-            minDate: minDate,
-            maxDate: maxDate,
-            onChanged: (v) => result = v,
-          ),
-        ),
+      expect(
+        tester.widget<TCalendarCell>(cell(firstChoice)).cell?.selectType,
+        DateSelectType.selected,
       );
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text('20'));
-      await tester.pump();
-
-      expect(result, isNotNull);
-      expect(result!.length, 2);
-      expect(result!.contains(day15), isTrue);
-      expect(result!.contains(_day(2024, 6, 20)), isTrue);
+      expect(
+        tester.widget<TCalendarCell>(cell(secondChoice)).cell?.selectType,
+        DateSelectType.empty,
+      );
     });
 
-    testWidgets('再次点击已选日期取消选中', (tester) async {
-      final day15 = _day(2024, 6, 15);
-      final day20 = _day(2024, 6, 20);
-      final minDate = _day(2024, 6, 1);
-      final maxDate = _day(2024, 6, 30);
-      List<DateTime>? result;
-
-      await tester.pumpWidget(
-        _buildTestApp(
-          TCalendar(
-            variant: TCalendarVariant.multiple,
-            value: [day15, day20],
-            minDate: minDate,
-            maxDate: maxDate,
-            onChanged: (v) => result = v,
-          ),
-        ),
+    testWidgets('多选可累加和取消，直到选中列表为空', (tester) async {
+      await mountCalendar(
+        tester,
+        variant: TCalendarVariant.multiple,
+        initialValue: [firstChoice],
       );
-      await tester.pumpAndSettle();
 
-      await tester.tap(find.text('20'));
-      await tester.pump();
+      await tapDate(tester, secondChoice);
+      await tapDate(tester, secondChoice);
+      await tapDate(tester, firstChoice);
+      expect(changes, [
+        [firstChoice, secondChoice],
+        [firstChoice],
+        <DateTime>[],
+      ]);
+    });
 
-      expect(result, isNotNull);
-      expect(result!.length, 1);
-      expect(result!.first, day15);
+    testWidgets('区间选择支持完成区间、重选和提前起点', (tester) async {
+      await mountCalendar(tester, variant: TCalendarVariant.range);
+
+      await tapDate(tester, firstChoice);
+      await tapDate(tester, secondChoice);
+      await tapDate(tester, firstChoice);
+      await tapDate(tester, earlierChoice);
+      expect(changes, [
+        [firstChoice],
+        [firstChoice, secondChoice],
+        [firstChoice],
+        [earlierChoice],
+      ]);
     });
   });
 
-  // -----------------------------------------------------------------------
-  // 区间选择
-  // -----------------------------------------------------------------------
-  group('TCalendar — 区间选择 (range)', () {
-    testWidgets('选择 start 和 end 触发 onChanged', (tester) async {
-      final day15 = _day(2024, 6, 15);
-      final day20 = _day(2024, 6, 20);
-      final minDate = _day(2024, 6, 1);
-      final maxDate = _day(2024, 6, 30);
-      List<DateTime>? result;
-
-      await tester.pumpWidget(
-        _buildTestApp(
-          TCalendar(
-            variant: TCalendarVariant.range,
-            value: const [],
-            minDate: minDate,
-            maxDate: maxDate,
-            onChanged: (v) => result = v,
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text('15'));
-      await tester.pump();
-      await tester.pumpWidget(
-        _buildTestApp(
-          TCalendar(
-            variant: TCalendarVariant.range,
-            value: result!,
-            minDate: minDate,
-            maxDate: maxDate,
-            onChanged: (v) => result = v,
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('20'));
-      await tester.pump();
-
-      expect(result, isNotNull);
-      expect(result!.length, 2);
-      expect(result![0], day15);
-      expect(result![1], day20);
-    });
-
-    testWidgets('end 在 start 之前时重置为新 start', (tester) async {
-      final day10 = _day(2024, 6, 10);
-      final minDate = _day(2024, 6, 1);
-      final maxDate = _day(2024, 6, 30);
-      List<DateTime>? result;
-
-      await tester.pumpWidget(
-        _buildTestApp(
-          TCalendar(
-            variant: TCalendarVariant.range,
-            value: const [],
-            minDate: minDate,
-            maxDate: maxDate,
-            onChanged: (v) => result = v,
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text('15'));
-      await tester.pump();
-      await tester.tap(find.text('10'));
-      await tester.pump();
-
-      expect(result, isNotNull);
-      expect(result!.length, 1);
-      expect(result!.first, day10);
-    });
-  });
-
-  // -----------------------------------------------------------------------
-  // value / anchorDate
-  // -----------------------------------------------------------------------
   group('TCalendar — value 与 anchorDate', () {
     testWidgets('运行期变更 value 会同步受控选中态', (tester) async {
       final day15 = _day(2024, 6, 15);
@@ -400,24 +298,8 @@ void main() {
 
       // 应能看到日期
       expect(find.text('1'), findsWidgets);
-      expect(find.text('30'), findsOneWidget);
-    });
-
-    testWidgets('空 value 列表正常渲染', (tester) async {
-      await tester.pumpWidget(
-        _buildTestApp(
-          TCalendar(
-            variant: TCalendarVariant.single,
-            value: const [],
-            minDate: _day(2024, 6, 1),
-            maxDate: _day(2024, 6, 30),
-            onChanged: (_) {},
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
       expect(find.text('15'), findsOneWidget);
+      expect(find.text('30'), findsOneWidget);
     });
 
     testWidgets('可选范围仅相邻两天时正常渲染', (tester) async {

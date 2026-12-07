@@ -192,6 +192,8 @@ class TText extends StatelessWidget {
 ///
 /// 未显式配置的字段保持为空，并继承父 Span 样式。
 class TTextSpan extends TextSpan {
+  // Keep explicit parameter types for the API documentation generator.
+  // ignore: use_super_parameters
   const TTextSpan({
     /// 透传至 [TextSpan.text]。
     String? text,

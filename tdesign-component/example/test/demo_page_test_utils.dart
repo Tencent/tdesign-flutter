@@ -259,6 +259,14 @@ Future<void> pumpFullDemoPage(
   addTearDown(tester.view.resetDevicePixelRatio);
 }
 
+void setDemoVerticalSafeArea(WidgetTester tester) {
+  const padding = FakeViewPadding(top: 44, bottom: 34);
+  tester.view.padding = padding;
+  tester.view.viewPadding = padding;
+  addTearDown(tester.view.resetPadding);
+  addTearDown(tester.view.resetViewPadding);
+}
+
 Future<void> pumpDemoPageAtPhoneViewport(
   WidgetTester tester,
   DemoPageTestSpec spec,
@@ -281,7 +289,7 @@ Widget _buildPage(DemoPageTestSpec spec, ThemeMode mode) {
   final model = ExamplePageModel(
     text: spec.title,
     name: spec.name,
-    pageBuilder: (_, __) => spec.page,
+    pageBuilder: (_, _) => spec.page,
   );
   return ChangeNotifierProvider(
     create: (_) => ThemeModeProvider(),
@@ -309,7 +317,7 @@ ThemeData withDemoGoldenFonts(ThemeData theme, DemoPageTestSpec spec) {
     if (spec.useFeedbackGoldenFont) _feedbackGoldenCjkFontFamily,
     _goldenCjkFontFamily,
     if (spec.useAlignmentCjkFont) _alignmentCjkFontFamily,
-    if (spec.supplementalCjkFontFamily case final family?) family,
+    ?spec.supplementalCjkFontFamily,
   ];
   final token = theme.extension<TThemeData>() ?? TThemeData.defaultData();
   final goldenToken = token.copyWith(

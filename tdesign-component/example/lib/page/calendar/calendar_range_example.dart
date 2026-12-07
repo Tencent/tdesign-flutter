@@ -64,6 +64,7 @@ class _CalendarRangeExampleState extends State<CalendarRangeExample> {
     popup = TPopup.show(
       Navigator.of(context).context,
       options: TPopupOptions.bottom(
+        useSafeArea: true,
         height: MediaQuery.sizeOf(context).height * 0.85,
         headerBuilder: (ctx, close) => SizedBox(
           height: TPopupHeader.headerHeight,
@@ -101,7 +102,7 @@ class _CalendarRangeExampleState extends State<CalendarRangeExample> {
               subtitleBuilder: subtitleBuilder,
               cellBuilder: cellBuilder,
               monthTitleBuilder: showMonthSwitcher
-                  ? (_, __) => const SizedBox.shrink()
+                  ? (_, _) => const SizedBox.shrink()
                   : localized
                   ? (_, month) => TText(
                       '${_englishMonths[month.month - 1]} ${month.year}',

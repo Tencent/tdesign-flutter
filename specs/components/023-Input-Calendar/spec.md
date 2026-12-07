@@ -65,3 +65,9 @@ Calendar 只负责平铺日期选择，Popup、确认和取消由外部组合。
 验收标准描述应满足的行为，不表示已执行或通过；执行范围与证据见 [acceptance.md](./acceptance.md)，剩余事项只在 [tasks.md](./tasks.md) 维护。
 
 跨组件配置职责见 [Theme 契约](../../engineering/048-Theme-configuration-contracts/spec.md)，视觉方法见 [Golden 规范](../../engineering/044-Testing-golden-regression/spec.md)。
+
+## 示例的安全区职责
+
+八个弹层日历示例通过既有 `TPopupOptions.bottom(useSafeArea: true)` 显式避让底部系统区域，与 [Picker](../026-Input-Picker/spec.md#示例的安全区职责)、[DateTimePicker](../025-Input-DateTimePicker/spec.md#示例的安全区职责) 示例保持一致；不改变 `TCalendar` 或 `TPopupOptions` 的公开默认值。
+
+底部弹层背景延伸至屏幕底边，日历内容和确认按钮位于底部安全区上方。示例功能测试逐个入口覆盖外壳位置、内容边界和确认按钮的命中。

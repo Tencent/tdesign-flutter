@@ -7,6 +7,7 @@ class _PopupNavigatorRoute<T> extends PopupRoute<T> {
     required this.onCloseWithTrigger,
     required this.capturedThemes,
     this.retention,
+    this.verticalSafeAreaColor,
     this.maintainWhenCovered = true,
     this.onDisposed,
   }) : _layout = PopupLayout(
@@ -18,6 +19,7 @@ class _PopupNavigatorRoute<T> extends PopupRoute<T> {
        super(traversalEdgeBehavior: TraversalEdgeBehavior.closedLoop);
 
   final TPopupOptions options;
+  final Color Function(BuildContext)? verticalSafeAreaColor;
   final _PopupRetention? retention;
   final bool maintainWhenCovered;
   final VoidCallback? onDisposed;
@@ -132,11 +134,31 @@ class _PopupNavigatorRoute<T> extends PopupRoute<T> {
     final t = animation.status == AnimationStatus.reverse
         ? Curves.easeOut.transform(animation.value)
         : Curves.decelerate.transform(animation.value);
-    final panel = PopupShell(
+    final safePadding = PopupLayout.safePaddingFor(
+      options.placement,
+      MediaQuery.paddingOf(context),
+      options.useSafeArea,
+    );
+    final isSide =
+        options.placement == TPopupPlacement.left ||
+        options.placement == TPopupPlacement.right;
+    final verticalSafeArea = switch (options.placement) {
+      TPopupPlacement.left || TPopupPlacement.right => EdgeInsets.only(
+        top: safePadding.top,
+        bottom: safePadding.bottom,
+      ),
+      TPopupPlacement.top => EdgeInsets.only(top: safePadding.top),
+      TPopupPlacement.bottom => EdgeInsets.only(bottom: safePadding.bottom),
+      _ => EdgeInsets.zero,
+    };
+    final panel = PopupShell._withVerticalSafeArea(
       options: options,
       onCloseWithTrigger: onCloseWithTrigger,
+      verticalSafeArea: verticalSafeArea,
+      verticalSafeAreaColor: verticalSafeAreaColor,
     );
 
+    final slideOffset = _layout.slideOffset(t);
     final retainedPanel = retention?.visible(this, panel) ?? panel;
     Widget popupContent;
     if (options.placement == TPopupPlacement.center) {
@@ -147,19 +169,16 @@ class _PopupNavigatorRoute<T> extends PopupRoute<T> {
       );
     } else {
       popupContent = FractionalTranslation(
-        translation: _layout.slideOffset(t),
+        translation: slideOffset,
         child: retainedPanel,
       );
     }
 
-    final safePadding = PopupLayout.safePaddingFor(
-      options.placement,
-      MediaQuery.paddingOf(context),
-      options.useSafeArea,
-    );
     final positioned = _layout.wrapPositioned(
       child: popupContent,
-      safePadding: safePadding,
+      safePadding: isSide
+          ? safePadding.copyWith(top: 0, bottom: 0)
+          : safePadding,
       availableSize: MediaQuery.sizeOf(context),
     );
 

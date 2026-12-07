@@ -1,3 +1,7 @@
+import 'dart:io';
+
+import 'package:analyzer/dart/analysis/utilities.dart';
+import 'package:analyzer/dart/ast/ast.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tdesign_flutter/src/theme/t_internal_material.dart';
@@ -6,6 +10,33 @@ import 'package:tdesign_flutter/tdesign_flutter.dart';
 void main() {
   statefulNativeBehaviorTests();
   ownershipBoundaryTests();
+  test('Material platform switches have a fallback', () {
+    // Standard Flutter SDKs cannot compile a reference to TargetPlatform.ohos.
+    const path = 'lib/src/theme/t_internal_material.dart';
+    final unit = parseString(content: File(path).readAsStringSync()).unit;
+    final methods = unit.declarations.whereType<ClassDeclaration>().expand(
+      (declaration) => declaration.members.whereType<MethodDeclaration>(),
+    );
+    T switchIn<T extends AstNode>(String name) => _descendants<T>(
+      methods.singleWhere((method) => method.name.lexeme == name).body,
+    ).single;
+    bool isFallback(GuardedPattern pattern) =>
+        pattern.pattern is WildcardPattern && pattern.whenClause == null;
+
+    final menu = switchIn<SwitchExpression>('_menuButtons');
+    final scrollbar = switchIn<SwitchStatement>('buildScrollbar');
+    expect(
+      (
+        menu: menu.cases.any((branch) => isFallback(branch.guardedPattern)),
+        scrollbar: scrollbar.members.any(
+          (branch) =>
+              branch is SwitchDefault ||
+              branch is SwitchPatternCase && isFallback(branch.guardedPattern),
+        ),
+      ),
+      (menu: true, scrollbar: true),
+    );
+  });
   testWidgets(
     'internal actions isolate Material styles and retain explicit styles and content',
     (tester) async {
@@ -863,5 +894,14 @@ void statefulNativeBehaviorTests() {
         },
       );
     }
+  }
+}
+
+Iterable<T> _descendants<T extends AstNode>(AstNode node) sync* {
+  for (final child in node.childEntities.whereType<AstNode>()) {
+    if (child is T) {
+      yield child;
+    }
+    yield* _descendants<T>(child);
   }
 }

@@ -32,8 +32,15 @@ jobs:
     uses: ./.github/workflows/build-apk.yml
     with:
       flutter-version: ${{ matrix.flutter-version }}
-      version: ${{ needs.prepare-demo.outputs.version }}
-      build-number: ${{ needs.prepare-demo.outputs.build-number }}
+      package-basename: ${{ needs.prepare-demo.outputs.package-basename }}
+
+  # PR 的 HAP 由预览构建提供；develop 推送复用同一打包任务。
+  ohos:
+    if: github.event_name == 'push'
+    needs: prepare-demo
+    uses: ./.github/workflows/build-hap.yml
+    with:
+      package-basename: ${{ needs.prepare-demo.outputs.package-basename }}
 
   analyze:
     name: Analyze / Flutter ${{ matrix.flutter-version }}
