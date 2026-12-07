@@ -971,6 +971,58 @@ void main() {
     }
   });
 
+  testWidgets('natural size respects TText font and explicit metrics', (
+    tester,
+  ) async {
+    const defaults = TextStyle(fontSize: 14, height: 1.5);
+    for (final font in [null, Font(size: 24, lineHeight: 32)]) {
+      final label = TText(
+        '按钮A',
+        font: font,
+        style: const TextStyle(letterSpacing: 2),
+      );
+      Size? measured;
+      await tester.pumpWidget(
+        app(
+          Builder(
+            builder: (context) {
+              measured = TTextLabelSlot.naturalSize(
+                context,
+                label,
+                defaults: defaults,
+              );
+              return const SizedBox();
+            },
+          ),
+          2,
+        ),
+      );
+      final context = tester.element(find.byType(Builder).last);
+      final raw = label.getRawText(context: context);
+      final painter = TextPainter(
+        text: TextSpan(text: raw.data, style: defaults.merge(raw.style)),
+        textDirection: TextDirection.ltr,
+        textScaler: const TextScaler.linear(2),
+      )..layout();
+      expect(measured!.width, greaterThanOrEqualTo(painter.width - .001));
+      expect(measured!.height, greaterThanOrEqualTo(painter.height - .001));
+      painter.dispose();
+    }
+  });
+
+  testWidgets('slot leaves explicit font and preserved metrics with caller', (
+    tester,
+  ) async {
+    for (final preserve in [false, true]) {
+      final text = TText('按钮', font: Font(size: 24, lineHeight: 32));
+      await tester.pumpWidget(
+        app(TTextLabelSlot(preserveMetrics: preserve, child: text), 3),
+      );
+      expect(tester.widget<TText>(find.byType(TText)), same(text));
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   testWidgets('slot retains identity semantics locale and nonlinear scaling', (
     tester,
   ) async {

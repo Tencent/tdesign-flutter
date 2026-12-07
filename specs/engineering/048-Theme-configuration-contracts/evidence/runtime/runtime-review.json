@@ -30,7 +30,8 @@
         "dartSdkVersion": "3.8.0",
         "devToolsVersion": "2.45.1",
         "flutterVersion": "3.32.0",
-        "flutterRoot": "/private/tmp/tdesign-token-flutter-3.32.0"
+        "flutterRoot": null,
+        "localPathRemoved": true
       },
       "lockSha256": "7deb49a80a8288c84280257591090c14c5fa1db08f8aabad6233b51a8a6e4d92",
       "regressionCount": 439,
@@ -104,7 +105,8 @@
         "dartSdkVersion": "3.13.5",
         "devToolsVersion": "2.60.0",
         "flutterVersion": "3.47.7",
-        "flutterRoot": "/private/tmp/tdesign-token-flutter-3.47.7"
+        "flutterRoot": null,
+        "localPathRemoved": true
       },
       "lockSha256": "72ed71235498ba5e0b54fa7cafd55220347a0519feeb05b7b9221a254baa0cd3",
       "regressionCount": 439,

@@ -55,7 +55,10 @@ const componentTestManifests = <ComponentTestManifest>[
   ComponentTestManifest(
     name: 'avatar',
     coverageTargets: ['lib/src/components/avatar/'],
-    componentTests: ['test/components/avatar/t_avatar_test.dart'],
+    componentTests: [
+      'test/components/avatar/t_avatar_test.dart',
+      'test/components/text/t_text_label_slot_test.dart',
+    ],
     exampleTests: ['test/avatar/avatar_demo_test.dart'],
     visualTests: [
       VisualTestManifest(
@@ -159,6 +162,7 @@ const componentTestManifests = <ComponentTestManifest>[
     name: 'button',
     coverageTargets: ['lib/src/components/button/'],
     componentTests: [
+      'test/components/text/t_text_label_frame_test.dart',
       'test/components/button/t_button_test.dart',
       'test/components/button/t_button_text_layout_test.dart',
       'test/components/button/t_button_theme_priority_test.dart',
@@ -884,6 +888,7 @@ const componentTestManifests = <ComponentTestManifest>[
       'test/components/text/t_component_centering_test.dart',
       'test/components/text/t_text_style_scope_test.dart',
       'test/components/text/t_text_label_slot_test.dart',
+      'test/components/text/t_text_label_frame_test.dart',
       'test/components/text/t_text_test.dart',
     ],
     visualTests: [

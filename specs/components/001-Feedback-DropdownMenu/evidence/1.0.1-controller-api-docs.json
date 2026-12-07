@@ -1,4 +1,5 @@
 {
+  "command_path_note": "可执行文件路径已归一化为命令名；SDK 版本以各环境字段为准，原日志摘要与历史结果不变，此整理不代表重新执行。",
   "validation_parent": "b5842f0565910d124c247bfe11c38303da957286",
   "platform": "macOS arm64",
   "changed_source_and_api_files": [
@@ -36,7 +37,7 @@
         {
           "name": "pub-get",
           "command": [
-            "/Users/rs/fvm/versions/3.32.0/bin/flutter",
+            "flutter",
             "pub",
             "get",
             "--offline"
@@ -47,7 +48,7 @@
         {
           "name": "api-generate",
           "command": [
-            "/Users/rs/.nvm/versions/node/v24.15.0/bin/node",
+            "node",
             "tool/generate_api.mjs"
           ],
           "exit_code": 0,
@@ -56,7 +57,7 @@
         {
           "name": "api-check",
           "command": [
-            "/Users/rs/.nvm/versions/node/v24.15.0/bin/node",
+            "node",
             "tool/generate_api.mjs",
             "--check"
           ],
@@ -66,7 +67,7 @@
         {
           "name": "font-and-tool-tests",
           "command": [
-            "/Users/rs/fvm/versions/3.32.0/bin/flutter",
+            "flutter",
             "test",
             "--no-pub",
             "test/tool/run_visual_regression_test.dart",
@@ -79,7 +80,7 @@
         {
           "name": "analyze",
           "command": [
-            "/Users/rs/fvm/versions/3.32.0/bin/flutter",
+            "flutter",
             "analyze",
             "--no-pub",
             "--fatal-infos"
@@ -99,7 +100,7 @@
         {
           "name": "api-generate",
           "command": [
-            "/Users/rs/.nvm/versions/node/v24.15.0/bin/node",
+            "node",
             "tool/generate_api.mjs"
           ],
           "exit_code": 0,
@@ -108,7 +109,7 @@
         {
           "name": "api-check",
           "command": [
-            "/Users/rs/.nvm/versions/node/v24.15.0/bin/node",
+            "node",
             "tool/generate_api.mjs",
             "--check"
           ],
@@ -118,7 +119,7 @@
         {
           "name": "font-and-tool-tests",
           "command": [
-            "/Users/rs/fvm/versions/3.47.7/bin/flutter",
+            "flutter",
             "test",
             "--no-pub",
             "test/tool/run_visual_regression_test.dart",
@@ -131,7 +132,7 @@
         {
           "name": "analyze",
           "command": [
-            "/Users/rs/fvm/versions/3.47.7/bin/flutter",
+            "flutter",
             "analyze",
             "--no-pub",
             "--fatal-infos"

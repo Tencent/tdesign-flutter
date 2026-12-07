@@ -30,18 +30,11 @@
 
 ## 受限布局补充验收（2026-10-22）
 
-候选为 `ab62d5bb` 上的独立本地未提交增量，Dart 源码 SHA-256：`12ae01fc2077b7a107aba9472f9c0801cd6df432c18151d19432cdca430b3bf9`。Flutter 3.32.0 / 3.47.7：新增12项受限布局回归通过：窄标题省略、Flexible 组合、两侧操作可点击且不遮挡标题、副标题显式样式和足够高度下的文字缩放。NavBar 生产实现未修改。 未执行远端 CI 或设备验收，已有 Golden 未改。
 
-## 先前跨组件文字布局候选验收（历史范围）
+## 默认文字布局检查点
 
-采用用户最终裁定：NavBar 按官方 AppBar 限制标题继承字号，其他组件保留完整系统字号。证据目录 final-text-policy/manifest.json、android-summary.json、ios-summary.json 及各端 report.json；旧原型截图不作为当前候选证明。
+代码候选 `dd9aff95b3e32e5e881e4800feeb9f079a0df742`（PR 文档提交 `48b3df0b40c952a577ddf0b9752243abb9447f3c` 未改变源码）。Flutter 3.32.0 / 3.47.8 的本机相关功能回归通过；Android 17 真机与 iOS 18.2 模拟器观察使用系统字体、应用内 1/2/3 倍线性 TextScaler，不能外推为系统非线性缩放或实体 iPhone 已验收。
 
-Flutter 3.32.0 / 3.47.8 各 1,076 项注册组件、共享文字及接口消费方回归通过；严格 analyze 无诊断。生产 LH/LF：Button 548/552（99.28%）、NavBar 161/161（100%）、Avatar 308/315（97.78%）、Search 275/285（96.49%）、Text 436/448（97.32%）。API 生成并 --check 通过，公开默认构造参数与 HEAD 一致。
+本轮跨组件 CI 的失败原因、测试归属调整与 Golden 审查结论统一见 [Text 验收记录](../011-Basic-Text/acceptance.md#默认文字布局检查点)，不将合并运行覆盖率作为独立门禁通过证明。
 
-Android 17 手机和 iOS 18.2 iPhone 16 模拟器各 630 条测量、107 张截图。覆盖七组中文/英文/日文/韩文/数字/混排、Text/TText（Search 为组件内部文字）、1/2/3 倍、Button 四规格、NavBar 普通/Scaffold、Search、Avatar 三尺寸两形状及列表/头像组。每端 630 条有效缩放均符合策略、原生段落高度未压缩、纵向文字包络无超出；NavBar 标题缩放为 1/1.34/1.34、内容高度始终48，正文 top=NavBar bottom。Search 输入与操作文字基线差为0；头像组已实际滚至末尾。
-
-设备使用系统字体，倍数通过应用内 TextScaler.linear 设置，未修改设备系统 font_scale。显式排版/字号覆盖及固定父约束仍由调用方控制；不保证任意约束或逐字形光学留白完全相同。全局 Text/TText 与 ExamplePage 未修改，不新增公开 API。原始 #1233 版本/机型环境未覆盖，Linux Golden 与实体 iPhone 未验收；不把本地结果外推为所有环境通过。上述验收在提交前完成；后续仅推送功能分支，不代表已合并或发布。
-
-绘制边界回归：可见溢出的自定义操作文字在未保护时侵入正文 2,200 个红色测试像素；加入导航栏边界裁剪后为0，导航栏内文字与正文底色仍实际绘制。此为功能性像素检查，不生成或更新 Golden。
-
-当前 Avatar 已采用固定尺寸文字方案；最新四组件复核与证据身份见 [Avatar 最终整理验收](../034-DataDisplay-Avatar/acceptance.md#最终整理复核2026-12-08本地未提交)，以上历史结果不外推到更新后的 Avatar。
+后续状态集中维护在 [tasks.md](./tasks.md)，最终结果以 PR 对应提交的远端检查为准。

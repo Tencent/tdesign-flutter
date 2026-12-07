@@ -186,7 +186,8 @@
     }
   ],
   "locale": {
-    "entry": "/private/tmp/pr1156_locale_entry.dart",
+    "entry": null,
+    "removedTemporaryEntryName": "pr1156_locale_entry.dart",
     "flutter": "3.32.0",
     "observed": [
       "确认",
@@ -196,7 +197,8 @@
     "scope": "fresh local standalone web build"
   },
   "asset": {
-    "entry": "/private/tmp/pr1156_asset_entry.dart",
+    "entry": null,
+    "removedTemporaryEntryName": "pr1156_asset_entry.dart",
     "flutter": "3.32.0",
     "scope": "fresh local standalone web build",
     "observed": [

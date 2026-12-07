@@ -1121,7 +1121,8 @@
         "dartSdkVersion": "3.8.0",
         "devToolsVersion": "2.45.1",
         "flutterVersion": "3.32.0",
-        "flutterRoot": "/private/tmp/tdesign-token-flutter-3.32.0"
+        "flutterRoot": null,
+        "localPathRemoved": true
       },
       "focusCount": 47,
       "regressionCount": 440,
@@ -1200,7 +1201,8 @@
         "dartSdkVersion": "3.13.5",
         "devToolsVersion": "2.60.0",
         "flutterVersion": "3.47.7",
-        "flutterRoot": "/private/tmp/tdesign-token-flutter-3.47.7"
+        "flutterRoot": null,
+        "localPathRemoved": true
       },
       "focusCount": 47,
       "regressionCount": 440,

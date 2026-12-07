@@ -58,22 +58,9 @@ Linux Flutter 3.32.0 首轮完整无更新参数比较：现有 609 张运行基
 - [x] 最终无更新参数全量复跑
 - [x] 最终源码、图片哈希与再次 Review
 
-## 日志与证据
+## 证据范围
 
-- /private/tmp/td1157-geometry-before.log
-- /private/tmp/td1157-geometry-after-{332,latest}.log
-- /private/tmp/td1157-geometry-components-{332,latest}.log
-- /private/tmp/td1157-geometry-manifest-{332,latest}.log
-- /private/tmp/td1157-geometry-demo-{332,latest}.log
-- /private/tmp/td1157-geometry-button-demo-{332,latest}.log
-- /private/tmp/td1157-geometry-analyze-{332,latest}.log
-- /private/tmp/td1157-geometry-demo-analyze-{332,latest}.log
-- /private/tmp/td-style-ownership-linux/linux-geometry-visual-compare.log
-- /private/tmp/td-style-ownership-linux/linux-geometry-theme-update.log
-- /private/tmp/td-style-ownership-linux/linux-geometry-visual-verify.log
-- /private/tmp/td1157-geometry-pixel-review.png
-
-本轮 lib Dart 源码指纹：bd1ed0db713833c49201d8dbde70b32a0bba3ea5078828f6375196688707a59d；本地、latest、Linux 副本一致。覆盖率产物已归档到 /private/tmp/td1157-geometry-coverage-332；临时运行值探针测试后删除。
+视觉基线见上方仓库 Golden 链接。原记录源码指纹为 `bd1ed0db713833c49201d8dbde70b32a0bba3ea5078828f6375196688707a59d`；临时日志与运行截图未随仓库保存，不作为可访问的证据入口。本次仅移除本机路径，历史结果不代表当前候选已复验。
 
 ## 最终验收与再次 Review
 

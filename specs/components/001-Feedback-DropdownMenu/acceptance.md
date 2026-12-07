@@ -86,7 +86,7 @@ Form 关闭断言后的绑定兼容性另有独立的[双版本 Web release 验�
 
 - Flutter 3.32.0 / 3.47.7 在独立目录分别生成并检查 57 份 API，两版本全部产物逐字一致；相对起点仅五份目标 API 文档变化。
 - 每 SDK：字体覆盖及相关工具测试 14 项通过，组件包严格 analyze 零诊断；未修改字体清单或资源。命令包括 `node tool/generate_api.mjs`、`node tool/generate_api.mjs --check`、`flutter test --no-pub test/tool/run_visual_regression_test.dart --reporter expanded`、`flutter analyze --no-pub --fatal-infos`，均使用对应 SDK。
-- 六份源码及五份生成 API 的路径/NUL/字节 SHA-256 为 `799e3947381c0fd1747aaafd582dda9d3d78bf6eff716040b39d87b6b193ce2f`。环境、依赖锁文件、命令、token 对比与日志摘要见[验证数据](evidence/1.0.1-controller-api-docs.json)；原始日志保存在工作区外层 `artifacts/pr1148-independent/publication/pr1191-controller-api-docs/`。
+- 六份源码及五份生成 API 的路径/NUL/字节 SHA-256 为 `799e3947381c0fd1747aaafd582dda9d3d78bf6eff716040b39d87b6b193ce2f`。环境、依赖锁文件、命令、token 对比与日志摘要见[验证数据](evidence/1.0.1-controller-api-docs.json)；工作区外的临时日志路径不作为仓库证据入口。
 
 
 <a id="shared-controller-validation"></a>
