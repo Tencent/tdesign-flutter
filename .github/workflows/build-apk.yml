@@ -76,27 +76,3 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 5
-
-      # workflow_run 使用默认分支的发布器。它识别新名称后即可省去这份兼容产物。
-      - name: Check preview publisher compatibility
-        if: inputs.preview-download
-        id: preview-publisher
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-        run: |
-          publisher=$(gh api --method GET "repos/$GITHUB_REPOSITORY/contents/.github/workflows/preview-publish.yml" \
-            -f "ref=$DEFAULT_BRANCH" --jq .content | base64 --decode)
-          if [[ "$publisher" != *'const apkArtifactName ='* ]]; then
-            echo 'legacy=true' >> "$GITHUB_OUTPUT"
-          fi
-      - name: Upload legacy APK for preview publisher
-        if: steps.preview-publisher.outputs.legacy == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: tdesign-flutter-apk
-          path: tdesign-component/example/build/app/outputs/flutter-apk/${{ inputs.package-basename }}.apk
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 5
