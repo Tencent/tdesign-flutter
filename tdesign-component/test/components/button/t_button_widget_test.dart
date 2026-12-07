@@ -24,7 +24,11 @@ void main() {
       final defaultStyle = DefaultTextStyle.of(
         tester.element(find.text('Button')),
       );
-      expect(text.style, isNull);
+      expect(text.style?.fontFamily, 'Roboto');
+      expect(
+        text.strutStyle?.leadingDistribution,
+        TextLeadingDistribution.even,
+      );
       expect(defaultStyle.style.fontFamily, 'Roboto');
     });
 

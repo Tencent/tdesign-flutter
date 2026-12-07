@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:tdesign_flutter_icons/tdesign_flutter_icons.dart' show TIcons;
 
@@ -5,6 +7,7 @@ import '../../theme/t_colors.dart';
 import '../../theme/t_internal_material.dart';
 import '../../theme/t_radius.dart';
 import '../../theme/t_theme.dart';
+import '../text/t_text_label_slot.dart';
 import '../text/t_text_resolve.dart';
 import '../text/t_text_style_scope.dart';
 import 't_avatar_defaults.dart';
@@ -25,10 +28,15 @@ class TAvatar extends StatelessWidget {
   /// 头像图片。
   final ImageProvider<Object>? image;
 
-  /// 自定义头像内容。
+  /// 头像内容。
+  ///
+  /// 直接 Text/TText 保留完整系统字号，头像边长随文字增长，size 为最小尺寸。
+  /// 图片、图标、自定义 Widget 和显式主题 dimension 保持原尺寸；
+  /// 父级需允许增长，固定父约束可能裁切文字。
   final Widget? child;
 
   /// 头像尺寸；未设置时继承所在头像组的尺寸，独立使用时默认为中号。
+  /// 默认文字头像以该尺寸为最小边长，并随完整系统字号增长。
   final TAvatarSize? size;
 
   /// 头像形状；未设置时使用圆形默认值。
@@ -40,6 +48,41 @@ class TAvatar extends StatelessWidget {
   /// 点击回调；为空时头像不创建点击行为。
   final GestureTapCallback? onTap;
 
+  double _dimension(BuildContext context, TAvatarSize resolvedSize) {
+    final theme = Theme.of(context).extension<TAvatarThemeData>();
+    final base =
+        theme?.resolveDimension(resolvedSize, token: context.tTheme) ??
+        TAvatarDefaults.dimensionFor(resolvedSize, token: context.tTheme);
+    if (image != null || child == null || theme?.hasExplicitDimension == true) {
+      return base;
+    }
+    final extent = TTextLabelSlot.naturalSize(
+      context,
+      child!,
+      defaults: TAvatarDefaults.textStyleFor(
+        resolvedSize,
+        token: context.tTheme,
+      ),
+      maxLines: 1,
+    );
+    if (extent == null) {
+      return base;
+    }
+    final radius = (shape ?? TAvatarShape.circle) == TAvatarShape.circle
+        ? theme?.resolveCircleBorderRadius(context.tTheme.radiusCircle) ??
+              context.tTheme.radiusCircle
+        : theme?.resolveSquareBorderRadius(context.tTheme.radiusDefault) ??
+              context.tTheme.radiusDefault;
+    // A centered square inside a circle needs sqrt(2) times its side. For
+    // smaller corner radii only the rounded corners need additional space.
+    final side = math.max(extent.width, extent.height);
+    return math.max(
+      base,
+      (side + (2 - math.sqrt2) * math.min(radius, side / math.sqrt2))
+          .ceilToDouble(),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).extension<TAvatarThemeData>();
@@ -48,9 +91,7 @@ class TAvatar extends StatelessWidget {
         _AvatarGroupSizeScope.maybeOf(context)?.size ??
         TAvatarSize.medium;
     final resolvedShape = shape ?? TAvatarShape.circle;
-    final dimension =
-        theme?.resolveDimension(resolvedSize, token: context.tTheme) ??
-        TAvatarDefaults.dimensionFor(resolvedSize, token: context.tTheme);
+    final dimension = _dimension(context, resolvedSize);
     final radius = resolvedShape == TAvatarShape.circle
         ? theme?.resolveCircleBorderRadius(context.tTheme.radiusCircle) ??
               context.tTheme.radiusCircle
@@ -89,7 +130,7 @@ class TAvatar extends StatelessWidget {
                   ),
                   child: TInternalIconTheme.merge(
                     data: IconThemeData(color: resolvedForegroundColor),
-                    child: content,
+                    child: TTextLabelSlot(singleLine: true, child: content),
                   ),
                 ),
               ),
@@ -121,6 +162,7 @@ class TAvatar extends StatelessWidget {
 /// 成员自己的显式尺寸始终优先，未设置的成员和折叠头像继承组尺寸。
 /// 默认按 8 逻辑像素重叠，所有成员使用按尺寸区分的描边与阴影；
 /// 可通过 [TAvatarThemeData] 调整这些视觉值。
+/// 按文字头像增长后的实际边长排列；父级宽度不足时可横向滚动。
 class TAvatarGroup extends StatelessWidget {
   const TAvatarGroup({
     required this.children,
@@ -173,9 +215,10 @@ class TAvatarGroup extends StatelessWidget {
         TAvatarSize.medium;
     final dimensions = visible.map((child) {
       final size = child is TAvatar ? child.size ?? groupSize : groupSize;
-      final requested =
-          theme?.resolveDimension(size, token: context.tTheme) ??
-          TAvatarDefaults.dimensionFor(size, token: context.tTheme);
+      final requested = child is TAvatar
+          ? child._dimension(context, size)
+          : theme?.resolveDimension(size, token: context.tTheme) ??
+                TAvatarDefaults.dimensionFor(size, token: context.tTheme);
       return requested.isFinite && requested > 0
           ? requested
           : TAvatarDefaults.dimensionFor(size, token: context.tTheme);
@@ -202,25 +245,30 @@ class TAvatarGroup extends StatelessWidget {
         ? indexes.reversed
         : indexes;
 
-    return SizedBox(
-      width: width,
-      height: resolvedDimension,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          for (final index in paintOrder)
-            PositionedDirectional(
-              start: positions[index],
-              top: (resolvedDimension - dimensions[index]) / 2,
-              child: _buildMember(
-                context,
-                visible[index],
-                theme,
-                dimensions[index],
-                groupSize,
-              ),
-            ),
-        ],
+    return TInternalScrollScope(
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: SizedBox(
+          width: width,
+          height: resolvedDimension,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              for (final index in paintOrder)
+                PositionedDirectional(
+                  start: positions[index],
+                  top: (resolvedDimension - dimensions[index]) / 2,
+                  child: _buildMember(
+                    context,
+                    visible[index],
+                    theme,
+                    dimensions[index],
+                    groupSize,
+                  ),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }

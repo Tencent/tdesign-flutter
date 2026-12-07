@@ -61,3 +61,11 @@ TTextThemeData 只保留 textStyle、strutStyle、textWidthBasis、textHeightBeh
 验收标准描述应满足的行为，不表示已执行或通过；执行范围与证据见 [acceptance.md](./acceptance.md)，剩余事项只在 [tasks.md](./tasks.md) 维护。
 
 跨组件配置职责见 [Theme 契约](../../engineering/048-Theme-configuration-contracts/spec.md)，视觉方法见 [Golden 规范](../../engineering/044-Testing-golden-regression/spec.md)。
+
+## 当前本地文字布局修复
+
+新增不导出的内部 TTextLabelSlot，共享默认单行 leading、原生 strut 与段落高度保留；以真实 TextScaler 和原生文字 run 包络供文字 Avatar 计算空间。显式排版保留控制权。全局 Text/TText 实现和公开契约不变。NavBar 的标题上限是组件自己的策略，其他组件不继承该上限。
+
+公开构造参数与 HEAD 一致；不修改全局 Text、不新增组件 API。NavBar 标题限缩、文字 Avatar 默认尺寸增长属于默认行为变化，发布前须评估 breaking/迁移，不作为纯 patch 默默发布。
+
+被取代的方案：固定头像缩字不满足完整字号；adaptive 构造器违反 API 收敛要求；极大 preferredSize 会破坏现有包装，整体 OverflowBox 会覆盖正文；ExamplePage 页面壳不能代替组件独立修复。历史实验与截图保留在独立证据目录，不作为当前候选证明。

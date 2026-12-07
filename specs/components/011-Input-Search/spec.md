@@ -75,3 +75,9 @@ Flutter `TSearchBar` 将小程序 Demo 的 16dp 水平、8dp 垂直留白和页�
 验收标准描述应满足的行为，不表示已执行或通过；执行范围与证据见 [acceptance.md](./acceptance.md)，剩余事项只在 [tasks.md](./tasks.md) 维护。
 
 跨组件配置职责见 [Theme 契约](../../engineering/048-Theme-configuration-contracts/spec.md)，视觉方法见 [Golden 规范](../../engineering/044-Testing-golden-regression/spec.md)。
+
+## 当前本地文字布局修复
+
+搜索输入区与右侧操作文字共享原生单行 leading/strut 度量，对齐 alphabetic baseline。操作区测量与实际绘制使用同一文字策略，保留完整系统字号，不使用偏移或缩字修饰。公开参数不变。
+
+公开构造参数与 HEAD 一致；不修改全局 Text、不新增组件 API。NavBar 标题限缩、文字 Avatar 默认尺寸增长属于默认行为变化，发布前须评估 breaking/迁移，不作为纯 patch 默默发布。

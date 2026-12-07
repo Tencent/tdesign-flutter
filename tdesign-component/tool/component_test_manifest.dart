@@ -883,6 +883,7 @@ const componentTestManifests = <ComponentTestManifest>[
       'test/components/text/t_single_line_leading_test.dart',
       'test/components/text/t_component_centering_test.dart',
       'test/components/text/t_text_style_scope_test.dart',
+      'test/components/text/t_text_label_slot_test.dart',
       'test/components/text/t_text_test.dart',
     ],
     visualTests: [

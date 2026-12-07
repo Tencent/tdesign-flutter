@@ -1,5 +1,27 @@
 # Button 验证范围与结论
 
+## 历史小尺寸候选（已由下方跨组件检查点替代）
+
+基线 `5c440fe81baddadbb8ecb59e0519b2c6ed01bdd1`；生产 SHA-256 `2fc84c2c12b37a31cd996eaf688126819bce743e41d9ef1cceac2da2f8c24fb9`，测试 SHA-256 `b94a4859e9941aa78c72772b5183104a4b662171877129b4eea9ffa9c86baf00`，两文件相对 HEAD 的二进制 diff SHA-256 `f2639683fd0efd869ffafeee0f7536c2e162458844a1c8a83425b425884101de`。默认直接 Text/TText 使用 shared even-leading 支柱；原生布局适配器只保留回退字体所需的原占位，不使用逐文案笔画扫描或绘制偏移。共享 TText/Tabs/TabBar 源码未改。
+
+| 实际环境 | 场景数 / 启用支柱 | 原按钮尺寸变化 | Text/TText差异 | 同配置原生的基线相对中心差异 | 字形触边/行溢出 |
+| --- | --- | --- | --- | --- | --- |
+| Android17 真机25113PN0EC / Flutter3.32.0 | 252/252 | 0 | 0 | 0 | 0 |
+| Android15 API35 arm64模拟器 / Flutter3.32.0 | 252/252 | 0 | 0 | 0 | 0 |
+| iPhone16 iOS18.2模拟器 / Flutter3.47.8 | 252/252 | 0 | 0 | 0 | 0 |
+
+每环境21文案×3档线性字号×2尺寸×Text/TText；比较原实现、实际最终修复及同完整样式/支柱的原生按钮，共756个渲染结果。未加载测试字体、未修改系统设置或系统语言。基线比较扣除各自按钮半高，避免把为保留原占位增加的高度误判为额外文字偏移。Android模拟器16个场景保留了更高的旧段落占位，未强行压缩成Token高度；其他行指标变化同样保留布局。
+
+small“按钮”上/下墨迹留白（dp，4x测量精度0.25dp）：Android 1x `10.25/9.25→9.25/10.25`、2x `16.25/12→14.25/14`、3x `21.25/16→18.25/19`；iOS 1x `10.5/8.5→9.5/9.5`、2x `14.75/13→13.75/14`、3x `20.25/16.5→18.25/18.5`。Android模拟器“中A1”3x从`22.5/15.5`到`17/21`，按钮高度仍77dp；其同配置原生字体基线相对中心一致。
+
+反例保留：Android“一”1x从`15.5/15`到`14.5/16`，中心从下偏0.25到上偏0.75dp；aa 3x仍有9dp墨迹留白差。相同字体/行框策略的Tabs标签也不保证这些字形墨迹绝对居中，不能将基线一致当作所有视觉已验收。通用方案统一排版模型，未逐词移动字形。
+
+Flutter3.32.0 / 3.47.8 各597项完整Button与工具非视觉测试通过，严格analyze均无诊断。新增306项聚焦回归位于已有登记文件，含252默认矩阵、6项跨Tabs/TabBar逐文案测试、8项回退字体组合测试、显式段落/元数据/自动折行等；回退组合另覆盖系统粗体、非线性TextScaler、窄宽与截断、固有尺寸、dry layout/文字层dry baseline及点击。3.32生产覆盖率711/721（98.61%）。未新增CI入口文件，已登记的5个Button文件和清单自测均实际运行。
+
+Tabs/TabBar的实现依据：TTab(text:)及TabBar自有标签使用TTextStyled(centerLeading:true)，共享TTextResolve.singleLineStrut；TButton此前普通Text/TText不使用这一策略。跨组件回归按相同14/22/w600控制变量，不能将不同默认字号、选中状态或容器尺寸作逐像素比较。早期六方探针TabBar未提供onChanged，处于禁用透明度，墨迹测量不采用；其布局数据与源码核对保留，最终已启用的四方对照共5文案×1/2/3x、60个渲染结果，保存于button-general-final/tabs-comparison；Tabs指示器留槽使标签中心相对整栏上移1dp，TabBar与按钮行框的相对中心基线一致。TabBar整边界白色扫描包含顶部分隔线，其top/bottom不用于文字留白结论，截图已人工复核。
+
+最终系统字体报告、环境、每环境30张截图、原始源码与日志保存于会话附件`button-general-final`；跨组件研究在`button-general-research`。旧算法与研究历史另存证据，不作为当前实现。只做本机截图测量/人工核对，不是Linux Golden。Linux3.32既有Golden、物理iPhone、iOS26.5、真实系统非线性字号及原报告Flutter3.38.10未验证，不能关闭#1233。未提交、未推送、未评论或更新任何PR。
+
 <a id="record-009-contract-alignment"></a>
 <a id="record-037-disabled-theme-alignment"></a>
 
@@ -44,3 +66,13 @@ Linux Flutter3.32.0仅更新已审查的30张基线：BackTop2、Drawer4、Index
 ## 受限布局补充验收（2026-10-22）
 
 候选为 `ab62d5bb` 上的独立本地未提交增量，Dart 源码 SHA-256：`12ae01fc2077b7a107aba9472f9c0801cd6df432c18151d19432cdca430b3bf9`。Flutter 3.32.0 / 3.47.7：新增16项受限布局回归通过：普通/渐变、明暗主题、1/2倍缩放、自动增高与固定高度显式省略、图标组合和显式颜色。Button 生产实现未修改。 未执行远端 CI 或设备验收，已有 Golden 未改。
+
+## 当前本地文字布局候选验收
+
+采用用户最终裁定：NavBar 按官方 AppBar 限制标题继承字号，其他组件保留完整系统字号。证据目录 final-text-policy/manifest.json、android-summary.json、ios-summary.json 及各端 report.json；旧原型截图不作为当前候选证明。
+
+Flutter 3.32.0 / 3.47.8 各 1,076 项注册组件、共享文字及接口消费方回归通过；严格 analyze 无诊断。生产 LH/LF：Button 548/552（99.28%）、NavBar 161/161（100%）、Avatar 308/315（97.78%）、Search 275/285（96.49%）、Text 436/448（97.32%）。API 生成并 --check 通过，公开默认构造参数与 HEAD 一致。
+
+Android 17 手机和 iOS 18.2 iPhone 16 模拟器各 630 条测量、107 张截图。覆盖七组中文/英文/日文/韩文/数字/混排、Text/TText（Search 为组件内部文字）、1/2/3 倍、Button 四规格、NavBar 普通/Scaffold、Search、Avatar 三尺寸两形状及列表/头像组。每端 630 条有效缩放均符合策略、原生段落高度未压缩、纵向文字包络无超出；NavBar 标题缩放为 1/1.34/1.34、内容高度始终48，正文 top=NavBar bottom。Search 输入与操作文字基线差为0；头像组已实际滚至末尾。
+
+设备使用系统字体，倍数通过应用内 TextScaler.linear 设置，未修改设备系统 font_scale。显式排版/字号覆盖及固定父约束仍由调用方控制；不保证任意约束或逐字形光学留白完全相同。全局 Text/TText 与 ExamplePage 未修改，不新增公开 API。原始 #1233 版本/机型环境未覆盖，Linux Golden 与实体 iPhone 未验收；不把本地结果外推为所有环境通过。上述验收在提交前完成；后续仅推送功能分支，不代表已合并或发布。

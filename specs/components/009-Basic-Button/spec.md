@@ -92,3 +92,9 @@ Button.child通过既有TTextStyleScope向Text/TText提供组件默认文字样�
 验收标准描述应满足的行为，不表示已执行或通过；执行范围与证据见 [acceptance.md](./acceptance.md)，剩余事项只在 [tasks.md](./tasks.md) 维护。
 
 跨组件配置职责见 [Theme 契约](../../engineering/048-Theme-configuration-contracts/spec.md)，视觉方法见 [Golden 规范](../../engineering/044-Testing-golden-regression/spec.md)。
+
+## 当前本地文字布局修复
+
+默认直接 Text/TText 使用共享原生单行行框，均分默认 leading；回退字体需要更多空间时保留原段落布局高度。四规格保持原尺寸与随系统字号增长的规则，不做固定像素位移、逐字形墨迹居中或缩字。显式字体/段落度量、富文本、手动多行及自定义内容保留调用方控制。此处修复当前候选的默认文字槽，不将当前测试外推到 #1233 原始版本与设备环境。
+
+公开构造参数与 HEAD 一致；不修改全局 Text、不新增组件 API。NavBar 标题限缩、文字 Avatar 默认尺寸增长属于默认行为变化，发布前须评估 breaking/迁移，不作为纯 patch 默默发布。

@@ -115,3 +115,11 @@ NavBar 需要同时对照新版 Figma 的 H5/Flutter 专属移动画板、小程
 验收标准描述应满足的行为，不表示已执行或通过；执行范围与证据见 [acceptance.md](./acceptance.md)，剩余事项只在 [tasks.md](./tasks.md) 维护。
 
 跨组件配置职责见 [Theme 契约](../../engineering/048-Theme-configuration-contracts/spec.md)，视觉方法见 [Golden 规范](../../engineering/044-Testing-golden-regression/spec.md)。
+
+## 当前本地文字布局修复
+
+遵循 Flutter 官方 AppBar 的标题策略：保留 const 构造、double height=48、preferredSize=height；仅标题子树的继承字号最多放大 1.34 倍，不默认增高。标题按自然行框垂直居中，在固定标题槽内裁剪；操作区和正文不受限缩影响；导航栏内容在自身边界内裁剪，避免自定义可见溢出侵入正文。显式 Text/TText.textScaler 或标题内部 MediaQuery 可覆盖限制，需要时通过已有 height 容纳。无新增 API，不依赖 ExamplePage。
+
+公开构造参数与 HEAD 一致；不修改全局 Text、不新增组件 API。NavBar 标题限缩、文字 Avatar 默认尺寸增长属于默认行为变化，发布前须评估 breaking/迁移，不作为纯 patch 默默发布。
+
+被取代的方案：固定头像缩字不满足完整字号；adaptive 构造器违反 API 收敛要求；极大 preferredSize 会破坏现有包装，整体 OverflowBox 会覆盖正文；ExamplePage 页面壳不能代替组件独立修复。历史实验与截图保留在独立证据目录，不作为当前候选证明。

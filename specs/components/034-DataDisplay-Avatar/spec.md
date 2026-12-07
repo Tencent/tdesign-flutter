@@ -50,3 +50,11 @@ Avatar 公开 Demo 的字符样式、头像组数量、尺寸与操作示例和�
 验收标准描述应满足的行为，不表示已执行或通过；执行范围与证据见 [acceptance.md](./acceptance.md)，剩余事项只在 [tasks.md](./tasks.md) 维护。
 
 跨组件配置职责见 [Theme 契约](../../engineering/048-Theme-configuration-contracts/spec.md)，视觉方法见 [Golden 规范](../../engineering/044-Testing-golden-regression/spec.md)。
+
+## 当前本地文字布局修复
+
+默认直接 Text/TText 保留完整系统字号，size 为最小边长，按原生文字包络及圆角/圆形几何增长。图片、图标、自定义 Widget 与显式主题 dimension 保持原控制权；固定父约束仍可能裁切，不自动缩字。头像组复用实际成员尺寸、方向、描边和层叠规则，宽度不足可横向滚动；列表在合理约束下随内容增长。内部主题尺寸识别放在未导出的 extension，不扩大公开类接口。
+
+公开构造参数与 HEAD 一致；不修改全局 Text、不新增组件 API。NavBar 标题限缩、文字 Avatar 默认尺寸增长属于默认行为变化，发布前须评估 breaking/迁移，不作为纯 patch 默默发布。
+
+被取代的方案：固定头像缩字不满足完整字号；adaptive 构造器违反 API 收敛要求；极大 preferredSize 会破坏现有包装，整体 OverflowBox 会覆盖正文；ExamplePage 页面壳不能代替组件独立修复。历史实验与截图保留在独立证据目录，不作为当前候选证明。
