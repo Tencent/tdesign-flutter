@@ -138,10 +138,9 @@ jobs:
             const artifacts = (await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
               owner, repo, run_id: previewRunId, per_page: 100,
             })).filter(({ expired }) => !expired);
-            const web = artifacts.find(({ name }) => name === 'tdesign-flutter-web');
             const apk = artifacts.find(({ name }) => name === basename);
             const hap = artifacts.find(({ name }) => name === `${basename}-ohos`);
-            if (!web || !apk || !hap) {
+            if (!apk || !hap) {
               throw new Error('The completed build does not contain all required preview artifacts');
             }
 

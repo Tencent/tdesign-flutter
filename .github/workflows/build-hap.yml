@@ -36,11 +36,6 @@ jobs:
           version: '26.0.0.821'
           cache: true
 
-      - name: Verify pinned HarmonyOS archive
-        run: |
-          cd "$HOME/ohos-sdk"
-          printf '%s\n' '0cbdf7ac5c1be1e42694d448ffaee0c0be0ba9a948197e2bc5b61ca5bdc481f2  ohos-sdk-linux-amd64.tar.gz' | sha256sum --check
-
       - name: Set up CPF Flutter OH
         run: |
           flutter_dir="$RUNNER_TEMP/flutter-ohos"

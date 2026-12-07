@@ -6,7 +6,7 @@ GitHub CI 在 Linux x64 上复用 Demo 资源任务，使用固定版本的 Harm
 
 验收要求是鸿蒙任务成功，且从 GitHub Actions 下载的归档包含一个完整的 ARM64 Debug HAP，包内清单的目标 API 为 24。
 
-PR 的 PREVIEW_BUILD 在资源准备后并行构建 Web、APK 和 HAP；develop push 的 CI / Validate 复用 HAP workflow。PREVIEW_PUBLISH 仅接收 PREVIEW_BUILD 的成功完成事件，读取同一次运行的元数据与三项产物，部署并校验 Web 后更新评论。发布器从默认分支执行，不执行产物中的脚本。
+PR 的 PREVIEW_BUILD 在资源准备后并行构建 Web、APK 和 HAP；develop push 的 CI / Validate 复用 HAP workflow。PREVIEW_PUBLISH 仅接收 PREVIEW_BUILD 的成功完成事件，读取同一次运行的元数据与三项产物，部署并校验 Web 后更新评论。Web 下载失败时由 download-artifact 中止发布，不额外查询其存在性。发布器从默认分支执行，不执行产物中的脚本。
 
 build-env.txt 只包含 PR_NUMBER、VERSION 和 PACKAGE_BASENAME，文件名由 prepare-demo 生成一次。发布器校验其与来源 PR、组件版本及提交 SHA 一致，并在写入前再次确认 PR 仍指向该提交。按 AUTO_PREVIEW_HOOK 标记更新同一条评论，没有则创建；评论保留 Web Site、Web Demo、APK Download，两个下载链接显示实际安装包文件名及 `(unzip and install)`。不保留旧元数据格式或旧名产物的兼容分支。
 
