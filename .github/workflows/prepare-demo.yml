@@ -4,10 +4,8 @@ name: Reusable / Prepare Demo
 on:
   workflow_call:
     outputs:
-      version:
-        value: ${{ jobs.prepare.outputs.version }}
-      build-number:
-        value: ${{ jobs.prepare.outputs.build-number }}
+      package-basename:
+        value: ${{ jobs.prepare.outputs.package-basename }}
 
 permissions:
   contents: read
@@ -17,8 +15,7 @@ jobs:
     name: Prepare Demo resources
     runs-on: ubuntu-latest
     outputs:
-      version: ${{ steps.metadata.outputs.version }}
-      build-number: ${{ steps.metadata.outputs.build-number }}
+      package-basename: ${{ steps.metadata.outputs.package-basename }}
     steps:
       - uses: actions/checkout@v7
       - uses: flutter-actions/setup-flutter@v4
@@ -41,28 +38,27 @@ jobs:
         run: dart tool/write_demo_build_info.dart
       - name: Verify Flutter component contracts
         run: node scripts/check-flutter-component-contracts.mjs
-      # 运行编号用于预览元数据和下载文件名，不覆盖包内版本号。
+      # 打包和预览发布共用由组件版本和来源提交生成的文件名。
       - name: Prepare build metadata
         id: metadata
         env:
           PR_NUMBER: ${{ github.event.pull_request.number || '0' }}
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           VERSION=$(cat tdesign-component/example/assets/version)
           if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$ ]]; then
             echo "::error::Invalid Demo version" >&2
             exit 1
           fi
-          if [[ ! "$GITHUB_RUN_NUMBER" =~ ^[1-9][0-9]*$ ]]; then
-            echo "::error::Invalid workflow run number" >&2
-            exit 1
+          PACKAGE_BASENAME="tdesign_flutter_${VERSION}_${SOURCE_SHA:0:7}"
+          echo "package-basename=$PACKAGE_BASENAME" >> "$GITHUB_OUTPUT"
+          if [[ "$PR_NUMBER" != 0 ]]; then
+            {
+              echo "PR_NUMBER=$PR_NUMBER"
+              echo "VERSION=$VERSION"
+              echo "PACKAGE_BASENAME=$PACKAGE_BASENAME"
+            } > build-env.txt
           fi
-          {
-            echo "PR_NUMBER=$PR_NUMBER"
-            echo "VERSION=$VERSION"
-            echo "BUILD_NUMBER=$GITHUB_RUN_NUMBER"
-          } > build-env.txt
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "build-number=$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
       - name: Upload prepared resources
         uses: actions/upload-artifact@v4
         with:
