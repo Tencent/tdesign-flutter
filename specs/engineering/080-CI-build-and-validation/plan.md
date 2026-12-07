@@ -4,7 +4,7 @@
 
 以固定提交调用 `ErBWs/setup-ohos`，选择命令行工具 `26.0.0.821` 并核对 Linux 归档的 SHA-256。搭配 JDK 21 和 CPF Flutter `3.41.9+ohos-1.0.4`。Action 负责安装工具并输出 SDK 版本，工作流额外固定 Linux 归档摘要。构建副本设置编译与目标 SDK、清理本地签名配置，并复制独立 YAML 中固定的鸿蒙依赖。上传 entry 模块的 HAP 后，从该提交的工作流下载归档并检查目标 API 和架构。资源准备任务生成一次文件名，并将同一值输出给打包任务和预览元数据。预览发布器校验元数据内的文件名与组件版本、来源提交前 7 位一致，再按完整名称查找产物。预览构建只上传一份包含 PR 编号、组件版本和包文件名的 build-env.txt。新版发布器只读取这份清单。合入 develop 后，使用下一个 PR 验证自动发布。
 
-预览发布器接收 Web/APK 构建与 CI 验证的完成事件，按完整 PR 提交 SHA、来源仓库和分支核对两次运行。只有 Web、APK 和 HAP 都成功上传才部署并验证 Web。以三份产物 ID 识别已发布的组合，同一来源分支的事件排队串行，避免重复部署和更新。写入前再次核对当前 PR 提交，保留同一条机器人评论。main 的 PR 仅增加资源准备和 HAP 任务，沿用现有路径过滤。
+PREVIEW_BUILD 复用资源准备、APK 和 HAP 打包任务，以 needs: prepare-demo 并行生成 Web、APK 和 HAP。三项均成功后，由 PREVIEW_PUBLISH 接收该次运行的成功完成事件，读取同一次运行的元数据和三份产物，部署并校验 Web，再更新同一条机器人评论。通过产物 ID 避免重跑时重复发布，写入前再次核对当前 PR 提交。HAP 抽为可复用 workflow，CI / Validate 在 develop 推送时调用，PR 使用预览构建提供的 HAP。
 
 复用资源准备和 APK workflow，保持 Web/APK 并行；只保留 NDK 跟随 SDK、Gradle bin 与缓存相关 Android 改动。
 

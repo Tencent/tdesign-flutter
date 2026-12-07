@@ -16,7 +16,7 @@ PR 的相同 SDK APK 重复构建，平台矩阵反复生成资源，网站与 A
 - PR 的最低版本 APK 同时用于兼容验证和下载，latest APK 仍由 test-build 验证；develop push 保留双版本 APK。Web 和 APK 在资源准备后并行。
 - APK 只执行普通 flutter build apk --release，保留 Flutter 默认依赖解析和原生插件准备，不增加独立 pub get、--no-pub 或双版本锁文件分支。
 - Gradle 保持 8.14，仅将 all 分发改成 bin；增加 Gradle 缓存并使用现有 JDK 17，NDK 跟随 SDK。Android 工程除此两处以外维持基线。
-- 包内版本号沿用原日期方案，PR 下载的 APK 与 HAP 使用 `tdesign_flutter_<组件版本>_<7 位提交 SHA>` 作为 ZIP 和包文件的共同名称，APK 和 HAP 通过各自的工作流产物下载。Example 锁文件继续忽略，自定义版本序号及依赖锁定不属于本轮。
+- 包内版本号沿用原日期方案，PR 下载的 APK 与 HAP 使用 `tdesign_flutter_<组件版本>_<7 位提交 SHA>` 作为安装包文件名和 APK ZIP 名；HAP ZIP 追加 -ohos，满足同一次运行中 Artifact 名唯一的要求。Example 锁文件继续忽略，自定义版本序号及依赖锁定不属于本轮。
 - l10n 明确输出到 lib/l10n，不声明废弃 synthetic-package 选项。保留 ARB、导入和 generate: true，不升级工具链。
 
 ## 取舍与兼容

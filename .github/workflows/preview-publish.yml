@@ -2,7 +2,7 @@ name: PREVIEW_PUBLISH
 
 on:
   workflow_run:
-    workflows: ["PREVIEW_BUILD", "CI / Validate"]
+    workflows: ["PREVIEW_BUILD"]
     types: [completed]
 
 concurrency:
@@ -16,9 +16,11 @@ permissions:
 jobs:
   preview-success:
     runs-on: ubuntu-latest
-    if: github.event.workflow_run.event == 'pull_request'
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success'
     steps:
-      - name: Match completed builds for the source PR
+      - name: Resolve source PR
         id: pr
         # 按来源分支查询 PR，并校验来源仓库和提交，避免信任 Artifact 中的 PR 编号。
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
@@ -50,50 +52,7 @@ jobs:
               return;
             }
             const [pr] = matches;
-            const { owner, repo } = context.repo;
-            // Fork runs may omit pull_requests. Always match the source repo, branch and full SHA.
-            const matchesRun = (candidate) =>
-              candidate.event === 'pull_request' &&
-              candidate.head_repository?.id === run.head_repository.id &&
-              candidate.head_branch === run.head_branch &&
-              candidate.head_sha === run.head_sha &&
-              (!candidate.pull_requests?.length || candidate.pull_requests.some((pull) =>
-                pull.number === pr.number && pull.base.ref === pr.base.ref
-              ));
-            const latestRun = async (workflowId) => {
-              const { data } = await github.rest.actions.listWorkflowRuns({
-                owner, repo, workflow_id: workflowId, event: 'pull_request',
-                branch: run.head_branch, head_sha: run.head_sha, per_page: 100,
-              });
-              const candidates = run.path?.split('@')[0] === `.github/workflows/${workflowId}`
-                ? [run, ...data.workflow_runs] : data.workflow_runs;
-              return candidates.filter(matchesRun).sort((a, b) =>
-                b.id - a.id || b.run_attempt - a.run_attempt
-              )[0];
-            };
-            const [preview, validation] = await Promise.all([
-              latestRun('preview-build.yml'), latestRun('test-build.yml'),
-            ]);
-            if (preview?.status !== 'completed' || preview.conclusion !== 'success' ||
-                validation?.status !== 'completed') {
-              core.info('Web/APK and HAP workflows are not both ready for this commit.');
-              return;
-            }
-
-            // A rerun of unrelated jobs can reuse the last successful HAP job and its artifact.
-            const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, {
-              owner, repo, run_id: validation.id, filter: 'all', per_page: 100,
-            });
-            const hap = jobs.filter(({ name }) => name === 'Build / Ohos / HAP')
-              .sort((a, b) => b.id - a.id)[0];
-            if (hap?.conclusion !== 'success' || !hap.steps?.some(({ name, conclusion }) =>
-              name === 'Upload ARM64 debug HAP' && conclusion === 'success'
-            )) {
-              core.notice('No successful HAP upload for this commit.');
-              return;
-            }
-            core.setOutput('preview-run-id', String(preview.id));
-            core.setOutput('hap-run-id', String(validation.id));
+            core.setOutput('preview-run-id', String(run.id));
             core.setOutput('base-ref', pr.base.ref);
             return String(pr.number);
 
@@ -170,7 +129,6 @@ jobs:
         env:
           PR_NUMBER: ${{ steps.pr.outputs.result }}
           PREVIEW_RUN_ID: ${{ steps.pr.outputs.preview-run-id }}
-          HAP_RUN_ID: ${{ steps.pr.outputs.hap-run-id }}
           PACKAGE_BASENAME: ${{ steps.build_env.outputs.package-basename }}
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
@@ -179,21 +137,15 @@ jobs:
             const { owner, repo } = context.repo;
             const issue_number = Number(process.env.PR_NUMBER);
             const previewRunId = Number(process.env.PREVIEW_RUN_ID);
-            const hapRunId = Number(process.env.HAP_RUN_ID);
             const basename = process.env.PACKAGE_BASENAME;
-            const listArtifacts = async (run_id) =>
-              (await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
-                owner, repo, run_id, per_page: 100,
-              })).filter(({ expired }) => !expired);
-
-            const [preview, validation] = await Promise.all([
-              listArtifacts(previewRunId), listArtifacts(hapRunId),
-            ]);
-            const web = preview.find(({ name }) => name === 'tdesign-flutter-web');
-            const apk = preview.find(({ name }) => name === basename);
-            const hap = validation.find(({ name }) => name === basename);
+            const artifacts = (await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
+              owner, repo, run_id: previewRunId, per_page: 100,
+            })).filter(({ expired }) => !expired);
+            const web = artifacts.find(({ name }) => name === 'tdesign-flutter-web');
+            const apk = artifacts.find(({ name }) => name === basename);
+            const hap = artifacts.find(({ name }) => name === `${basename}-ohos`);
             if (!web || !apk || !hap) {
-              throw new Error('The completed workflows do not contain all required preview artifacts');
+              throw new Error('The completed build does not contain all required preview artifacts');
             }
 
             const publicationKey = [context.payload.workflow_run.head_sha, web.id, apk.id, hap.id].join(':');
@@ -212,7 +164,7 @@ jobs:
               `${context.serverUrl}/${owner}/${repo}/actions/runs/${runId}/artifacts/${artifactId}`;
             core.setOutput('web-artifact-id', String(web.id));
             core.setOutput('apk-url', downloadUrl(previewRunId, apk.id));
-            core.setOutput('hap-url', downloadUrl(hapRunId, hap.id));
+            core.setOutput('hap-url', downloadUrl(previewRunId, hap.id));
             core.setOutput('publication-key', publicationKey);
             if (comment) {
               core.setOutput('comment-id', String(comment.id));
