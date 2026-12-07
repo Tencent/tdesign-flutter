@@ -214,7 +214,7 @@ class TToast {
     /// Toast 背景色。
     Color? backgroundColor,
 
-    /// 文案最大行数。
+    /// 文案最大行数，默认 1 行。
     int? maxLines,
 
     /// Toast 文案样式。
@@ -278,7 +278,7 @@ class TToast {
     /// Toast 背景色。
     Color? backgroundColor,
 
-    /// 文案最大行数。
+    /// 文案最大行数，默认 1 行。
     int? maxLines,
 
     /// Toast 文案样式。
@@ -336,7 +336,7 @@ class TToast {
     /// Toast 背景色。
     Color? backgroundColor,
 
-    /// 文案最大行数。
+    /// 文案最大行数，默认 1 行。
     int? maxLines,
 
     /// Toast 文案样式。
@@ -394,7 +394,7 @@ class TToast {
     /// Toast 背景色。
     Color? backgroundColor,
 
-    /// 文案最大行数。
+    /// 文案最大行数，默认 1 行。
     int? maxLines,
 
     /// Toast 文案样式。
@@ -702,6 +702,87 @@ class _TIconTextToast extends StatelessWidget {
     required this.config,
   });
 
+  static final _hardBreak = RegExp(r'[\r\n\u2028\u2029]');
+
+  Widget _buildText(BuildContext context, TToastThemeData toastTheme) {
+    final theme = context.tTheme;
+    final message = text ?? '';
+    TTextStyled label(String value, {String? semanticsLabel}) => TTextStyled(
+      value,
+      font: toastTheme.textStyle == null ? theme.fontBodyMedium : null,
+      style: toastTheme.textStyle,
+      maxLines: maxLines ?? 1,
+      overflow: TextOverflow.ellipsis,
+      textColor: toastTheme.textStyle?.color ?? theme.textColorAnti,
+      semanticsLabel: semanticsLabel,
+    );
+
+    final original = label(message);
+    if ((maxLines ?? 1) <= 1 || !_hardBreak.hasMatch(message)) {
+      return original;
+    }
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final end = _lastHardBreakBeforeOverflow(
+          context,
+          original.getRawText(context: context),
+          constraints.maxWidth,
+        );
+        if (end == null) {
+          return original;
+        }
+        final prefix = message.substring(0, end.start);
+        final lastLine = message.substring(end.start, end.end).trimRight();
+        return label('$prefix$lastLine…', semanticsLabel: message);
+      },
+    );
+  }
+
+  static TextRange? _lastHardBreakBeforeOverflow(
+    BuildContext context,
+    Text label,
+    double width,
+  ) {
+    final inherited = DefaultTextStyle.of(context);
+    final style = MediaQuery.boldTextOf(context)
+        ? label.style?.merge(const TextStyle(fontWeight: FontWeight.bold))
+        : label.style;
+    final message = label.data!;
+    final painter = TextPainter(
+      text: TextSpan(text: message, style: style),
+      textDirection: label.textDirection ?? Directionality.of(context),
+      textAlign: label.textAlign ?? inherited.textAlign ?? TextAlign.start,
+      textScaler: label.textScaler ?? MediaQuery.textScalerOf(context),
+      locale: label.locale ?? Localizations.maybeLocaleOf(context),
+      strutStyle: label.strutStyle,
+      textWidthBasis: label.textWidthBasis ?? inherited.textWidthBasis,
+      textHeightBehavior:
+          label.textHeightBehavior ??
+          inherited.textHeightBehavior ??
+          DefaultTextHeightBehavior.maybeOf(context),
+      maxLines: label.maxLines,
+      ellipsis: '…',
+    );
+    try {
+      painter.layout(maxWidth: width);
+      if (!painter.didExceedMaxLines) {
+        return null;
+      }
+      final line = painter.computeLineMetrics().last;
+      final position = painter.getPositionForOffset(
+        Offset(line.left + line.width / 2, line.baseline - line.ascent / 2),
+      );
+      final boundary = painter.getLineBoundary(position);
+      // Flutter already paints ellipsis when the last visible line wraps
+      // naturally. It omits the glyph if that line ends at a hard break.
+      return _hardBreak.matchAsPrefix(message, boundary.end) == null
+          ? null
+          : boundary;
+    } finally {
+      painter.dispose();
+    }
+  }
+
   Widget buildHorizontalWidgets(BuildContext context) {
     final theme = context.tTheme;
     final toastTheme =
@@ -711,7 +792,7 @@ class _TIconTextToast extends StatelessWidget {
     return ConstrainedBox(
       constraints: BoxConstraints(
         maxWidth: toastTheme.maxWidth ?? 185,
-        maxHeight: 94,
+        maxHeight: (maxLines ?? 1) > 1 ? double.infinity : 94,
       ),
       child: Container(
         padding: toastTheme.resolvePadding(
@@ -733,18 +814,7 @@ class _TIconTextToast extends StatelessWidget {
               color: toastTheme.iconColor ?? theme.textColorAnti,
             ),
             const SizedBox(width: 8),
-            Flexible(
-              child: TTextStyled(
-                text ?? '',
-                font: toastTheme.textStyle != null
-                    ? null
-                    : theme.fontBodyMedium,
-                style: toastTheme.textStyle,
-                maxLines: maxLines ?? 1,
-                overflow: TextOverflow.ellipsis,
-                textColor: toastTheme.textStyle?.color ?? theme.textColorAnti,
-              ),
-            ),
+            Flexible(child: _buildText(context, toastTheme)),
           ],
         ),
       ),
@@ -779,14 +849,7 @@ class _TIconTextToast extends StatelessWidget {
               color: toastTheme.iconColor ?? theme.textColorAnti,
             ),
             const SizedBox(height: 8),
-            TTextStyled(
-              text ?? '',
-              font: toastTheme.textStyle != null ? null : theme.fontBodyMedium,
-              style: toastTheme.textStyle,
-              maxLines: maxLines ?? 1,
-              overflow: TextOverflow.ellipsis,
-              textColor: toastTheme.textStyle?.color ?? theme.textColorAnti,
-            ),
+            _buildText(context, toastTheme),
           ],
         ),
       ),

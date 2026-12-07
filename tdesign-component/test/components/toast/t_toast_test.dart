@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tdesign_flutter/src/components/loading/t_circle_indicator.dart';
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 
+import '../../helpers/text_layout_assertions.dart';
+
 /// TToast Widget 测试
 ///
 /// E 类控制：`showText()` / `showIconText()` 调用即显；不调即不显。
@@ -1182,6 +1184,171 @@ void main() {
       TToast.dismissToast(id);
       await tester.pump();
     });
+  });
+
+  group('图文 Toast 换行', () {
+    const longMessage =
+        'Please check your connection and try again later. '
+        'Your changes have not been saved.';
+    const textStyle = TextStyle(
+      fontFamily: 'Ahem',
+      fontSize: 14,
+      height: 22 / 14,
+    );
+
+    Future<void> pumpHost(
+      WidgetTester tester, {
+      required double width,
+      required double scale,
+    }) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = Size(width, 560);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: fullTheme(),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(scale)),
+            child: child!,
+          ),
+          home: const Scaffold(body: SizedBox(key: Key('toast_host'))),
+        ),
+      );
+    }
+
+    int visibleLines(
+      WidgetTester tester,
+      String message, {
+      bool ellipsized = false,
+    }) {
+      final paragraph = expectTextFits(
+        tester,
+        message,
+        container: toastBoxFinder(message),
+        ellipsized: ellipsized,
+      );
+      return paragraph
+          .getBoxesForSelection(
+            TextSelection(baseOffset: 0, extentOffset: message.length),
+          )
+          .map((box) => box.top)
+          .toSet()
+          .length;
+    }
+
+    for (final direction in IconTextDirection.values) {
+      testWidgets('手动换行超出上限 direction=$direction', (tester) async {
+        await pumpHost(tester, width: 160, scale: 2);
+        for (final (source, visible, lineCount) in [
+          ('A\nB\nC\nD', 'A\nB\nC…', 3),
+          ('A\r\nB\r\nC\r\nD', 'A\r\nB\r\nC…', 3),
+          ('A\nB\n\nD', 'A\nB\n…', 3),
+          ('AA BB\nC\nD', 'AA BB\nC…', 3),
+          ('AA BB CC DD\nE', 'AA BB CC DD\nE', 3),
+          ('A\nB\nC', 'A\nB\nC', 3),
+          ('A\nB\nC\nD', 'A\nB\nC\nD', 4),
+          ('A\nB\nC\nD\nE', 'A\nB\nC\nD…', 4),
+        ]) {
+          await showToastAndPump(tester, (context) {
+            TToast.showFail(
+              source,
+              context: context,
+              direction: direction,
+              maxLines: lineCount,
+              textStyle: textStyle,
+              duration: const Duration(milliseconds: 100),
+            );
+          });
+          final rendered = tester.widget<Text>(find.text(visible));
+          if (visible != source) {
+            expect(rendered.semanticsLabel, source);
+            expect(visibleLines(tester, visible), lineCount);
+          }
+          expect(tester.takeException(), isNull);
+          await waitForDismiss(tester);
+        }
+      });
+
+      for (final width in [320.0, 160.0]) {
+        for (final scale in [1.0, 2.0]) {
+          for (final lineLimit in [2, 3, 4]) {
+            testWidgets(
+              '显式多行完整显示 lines=$lineLimit direction=$direction width=$width scale=$scale',
+              (tester) async {
+                await pumpHost(tester, width: width, scale: scale);
+                await showToastAndPump(tester, (context) {
+                  TToast.showFail(
+                    longMessage,
+                    context: context,
+                    direction: direction,
+                    maxLines: lineLimit,
+                    textStyle: textStyle,
+                    duration: const Duration(milliseconds: 100),
+                  );
+                });
+                expect(
+                  visibleLines(tester, longMessage, ellipsized: true),
+                  lineLimit,
+                );
+                final panel = tester.getSize(toastBoxFinder(longMessage));
+                expect(panel.width, lessThanOrEqualTo(width));
+                expect(
+                  panel.width,
+                  lessThanOrEqualTo(
+                    direction == IconTextDirection.horizontal ? 185 : 136,
+                  ),
+                );
+                expect(tester.takeException(), isNull);
+                await waitForDismiss(tester);
+              },
+            );
+          }
+        }
+      }
+
+      testWidgets('单行覆盖和短文案 direction=$direction', (tester) async {
+        await pumpHost(tester, width: 320, scale: 1);
+        Future<void> show(String message, {int? maxLines}) {
+          return showToastAndPump(tester, (context) {
+            TToast.showIconText(
+              message,
+              icon: Icons.info,
+              context: context,
+              direction: direction,
+              maxLines: maxLines,
+              textStyle: textStyle,
+              duration: const Duration(milliseconds: 100),
+            );
+          });
+        }
+
+        await show(longMessage, maxLines: 1);
+        expect(visibleLines(tester, longMessage, ellipsized: true), 1);
+        await waitForDismiss(tester);
+
+        await show(longMessage);
+        expect(visibleLines(tester, longMessage, ellipsized: true), 1);
+        await waitForDismiss(tester);
+
+        const twoLineMessage = 'Try again';
+        await show(twoLineMessage, maxLines: 2);
+        expect(visibleLines(tester, twoLineMessage), 2);
+        await waitForDismiss(tester);
+
+        const shortMessage = 'OK';
+        await show(shortMessage, maxLines: 1);
+        final singleLineSize = tester.getSize(toastBoxFinder(shortMessage));
+        await waitForDismiss(tester);
+
+        await show(shortMessage);
+        expect(visibleLines(tester, shortMessage), 1);
+        expect(tester.getSize(toastBoxFinder(shortMessage)), singleLineSize);
+        await waitForDismiss(tester);
+      });
+    }
   });
 
   // ============================================================

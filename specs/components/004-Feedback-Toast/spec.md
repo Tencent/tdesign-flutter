@@ -44,6 +44,13 @@ TDesign Flutter 的 TToast 组件在与 TDesign Mobile 对齐时存在两处默�
 - color 显式时使用其颜色；否则由 opacity 派生黑色遮罩。Toast 的 opacity 与 Popup 的蒙层配置不是同一个公开契约。
 - Toast 中心按真实 Overlay 高度定位：top 25%、middle 45%、bottom 75%，水平居中；以实际渲染坐标验收，不以 Align 枚举或布局参数代替。
 
+### 图文 Toast 换行
+
+- `showIconText`、`showSuccess`、`showWarning` 和 `showFail` 共用图文布局。横向和纵向文案默认最多一行，显式传入 `maxLines > 1` 时按配置换行，超出指定行数时显示省略号。
+- 显式多行场景下，手动换行计入行数上限。最后一行因手动换行而隐藏后续内容时，同样在行尾显示省略号。
+- 横向和纵向默认最大宽度分别为 185 和 136 逻辑像素，局部主题仍可覆盖宽度上限。
+- 显式多行的横向气泡高度随内容和字号增长，由 Overlay 的可用高度约束，避免固定高度裁切行数上限内的文案。
+
 ## 关键决策与取舍
 
 | 决策 | 理由与取舍 |
