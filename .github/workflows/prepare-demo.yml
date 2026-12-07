@@ -59,7 +59,15 @@ jobs:
             echo "VERSION=$VERSION"
             echo "BUILD_NUMBER=$GITHUB_RUN_NUMBER"
           } > build-env.txt
-          echo "package-basename=tdesign_flutter_${VERSION}_${SOURCE_SHA:0:7}" >> "$GITHUB_OUTPUT"
+          PACKAGE_BASENAME="tdesign_flutter_${VERSION}_${SOURCE_SHA:0:7}"
+          echo "package-basename=$PACKAGE_BASENAME" >> "$GITHUB_OUTPUT"
+          if [[ "$PR_NUMBER" != 0 ]]; then
+            mkdir -p preview-metadata
+            {
+              cat build-env.txt
+              echo "PACKAGE_BASENAME=$PACKAGE_BASENAME"
+            } > preview-metadata/build-env.txt
+          fi
       - name: Upload prepared resources
         uses: actions/upload-artifact@v4
         with:
@@ -72,6 +80,15 @@ jobs:
           if-no-files-found: error
           retention-days: 5
       - name: Upload preview metadata
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-env-v2
+          path: preview-metadata/build-env.txt
+          if-no-files-found: error
+          retention-days: 5
+      # 默认分支的旧发布器只接受三项元数据。
+      - name: Upload legacy preview metadata
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4
         with:

@@ -51,12 +51,22 @@ jobs:
               core.setFailed(`Expected one source PR for ${run.head_sha}, found ${matches.length}`);
               return;
             }
+            const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              run_id: run.id,
+              per_page: 100,
+            });
+            const hasCurrentMetadata = artifacts.some(
+              ({ name, expired }) => name === 'build-env-v2' && !expired,
+            );
+            core.setOutput('metadata-name', hasCurrentMetadata ? 'build-env-v2' : 'build-env');
             return String(matches[0].number);
 
       - name: Download preview metadata
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
-          name: build-env
+          name: ${{ steps.pr.outputs.metadata-name }}
           path: ${{ runner.temp }}/preview-metadata
           github-token: ${{ secrets.GITHUB_TOKEN }}
           run-id: ${{ github.event.workflow_run.id }}
@@ -66,15 +76,19 @@ jobs:
         shell: bash
         env:
           EXPECTED_PR_NUMBER: ${{ steps.pr.outputs.result }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+          METADATA_NAME: ${{ steps.pr.outputs.metadata-name }}
         run: |
           set -euo pipefail
           METADATA_FILE="$RUNNER_TEMP/preview-metadata/build-env.txt"
           PR_NUMBER=
           VERSION=
           BUILD_NUMBER=
+          PACKAGE_BASENAME=
           SEEN_PR_NUMBER=0
           SEEN_VERSION=0
           SEEN_BUILD_NUMBER=0
+          SEEN_PACKAGE_BASENAME=0
 
           while IFS='=' read -r key value; do
             case "$key" in
@@ -93,6 +107,11 @@ jobs:
                 BUILD_NUMBER=$value
                 SEEN_BUILD_NUMBER=1
                 ;;
+              PACKAGE_BASENAME)
+                (( SEEN_PACKAGE_BASENAME == 0 )) || { echo "::error::Duplicate metadata key: $key"; exit 1; }
+                PACKAGE_BASENAME=$value
+                SEEN_PACKAGE_BASENAME=1
+                ;;
               *)
                 echo "::error::Unexpected metadata key: $key"
                 exit 1
@@ -100,16 +119,25 @@ jobs:
             esac
           done < "$METADATA_FILE"
 
-          [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]
-          [[ "$BUILD_NUMBER" =~ ^[1-9][0-9]*$ ]]
-          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$ ]]
+          if [[ ! "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]] ||
+             [[ ! "$BUILD_NUMBER" =~ ^[1-9][0-9]*$ ]] ||
+             [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Invalid PR number, build number, or version in preview metadata"
+            exit 1
+          fi
           if [ "$PR_NUMBER" != "$EXPECTED_PR_NUMBER" ]; then
             echo "::error::Metadata PR does not match the workflow source PR"
             exit 1
           fi
 
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "build_number=$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
+          if [[ "$METADATA_NAME" == build-env-v2 || "$SEEN_PACKAGE_BASENAME" == 1 ]]; then
+            if [[ ! "$PACKAGE_BASENAME" =~ ^tdesign_flutter_(.+)_([0-9a-f]{7})$ ]] ||
+               [[ "${BASH_REMATCH[1]}" != "$VERSION" || "${BASH_REMATCH[2]}" != "${SOURCE_SHA:0:7}" ]]; then
+              echo "::error::Package basename does not match the metadata version and source commit"
+              exit 1
+            fi
+          fi
+          echo "package-basename=$PACKAGE_BASENAME" >> "$GITHUB_OUTPUT"
 
       - name: Download Web artifact
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
@@ -122,7 +150,7 @@ jobs:
       - name: Resolve APK artifact URL
         id: apk
         env:
-          DEMO_VERSION: ${{ steps.build_env.outputs.version }}
+          PACKAGE_BASENAME: ${{ steps.build_env.outputs.package-basename }}
         # 固定 github-script v9.0.0：查询本次 Build run 的 APK Artifact ID，生成可点击的下载地址。
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
@@ -135,12 +163,10 @@ jobs:
               repo: context.repo.repo,
               run_id: runId,
             });
-            const version = process.env.DEMO_VERSION;
-            const shortSha = context.payload.workflow_run.head_sha.slice(0, 7);
-            const apkArtifactName = `tdesign_flutter_${version}_${shortSha}`;
-            const available = data.artifacts.filter(({ expired }) => !expired);
-            const artifact = available.find(({ name }) => name === apkArtifactName)
-              ?? available.find(({ name }) => name === 'tdesign-flutter-apk');
+            const apkArtifactName = process.env.PACKAGE_BASENAME || 'tdesign-flutter-apk';
+            const artifact = data.artifacts.find(
+              ({ name, expired }) => name === apkArtifactName && !expired,
+            );
             if (!artifact) {
               core.setFailed(`APK artifact not found in run ${runId}`);
               return;
