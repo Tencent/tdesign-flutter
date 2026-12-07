@@ -1,4 +1,12 @@
-# 本地验证记录
+# 验证记录
+
+## 鸿蒙预览构建（#1277，2026-12-07）
+
+候选提交为 `a9b9493431e4918ac24de9be8699cd5bf050eefa`。[PREVIEW_BUILD](https://github.com/Tencent/tdesign-flutter/actions/runs/47790478089) 与 [CI / Validate](https://github.com/Tencent/tdesign-flutter/actions/runs/47790478065) 均成功；Web、APK、HAP 在同一预览运行中构建并上传。
+
+实际产物为 `tdesign_flutter_1.1.1_a9b9493.apk` 和 `tdesign_flutter_1.1.1_a9b9493.hap`。HAP Artifact 为 `tdesign_flutter_1.1.1_a9b9493-ohos`，已通过归档读取核对目标 API 24、ARM64 和 Debug。候选发布器以 GitHub 真实数据核对同次运行的三项产物、来源 PR、当前提交及两个下载 URL。
+
+上述发布器检查为只读验证，未执行 Surge 部署或写入评论，不代表新发布器已在默认分支完成自动发布。后续端到端事项由 tasks.md 维护。
 
 ## 精简版推送前本地验收（2026-10-20）
 

@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # 先准备共享资源，再并行构建 APK 和预览站点。
+  # 先准备共享资源，再并行构建 Web、APK 和 HAP。
   prepare-demo:
     uses: ./.github/workflows/prepare-demo.yml
 
@@ -20,8 +20,14 @@ jobs:
     uses: ./.github/workflows/build-apk.yml
     with:
       flutter-version: '3.32.0'
-      version: ${{ needs.prepare-demo.outputs.version }}
-      build-number: ${{ needs.prepare-demo.outputs.build-number }}
+      package-basename: ${{ needs.prepare-demo.outputs.package-basename }}
+      preview-download: true
+
+  hap:
+    needs: prepare-demo
+    uses: ./.github/workflows/build-hap.yml
+    with:
+      package-basename: ${{ needs.prepare-demo.outputs.package-basename }}
 
   tdesign-flutter-site:
     needs: prepare-demo
