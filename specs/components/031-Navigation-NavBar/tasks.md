@@ -28,4 +28,4 @@
 
 Avatar 最新方案与待办以 [Avatar tasks](../034-DataDisplay-Avatar/tasks.md) 为准；原跨组件 1,076 项及设备结果仅绑定先前候选，不表示当前工作区整体已复验。
 
-本次本地最终复核：Flutter 3.32.0 / 3.47.8 各 960 项四组件、共享文字及直接消费者回归通过，严格 analyze 均无诊断；证据绑定 [Avatar 最终整理验收](../034-DataDisplay-Avatar/acceptance.md#最终整理复核2026-12-08本地未提交)。本次未提交、未推送。
+本次本地最终复核：Flutter 3.32.0 / 3.47.8 各 960 项四组件、共享文字及直接消费者回归通过，严格 analyze 均无诊断；证据绑定 [Avatar 最终整理验收](../034-DataDisplay-Avatar/acceptance.md#最终整理复核2026-12-08本地未提交)。

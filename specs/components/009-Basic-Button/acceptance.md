@@ -67,7 +67,7 @@ Linux Flutter3.32.0仅更新已审查的30张基线：BackTop2、Drawer4、Index
 
 候选为 `ab62d5bb` 上的独立本地未提交增量，Dart 源码 SHA-256：`12ae01fc2077b7a107aba9472f9c0801cd6df432c18151d19432cdca430b3bf9`。Flutter 3.32.0 / 3.47.7：新增16项受限布局回归通过：普通/渐变、明暗主题、1/2倍缩放、自动增高与固定高度显式省略、图标组合和显式颜色。Button 生产实现未修改。 未执行远端 CI 或设备验收，已有 Golden 未改。
 
-## 当前本地文字布局候选验收
+## 先前跨组件文字布局候选验收（历史范围）
 
 采用用户最终裁定：NavBar 按官方 AppBar 限制标题继承字号，其他组件保留完整系统字号。证据目录 final-text-policy/manifest.json、android-summary.json、ios-summary.json 及各端 report.json；旧原型截图不作为当前候选证明。
 
@@ -76,3 +76,5 @@ Flutter 3.32.0 / 3.47.8 各 1,076 项注册组件、共享文字及接口消费�
 Android 17 手机和 iOS 18.2 iPhone 16 模拟器各 630 条测量、107 张截图。覆盖七组中文/英文/日文/韩文/数字/混排、Text/TText（Search 为组件内部文字）、1/2/3 倍、Button 四规格、NavBar 普通/Scaffold、Search、Avatar 三尺寸两形状及列表/头像组。每端 630 条有效缩放均符合策略、原生段落高度未压缩、纵向文字包络无超出；NavBar 标题缩放为 1/1.34/1.34、内容高度始终48，正文 top=NavBar bottom。Search 输入与操作文字基线差为0；头像组已实际滚至末尾。
 
 设备使用系统字体，倍数通过应用内 TextScaler.linear 设置，未修改设备系统 font_scale。显式排版/字号覆盖及固定父约束仍由调用方控制；不保证任意约束或逐字形光学留白完全相同。全局 Text/TText 与 ExamplePage 未修改，不新增公开 API。原始 #1233 版本/机型环境未覆盖，Linux Golden 与实体 iPhone 未验收；不把本地结果外推为所有环境通过。上述验收在提交前完成；后续仅推送功能分支，不代表已合并或发布。
+
+当前 Avatar 已采用固定尺寸文字方案；最新四组件复核与证据身份见 [Avatar 最终整理验收](../034-DataDisplay-Avatar/acceptance.md#最终整理复核2026-12-08本地未提交)，以上历史结果不外推到更新后的 Avatar。
