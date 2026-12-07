@@ -1,4 +1,5 @@
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tdesign_flutter/src/components/loading/t_circle_indicator.dart';
 import 'package:tdesign_flutter/tdesign_flutter.dart';
@@ -1298,6 +1299,54 @@ void main() {
       expect(box.padding, const EdgeInsets.all(6));
       expect(constraints.maxWidth, 240);
 
+      await waitForDismiss(tester);
+    });
+
+    testWidgets('showFail captures local width and wraps longer messages', (
+      tester,
+    ) async {
+      const message = '提交失败，请检查网络连接后重试';
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: fullTheme(),
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => Theme(
+                data: Theme.of(
+                  context,
+                ).mergeExtension(const TToastThemeData(maxWidth: 280)),
+                child: Builder(
+                  key: const Key('toast_host'),
+                  builder: (_) => const SizedBox(),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await showToastAndPump(tester, (context) {
+        TToast.showFail(
+          message,
+          context: context,
+          maxLines: 2,
+          duration: const Duration(milliseconds: 100),
+        );
+      });
+
+      final text = find.text(message);
+      final width = tester.getSize(toastBoxFinder(message)).width;
+      expect(width, greaterThan(185));
+      expect(width, lessThanOrEqualTo(280));
+      final paragraph = tester.renderObject<RenderParagraph>(
+        find.descendant(of: text, matching: find.byType(RichText)),
+      );
+      expect(paragraph.maxLines, 2);
+      expect(paragraph.didExceedMaxLines, isFalse);
+      final boxes = paragraph.getBoxesForSelection(
+        const TextSelection(baseOffset: 0, extentOffset: message.length),
+      );
+      expect(boxes.map((box) => box.top).toSet(), hasLength(2));
       await waitForDismiss(tester);
     });
   });
