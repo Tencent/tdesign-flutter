@@ -2,7 +2,7 @@ name: CI / Validate
 
 on:
   pull_request:
-    branches: [develop]
+    branches: [develop, main]
     paths-ignore:
       - "tdesign-site/**"
       - "*.md"
@@ -23,6 +23,7 @@ jobs:
 
   # PR 的 3.32.0 APK 由预览流程提供；develop 推送仍验证双版本。
   apk:
+    if: github.event.pull_request.base.ref != 'main'
     name: Build / Android / Flutter ${{ matrix.flutter-version }}
     needs: prepare-demo
     strategy:
@@ -34,7 +35,7 @@ jobs:
       flutter-version: ${{ matrix.flutter-version }}
       package-basename: ${{ needs.prepare-demo.outputs.package-basename }}
 
-  # 与其他平台共用本次运行生成的 Demo 资源。
+  # main 的 PR 只取预览需要的资源和 HAP。
   ohos:
     name: Build / Ohos / HAP
     needs: prepare-demo
@@ -131,6 +132,7 @@ jobs:
           compression-level: 0
 
   analyze:
+    if: github.event.pull_request.base.ref != 'main'
     name: Analyze / Flutter ${{ matrix.flutter-version }}
     strategy:
       fail-fast: false
@@ -165,6 +167,7 @@ jobs:
 
   # 三类测试分别使用独立 runner，复用配置并保留逐组件覆盖率检查。
   regression:
+    if: github.event.pull_request.base.ref != 'main'
     name: Tests / ${{ matrix.suite }} / Flutter ${{ matrix.flutter-version }}${{ matrix.shard && format(' / group {0} of 2', matrix.shard) || '' }}
     strategy:
       fail-fast: false
@@ -258,7 +261,7 @@ jobs:
   test:
     name: test (flutter ${{ matrix.flutter-version }})
     needs: regression
-    if: always()
+    if: always() && github.event.pull_request.base.ref != 'main'
     strategy:
       fail-fast: false
       matrix:
@@ -278,6 +281,7 @@ jobs:
 
   # Golden 按组件名固定分两组，使用独立目录和独立失败产物。
   visual-shards:
+    if: github.event.pull_request.base.ref != 'main'
     name: Golden / Flutter 3.32.0 / Linux / group ${{ matrix.shard }} of 2
     strategy:
       fail-fast: false
@@ -322,7 +326,7 @@ jobs:
   visual-regression:
     name: visual regression (flutter 3.32.0 linux)
     needs: visual-shards
-    if: always()
+    if: always() && github.event.pull_request.base.ref != 'main'
     runs-on: ubuntu-latest
     steps:
       - name: Require all visual groups to succeed
@@ -336,6 +340,7 @@ jobs:
 
   # Web/iOS 保留双版本构建，APK 使用上方独立任务。
   build:
+    if: github.event.pull_request.base.ref != 'main'
     name: Build / ${{ matrix.platform }} / Flutter ${{ matrix.flutter-version }}
     needs: prepare-demo
     strategy:
