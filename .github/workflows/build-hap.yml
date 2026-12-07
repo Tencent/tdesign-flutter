@@ -16,8 +16,6 @@ jobs:
     name: Build / Ohos / HAP
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    permissions:
-      contents: read
     defaults:
       run:
         shell: bash
