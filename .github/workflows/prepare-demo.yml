@@ -38,7 +38,7 @@ jobs:
         run: dart tool/write_demo_build_info.dart
       - name: Verify Flutter component contracts
         run: node scripts/check-flutter-component-contracts.mjs
-      # 预览元数据保留运行编号，下载文件名使用来源提交。
+      # 打包和预览发布共用由组件版本和来源提交生成的文件名。
       - name: Prepare build metadata
         id: metadata
         env:
@@ -50,23 +50,14 @@ jobs:
             echo "::error::Invalid Demo version" >&2
             exit 1
           fi
-          if [[ ! "$GITHUB_RUN_NUMBER" =~ ^[1-9][0-9]*$ ]]; then
-            echo "::error::Invalid workflow run number" >&2
-            exit 1
-          fi
-          {
-            echo "PR_NUMBER=$PR_NUMBER"
-            echo "VERSION=$VERSION"
-            echo "BUILD_NUMBER=$GITHUB_RUN_NUMBER"
-          } > build-env.txt
           PACKAGE_BASENAME="tdesign_flutter_${VERSION}_${SOURCE_SHA:0:7}"
           echo "package-basename=$PACKAGE_BASENAME" >> "$GITHUB_OUTPUT"
           if [[ "$PR_NUMBER" != 0 ]]; then
-            mkdir -p preview-metadata
             {
-              cat build-env.txt
+              echo "PR_NUMBER=$PR_NUMBER"
+              echo "VERSION=$VERSION"
               echo "PACKAGE_BASENAME=$PACKAGE_BASENAME"
-            } > preview-metadata/build-env.txt
+            } > build-env.txt
           fi
       - name: Upload prepared resources
         uses: actions/upload-artifact@v4
@@ -80,15 +71,6 @@ jobs:
           if-no-files-found: error
           retention-days: 5
       - name: Upload preview metadata
-        if: github.event_name == 'pull_request'
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-env-v2
-          path: preview-metadata/build-env.txt
-          if-no-files-found: error
-          retention-days: 5
-      # 默认分支的旧发布器只接受三项元数据。
-      - name: Upload legacy preview metadata
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4
         with:
