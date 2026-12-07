@@ -33,7 +33,8 @@ class TAvatar extends StatelessWidget {
   ///
   /// 直接 Text/TText 默认在圆角安全区域内单行省略，外尺寸不随文字增长。
   /// 继承系统字号；高度不足时仅缩小文字槽，完整文案保留在无障碍语义中。
-  /// 小头像在大字号（例如 3 倍）下可能仅显示“…”；不保证完整字号和文案同时可见。
+  /// 空间不足时（例如小头像或大字号）可能仅显示居中的省略图标；
+  /// 文案末尾仍使用原生省略号，不保证完整字号和文案同时可见。
   /// 显式段落配置、富文本及自定义 Widget 由调用方控制布局。
   final Widget? child;
 
@@ -196,8 +197,24 @@ class _AvatarLabel extends StatelessWidget {
       builder: (context, constraints) {
         final corner = radius.clamp(0.0, constraints.biggest.shortestSide / 2);
         final inset = corner * (1 - 1 / math.sqrt2);
+        final height = math.min(
+          extent.height,
+          constraints.maxHeight - 2 * inset,
+        );
+        // A short line can use the wider middle of a rounded rectangle. Keep
+        // the existing vertical budget, then find the horizontal chord at the
+        // line's top/bottom edge instead of always using an inscribed square.
+        final reach = math.max(
+          0.0,
+          height / 2 - (constraints.maxHeight / 2 - corner),
+        );
+        final horizontalInset =
+            corner - math.sqrt(math.max(0.0, corner * corner - reach * reach));
         return Padding(
-          padding: EdgeInsets.all(inset),
+          padding: EdgeInsets.symmetric(
+            horizontal: horizontalInset,
+            vertical: (constraints.maxHeight - height) / 2,
+          ),
           child: LayoutBuilder(
             builder: (context, available) {
               if (available.maxWidth <= 0 ||
@@ -261,17 +278,26 @@ class _AvatarLabel extends StatelessWidget {
     try {
       painter.layout(maxWidth: width);
       // Native ellipsis can leave an empty line when no source glyph fits.
-      // Show an explicit Text marker in that case; retain the full accessible name.
+      // Center an existing icon for a standalone marker, retaining the full name.
       if (painter.didExceedMaxLines &&
           painter
               .getBoxesForSelection(
                 TextSelection(baseOffset: 0, extentOffset: normalized.length),
               )
               .isEmpty) {
-        return _copyText(
-          raw,
-          '…',
-          semanticsLabel: raw.semanticsLabel ?? raw.data,
+        return Semantics(
+          key: raw.key,
+          label: raw.semanticsLabel ?? raw.data,
+          identifier: raw.semanticsIdentifier,
+          textDirection: raw.textDirection ?? Directionality.of(context),
+          excludeSemantics: true,
+          child: TInternalIcon(
+            TIcons.ellipsis,
+            size: (raw.textScaler ?? MediaQuery.textScalerOf(context)).scale(
+              style.fontSize ?? 14,
+            ),
+            color: style.foreground?.color ?? style.color,
+          ),
         );
       }
       return label;

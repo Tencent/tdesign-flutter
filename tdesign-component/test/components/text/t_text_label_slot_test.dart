@@ -162,15 +162,30 @@ void main() {
                   final actual = tester.getSize(avatar);
                   expect(actual.width, dimension);
                   expect(actual.width, actual.height);
+                  final marker = find.descendant(
+                    of: avatar,
+                    matching: find.byIcon(TIcons.ellipsis),
+                  );
+                  if (marker.evaluate().isNotEmpty) {
+                    final icon = tester.renderObject<RenderBox>(marker);
+                    final rect = MatrixUtils.transformRect(
+                      icon.getTransformTo(tester.renderObject(avatar)),
+                      Offset.zero & icon.size,
+                    );
+                    expect(rect.center.dx, closeTo(dimension / 2, .001));
+                    expect(rect.center.dy, closeTo(dimension / 2, .001));
+                    expect(rect.width, lessThanOrEqualTo(dimension));
+                    expect(rect.height, lessThanOrEqualTo(dimension));
+                    await tester.tap(avatar);
+                    expect(taps, 1);
+                    expect(tester.takeException(), isNull);
+                    continue;
+                  }
                   final p = paragraph(tester, avatar);
                   expect(
                     p.textScaler.scale(p.text.style!.fontSize!),
                     closeTo(p.text.style!.fontSize! * scale, .001),
                   );
-                  final fixedDimension = actual.width;
-                  final safeSide = shape == TAvatarShape.circle
-                      ? fixedDimension / math.sqrt2
-                      : fixedDimension - (2 - math.sqrt2) * 6;
                   final painter = TextPainter(
                     text: p.text,
                     strutStyle: p.strutStyle,
@@ -183,8 +198,25 @@ void main() {
                     p.getTransformTo(tester.renderObject(avatar)),
                     Offset.zero & p.size,
                   );
-                  expect(painted.width, lessThanOrEqualTo(safeSide + .01));
-                  expect(painted.height, lessThanOrEqualTo(safeSide + .01));
+                  final outer = RRect.fromRectAndRadius(
+                    Offset.zero & actual,
+                    Radius.circular(
+                      shape == TAvatarShape.circle ? dimension / 2 : 6,
+                    ),
+                  ).inflate(.01);
+                  for (final point in [
+                    painted.topLeft,
+                    painted.topRight,
+                    painted.bottomLeft,
+                    painted.bottomRight,
+                  ]) {
+                    expect(
+                      outer.contains(point),
+                      isTrue,
+                      reason:
+                          '$label $scale $shape must fit rounded boundary: $painted',
+                    );
+                  }
                   expect(p.maxLines, 1);
                   expect(p.overflow, TextOverflow.ellipsis);
                   painter.dispose();
@@ -586,6 +618,12 @@ void main() {
       ),
     ]) {
       await tester.pumpWidget(app(TAvatar(child: child), 3));
+      final marker = find.byIcon(TIcons.ellipsis);
+      if (marker.evaluate().isNotEmpty) {
+        expect(tester.widget<Icon>(marker).size, 60);
+        expect(tester.getSize(find.byType(TAvatar)), const Size.square(48));
+        continue;
+      }
       final p = paragraph(tester, find.byType(TAvatar));
       expect(p.textScaler, isA<_NonlinearScaler>());
       expect(p.textScaler.scale(20), 60);
@@ -646,19 +684,37 @@ void main() {
               ),
             );
             await tester.pumpAndSettle();
-            final p = paragraph(tester, find.byType(TAvatar));
-            expect(
-              p.text.toPlainText(includeSemanticsLabels: false),
-              anyOf(label.replaceAll(RegExp(r'[\r\n\u2028\u2029]+'), ' '), '…'),
-            );
-            expect(p.maxLines, 1);
-            expect(p.overflow, TextOverflow.ellipsis);
-            expect(
-              p.didExceedMaxLines ||
-                  p.text.toPlainText(includeSemanticsLabels: false) == '…',
-              isTrue,
-              reason: '$label $scale TText=$td',
-            );
+            final marker = find.byIcon(TIcons.ellipsis);
+            if (marker.evaluate().isNotEmpty) {
+              expect(marker, findsOneWidget);
+              expect(
+                (tester.getCenter(marker) -
+                        tester.getCenter(find.byType(TAvatar)))
+                    .distance,
+                lessThan(.001),
+              );
+            } else {
+              final p = paragraph(tester, find.byType(TAvatar));
+              expect(
+                p.text.toPlainText(includeSemanticsLabels: false),
+                label.replaceAll(RegExp(r'[\r\n\u2028\u2029]+'), ' '),
+              );
+              expect(p.maxLines, 1);
+              expect(p.overflow, TextOverflow.ellipsis);
+              final natural = TextPainter(
+                text: p.text,
+                textDirection: p.textDirection,
+                textScaler: p.textScaler,
+                strutStyle: p.strutStyle,
+                maxLines: 1,
+              )..layout();
+              expect(
+                p.didExceedMaxLines,
+                natural.width > p.size.width + .001,
+                reason: '$label $scale TText=$td',
+              );
+              natural.dispose();
+            }
             expect(tester.getSize(find.byType(TAvatar)), const Size.square(40));
             expect(find.bySemanticsLabel(label), findsOneWidget);
             expect(tester.takeException(), isNull);
@@ -689,6 +745,147 @@ void main() {
       expect(tester.getSize(find.byType(TAvatar)), const Size.square(40));
       expect(tester.takeException(), isNull);
     });
+  }
+
+  for (final scale in [1.0, 2.0, 3.0]) {
+    for (final td in [false, true]) {
+      testWidgets(
+        'standalone avatar icon centers and keeps explicit semantics $scale TText=$td',
+        (tester) async {
+          final handle = tester.ensureSemantics();
+          const name = '完整的头像文案';
+          final child = td
+              ? const TText(
+                  '按钮',
+                  style: TextStyle(fontSize: 48, color: Colors.purple),
+                  semanticsLabel: name,
+                  semanticsIdentifier: 'avatar-label',
+                )
+              : const Text(
+                  '按钮',
+                  style: TextStyle(fontSize: 48, color: Colors.purple),
+                  semanticsLabel: name,
+                  semanticsIdentifier: 'avatar-label',
+                );
+          await tester.pumpWidget(
+            app(TAvatar(size: TAvatarSize.small, child: child), scale),
+          );
+          await tester.pumpAndSettle();
+          final marker = find.byIcon(TIcons.ellipsis);
+          expect(marker, findsOneWidget);
+          expect(tester.widget<Icon>(marker).color, Colors.purple);
+          expect(tester.widget<Icon>(marker).semanticLabel, isNull);
+          expect(
+            (tester.getCenter(marker) - tester.getCenter(find.byType(TAvatar)))
+                .distance,
+            lessThan(.001),
+          );
+          expect(find.bySemanticsLabel(name), findsOneWidget);
+          final semantics = tester.getSemantics(find.bySemanticsLabel(name));
+          expect(semantics.identifier, 'avatar-label');
+          expect(tester.getSize(find.byType(TAvatar)), const Size.square(40));
+          expect(tester.takeException(), isNull);
+          handle.dispose();
+        },
+      );
+      testWidgets(
+        'avatar prefix keeps native trailing ellipsis $scale TText=$td',
+        (tester) async {
+          final theme = testTheme().mergeExtension(
+            const TAvatarThemeData(dimension: 160),
+          );
+          const label = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: theme,
+              home: MediaQuery(
+                data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+                child: Scaffold(
+                  body: Center(
+                    child: TAvatar(
+                      child: td ? const TText(label) : const Text(label),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(find.byIcon(TIcons.ellipsis), findsNothing);
+          final p = paragraph(tester, find.byType(TAvatar));
+          expect(p.text.toPlainText(), label);
+          expect(p.overflow, TextOverflow.ellipsis);
+          expect(p.didExceedMaxLines, isTrue);
+          expect(
+            p.textScaler.scale(p.text.style!.fontSize!) /
+                p.text.style!.fontSize!,
+            scale,
+          );
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
+  }
+
+  for (final td in [false, true]) {
+    for (final shape in TAvatarShape.values) {
+      testWidgets(
+        'fractional-width two-character label fits at 1x without shrinking TText=$td $shape',
+        (tester) async {
+          // 28.6dp simulates fractional system-font advances slightly wider than
+          // the former 28.284dp inscribed square, while fitting the actual circle.
+          const style = TextStyle(letterSpacing: .3);
+          await tester.pumpWidget(
+            app(
+              TAvatar(
+                size: TAvatarSize.small,
+                shape: shape,
+                child: td
+                    ? const TText('按钮', style: style)
+                    : const Text('按钮', style: style),
+              ),
+              1,
+            ),
+          );
+          await tester.pumpAndSettle();
+          final avatar = find.byType(TAvatar);
+          expect(tester.getSize(avatar), const Size.square(40));
+          expect(find.byIcon(TIcons.ellipsis), findsNothing);
+          final p = paragraph(tester, avatar);
+          expect(p.text.toPlainText(), '按钮');
+          expect(p.didExceedMaxLines, isFalse);
+          expect(p.text.style!.fontSize, 14);
+          expect(p.textScaler.scale(14), 14);
+          final painter = TextPainter(
+            text: p.text,
+            textScaler: p.textScaler,
+            textDirection: p.textDirection,
+            maxLines: 1,
+          )..layout();
+          expect(painter.width, greaterThan(40 / math.sqrt2));
+          final painted = MatrixUtils.transformRect(
+            p.getTransformTo(tester.renderObject(avatar)),
+            Offset.zero & p.size,
+          );
+          expect(painted.width, closeTo(p.size.width, .001));
+          expect(painted.height, closeTo(p.size.height, .001));
+          final outer = RRect.fromRectAndRadius(
+            const Rect.fromLTWH(0, 0, 40, 40),
+            Radius.circular(shape == TAvatarShape.circle ? 20 : 6),
+          ).inflate(.01);
+          for (final corner in [
+            painted.topLeft,
+            painted.topRight,
+            painted.bottomLeft,
+            painted.bottomRight,
+          ]) {
+            expect(outer.contains(corner), isTrue);
+          }
+          painter.dispose();
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
   }
 
   testWidgets('avatar label ink is unchanged by outer circle clip', (

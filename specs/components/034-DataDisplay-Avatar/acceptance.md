@@ -53,3 +53,27 @@ Flutter 3.32.0 / 3.47.8 各 960 项四组件、共享文字及直接消费者回
 Avatar 渲染主体相对前节设备候选仅有注释变化；Theme 仅修改文档、删除不再被调用的内部 bridge。前节 480 条/端系统字体设备测量及截图仍绑定当时源指纹，本节不声称重新采集。当前全部文字绘制仍由原生 RenderParagraph 完成；共享 RenderObject 只处理布局，TextPainter 只测量，没有 Canvas/CustomPainter 描字、逐语言像素偏移或图片回贴。Avatar 测量/省略分支较多，维护成本高于其他组件；继续局限在默认直接文本，保留显式排版控制和已有回归，不新增字体算法。
 
 Linux Golden、实体 iPhone 与发布基线兼容性裁定仍在 tasks.md 保留，不以本次检查关闭。
+
+## Standalone ellipsis icon candidate (2026-12-08, local only)
+
+Base: `4eea110817b6ca89241d3a9b8e27897be1df5090`; Avatar SHA-256: `1a34ee40fc9474455f6a93a4e93b111b8d2f53d09af9af02f440172cbec3eca1`. Frozen source, before-source, logs and screenshots: `avatar-marker-centered/manifest.json`. No commit or push.
+
+The standalone fallback uses existing TIcons.ellipsis, retaining resolved color, local fitted size and full semantics (label, identifier, direction, excluded icon semantics). Native trailing text ellipsis and outer dimensions remain unchanged. No public API added or custom pixel drawing.
+
+Flutter 3.32.0 and 3.47.8 each passed 130 focused Avatar/shared-slot tests and strict analyze; Avatar production coverage 393/400 (98.25%). API generation/check passed.
+
+Android 17 phone and iOS 18.2 simulator each produced 840 before/after records (420 candidate records), 18 screenshots with 1/2/3 app-local text scales and no runtime errors. Icon layout-center error is below 0.001dp. Maximum visible icon-ink vertical offset: Android 0.308dp, iOS 0.167dp (within one physical pixel). The Android small Chinese two-character label at 2x/3x had baseline ellipsis ink offset +6.615dp before, versus approximately +0.308/0dp after. Pixel inspection is test evidence only, never production layout.
+
+Non-icon paths retained identical text and native-ellipsis status in 230 Android and 224 iOS candidate records. The iOS small default two-character label already triggered the standalone fallback at 1x before this change; that trigger-policy difference remains separately tracked in tasks.md. Physical iPhone, Linux Golden and release compatibility remain outside this local evidence.
+
+## iOS 一倍双字误省略修复（2026-12-08，本地候选）
+
+基于上述未提交的独立图标候选继续修复；改前完整源码、原始 iOS 测量、当前源码指纹和日志绑定本次交付的 `avatar-ios-default-label/manifest.json`。本轮未提交、未推送，不新增公开 API。
+
+实测 PingFang SC 14号、600字重的“按钮”自然宽度为 28.5880126953125dp，行高约20dp。旧40dp圆形头像固定内接正方形仅允许28.2842712474619dp，导致没有任何原文字形可保留，转为独立省略图标。问题是组件安全区域过窄，不是字体缺陷。现按实际行框高度求圆角截面宽度，保留原纵向适配上限；该实例可用宽度为34.64101615137755dp。
+
+Flutter 3.32.0 / 3.47.8 各134项 Avatar及共享文字槽回归通过，严格 analyze 均无诊断；生产覆盖率在3.32测得400/407（98.28%）。新增小数宽度双字用例验证外框40dp、字号14、实际绘制不缩小、未省略，且文字矩形四角位于圆角边界内；既有语义、末尾原生省略、独立图标中心与圆形裁剪像素诊断继续通过。API57份 --check 通过。
+
+Android 17真机与iOS 18.2模拟器分别完成840条改前改后记录（每端420条候选）、18张含1/2/3倍的同屏对比截图；两端无Flutter运行错误，40/48/64及显式160dp外尺寸保持原值。每端14条一倍“按钮”记录（三尺寸两形状及显式宽尺寸、Text/TText）均完整显示且绘制缩放为1.0；iOS small实例的字号保持14，外框保持40dp。两端现有独立图标的中心误差小于0.001dp；2/3倍仍按固定尺寸规则省略，未承诺完整系统大字号和任意文案同时可见。
+
+该规则对所有平台、语言和圆角统一生效，无iOS/中文特判、固定补偿像素或字体重绘。实体iPhone、Linux Golden及发布兼容性门槛仍未验收；前节记录的旧1倍误省略已由本节局部候选解决。
