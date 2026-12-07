@@ -80,4 +80,4 @@ Flutter `TSearchBar` 将小程序 Demo 的 16dp 水平、8dp 垂直留白和页�
 
 搜索输入区与右侧操作文字共享原生单行 leading/strut 度量，对齐 alphabetic baseline。操作区测量与实际绘制使用同一文字策略，保留完整系统字号，不使用偏移或缩字修饰。公开参数不变。
 
-公开构造参数与 HEAD 一致；不修改全局 Text、不新增组件 API。NavBar 标题限缩、文字 Avatar 默认尺寸增长属于默认行为变化，发布前须评估 breaking/迁移，不作为纯 patch 默默发布。
+公开构造参数与 HEAD 一致；不修改全局 Text、不新增组件 API。NavBar 标题默认限缩仍须评估兼容性；Avatar 现已收敛到固定尺寸、单行省略及高度不足时局部适配，详见 [Avatar 当前契约](../034-DataDisplay-Avatar/spec.md#当前本地固定尺寸文字修复候选)，不再默认自动增长。发布分类以实际发布基线为准，不因没有新增 API 就认定兼容。

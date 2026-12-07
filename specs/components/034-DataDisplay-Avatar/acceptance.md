@@ -22,7 +22,7 @@
 
 当前待办见 [tasks.md](./tasks.md)；实际执行入口见[贡献规范](../../../CONTRIBUTING.md#组件测试与-ci-回归门禁)。清理不关闭未完成项。
 
-## 当前本地文字布局候选验收
+## 先前自动增长候选验收（历史范围）
 
 采用用户最终裁定：NavBar 按官方 AppBar 限制标题继承字号，其他组件保留完整系统字号。证据目录 final-text-policy/manifest.json、android-summary.json、ios-summary.json 及各端 report.json；旧原型截图不作为当前候选证明。
 
@@ -31,3 +31,25 @@ Flutter 3.32.0 / 3.47.8 各 1,076 项注册组件、共享文字及接口消费�
 Android 17 手机和 iOS 18.2 iPhone 16 模拟器各 630 条测量、107 张截图。覆盖七组中文/英文/日文/韩文/数字/混排、Text/TText（Search 为组件内部文字）、1/2/3 倍、Button 四规格、NavBar 普通/Scaffold、Search、Avatar 三尺寸两形状及列表/头像组。每端 630 条有效缩放均符合策略、原生段落高度未压缩、纵向文字包络无超出；NavBar 标题缩放为 1/1.34/1.34、内容高度始终48，正文 top=NavBar bottom。Search 输入与操作文字基线差为0；头像组已实际滚至末尾。
 
 设备使用系统字体，倍数通过应用内 TextScaler.linear 设置，未修改设备系统 font_scale。显式排版/字号覆盖及固定父约束仍由调用方控制；不保证任意约束或逐字形光学留白完全相同。全局 Text/TText 与 ExamplePage 未修改，不新增公开 API。原始 #1233 版本/机型环境未覆盖，Linux Golden 与实体 iPhone 未验收；不把本地结果外推为所有环境通过。上述验收在提交前完成；后续仅推送功能分支，不代表已合并或发布。
+
+## 固定尺寸文字候选验收（2026-12-08，本地未提交）
+
+基于 `4e0f803dc2fa1a358584c9d3512ae765f67ce9de` 的工作区候选；Avatar 生产文件 SHA-256：`cbecbfa93b47f1aec21502f3a569bfbfa077202917da0de0c9c38ff0346fa6be`。冻结源文件及完整指纹见本次交付的 `avatar-fixed-ellipsis/manifest.json`，不把 HEAD 当作已包含工作区修改。
+
+Flutter 3.32.0 / 3.47.8 各 246 项 Avatar、Cell 与文字相关功能回归通过，`flutter analyze --fatal-infos` 均无诊断；Avatar 生产 LH/LF 为 386/394（97.97%）。新增测试仍在现有注册文件中，未新增调度入口。默认文字使用原生字体行高；显式行高、段落控制、自定义 Widget 不据此强制重排。
+
+Android 17 手机与 iOS 18.2 iPhone 16 模拟器使用系统字体及应用内 TextScaler.linear(1/2/3)，未修改系统 font_scale。每端四方案共 1,920 条记录，其中本地候选 480 条；360 条独立头像尺寸记录均为原有 40/48/64，缩放输入保持原倍数，所测段落自然高度未被压缩。每端 60 张对比截图另行交付，不存入 Spec。组合对比中的 RenderFlex 报错及条纹属于对照的自动增长候选；当前固定尺寸候选的窄列表由独立回归验证，不能将四方案总错误列表称为零错误。
+
+范围包含 Text/TText、中文单字/双字/三字、英文、日文、韩文、数字、混排、长英文、手动换行，以及三尺寸、圆/方、列表与头像组。像素诊断在默认小圆头像上逐项比较外圈裁剪开关，48 组字体/缩放/文案组合有可见文字像素且未因外圈损失；同时验证完整语义和窄列表无横向溢出。测试独立字体包含省略号与样本字符，不改变既有共享 Golden。
+
+实际可见字号由 FittedBox 在空间不足时缩小；小头像 3 倍时可能只剩“…”；这不是完整系统字号、任意文案完整显示的保证。显式段落配置及任意自定义内容仍由调用方控制。实体 iPhone、Linux Golden 与完整发布基线兼容性尚未验收；不修改旧基线，不合并、不发布、不推送。
+
+## 最终整理复核（2026-12-08，本地未提交）
+
+基于 `4e0f803dc2fa1a358584c9d3512ae765f67ce9de` 的工作区整理；Avatar 生产文件 SHA-256：`307fdc4937b421fbaa2d4618ec9b67f6551c1739b4ae473e1a3441b27948bdc3`。完整源指纹和日志绑定本次交付的 `avatar-final-review/manifest.json`。本次补充 child/dimension 用户说明，明确小头像大字号可能仅显示“…”；删除无调用的自动增长主题判断桥接，并清理 Button/Search/NavBar 说明中的旧 Avatar 增长引用。公开构造参数不变，未新增 API，未提交、未推送。
+
+Flutter 3.32.0 / 3.47.8 各 960 项四组件、共享文字及直接消费者回归通过，严格 analyze 均无诊断；Avatar 生产覆盖率 386/393（98.22%），Button/NavBar/Search 均通过 95% 门槛。API 57 份重新生成并 --check 通过，git diff --check 无问题。
+
+Avatar 渲染主体相对前节设备候选仅有注释变化；Theme 仅修改文档、删除不再被调用的内部 bridge。前节 480 条/端系统字体设备测量及截图仍绑定当时源指纹，本节不声称重新采集。当前全部文字绘制仍由原生 RenderParagraph 完成；共享 RenderObject 只处理布局，TextPainter 只测量，没有 Canvas/CustomPainter 描字、逐语言像素偏移或图片回贴。Avatar 测量/省略分支较多，维护成本高于其他组件；继续局限在默认直接文本，保留显式排版控制和已有回归，不新增字体算法。
+
+Linux Golden、实体 iPhone 与发布基线兼容性裁定仍在 tasks.md 保留，不以本次检查关闭。

@@ -1,7 +1,9 @@
+import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tdesign_flutter/src/components/text/t_text_label_slot.dart';
 import 'package:tdesign_flutter/tdesign_flutter.dart';
@@ -9,10 +11,37 @@ import 'package:tdesign_flutter/tdesign_flutter.dart';
 import '../../helpers/component_golden_fonts.dart';
 
 void main() {
-  setUpAll(loadComponentGoldenFonts);
+  setUpAll(() async {
+    await loadComponentGoldenFonts();
+    await (FontLoader('TDesignAvatarLabelCJK')..addFont(
+          File(
+            'example/test/fonts/AvatarLabelCJK-Regular.otf',
+          ).readAsBytes().then(ByteData.sublistView),
+        ))
+        .load();
+  });
+
+  ThemeData testTheme() {
+    final base = componentGoldenTheme(Brightness.light);
+    final token = base.extension<TThemeData>()!;
+    return base.mergeExtension(
+      token.copyWith(
+        fontFamilyMap: {
+          'fontFamily': FontFamily(
+            fontFamily: 'Roboto',
+            fallback: [
+              'TDesignAvatarLabelCJK',
+              'TDesignGoldenCJK',
+              'TDesignAlignmentCJK',
+            ],
+          ),
+        },
+      ),
+    );
+  }
 
   Widget app(Widget child, double scale, {bool bold = false}) => MaterialApp(
-    theme: componentGoldenTheme(Brightness.light),
+    theme: testTheme(),
     home: MediaQuery(
       data: MediaQueryData(
         textScaler: TextScaler.linear(scale),
@@ -81,7 +110,11 @@ void main() {
                 closeTo(18 * math.min(scale, 1.34), .001),
               );
               if (label.length > 10) {
-                expect(p.didExceedMaxLines, isTrue);
+                expect(
+                  p.didExceedMaxLines,
+                  isTrue,
+                  reason: '$label $scale TText=$td',
+                );
               }
               painter.dispose();
               await tester.tap(find.byIcon(TIcons.chevron_left));
@@ -92,7 +125,7 @@ void main() {
         );
 
         testWidgets(
-          'avatar keeps shape and contains default letters $scale TText=$td bold=$bold',
+          'avatar keeps fixed shape and bounds default letters $scale TText=$td bold=$bold',
           (tester) async {
             for (final shape in TAvatarShape.values) {
               for (final size in TAvatarSize.values) {
@@ -127,29 +160,33 @@ void main() {
                     TAvatarSize.large => 64.0,
                   };
                   final actual = tester.getSize(avatar);
-                  expect(actual.width, greaterThanOrEqualTo(dimension));
+                  expect(actual.width, dimension);
                   expect(actual.width, actual.height);
                   final p = paragraph(tester, avatar);
                   expect(
                     p.textScaler.scale(p.text.style!.fontSize!),
                     closeTo(p.text.style!.fontSize! * scale, .001),
                   );
-                  final grownDimension = actual.width;
+                  final fixedDimension = actual.width;
                   final safeSide = shape == TAvatarShape.circle
-                      ? grownDimension / math.sqrt2
-                      : grownDimension - (2 - math.sqrt2) * 6;
+                      ? fixedDimension / math.sqrt2
+                      : fixedDimension - (2 - math.sqrt2) * 6;
                   final painter = TextPainter(
                     text: p.text,
                     strutStyle: p.strutStyle,
                     textDirection: p.textDirection,
                     textScaler: p.textScaler,
                     maxLines: 1,
-                  )..layout();
-                  expect(painter.width, lessThanOrEqualTo(safeSide + .01));
-                  expect(painter.height, lessThanOrEqualTo(safeSide + .01));
+                    ellipsis: '…',
+                  )..layout(maxWidth: p.size.width);
+                  final painted = MatrixUtils.transformRect(
+                    p.getTransformTo(tester.renderObject(avatar)),
+                    Offset.zero & p.size,
+                  );
+                  expect(painted.width, lessThanOrEqualTo(safeSide + .01));
+                  expect(painted.height, lessThanOrEqualTo(safeSide + .01));
                   expect(p.maxLines, 1);
-                  expect(p.didExceedMaxLines, isFalse);
-                  expect(p.strutStyle?.forceStrutHeight, isTrue);
+                  expect(p.overflow, TextOverflow.ellipsis);
                   painter.dispose();
                   await tester.tap(avatar);
                   expect(taps, 1);
@@ -244,7 +281,7 @@ void main() {
   }
 
   for (final scale in [1.0, 2.0, 3.0]) {
-    testWidgets('list and bounded group use grown avatar dimensions $scale', (
+    testWidgets('list and bounded group use fixed avatar dimensions $scale', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -295,8 +332,7 @@ void main() {
         ),
       );
       expect(scroll.position.maxScrollExtent, greaterThanOrEqualTo(0));
-      if (scale == 3) {
-        expect(scroll.position.maxScrollExtent, greaterThan(0));
+      if (scroll.position.maxScrollExtent > 0) {
         await tester.drag(find.byType(TAvatarGroup), const Offset(-500, 0));
         await tester.pumpAndSettle();
         expect(scroll.position.pixels, greaterThan(0));
@@ -534,7 +570,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('avatar explicit typography grows without replacing scaler', (
+  testWidgets('avatar explicit typography fits without replacing scaler', (
     tester,
   ) async {
     for (final child in const <Widget>[
@@ -553,7 +589,14 @@ void main() {
       final p = paragraph(tester, find.byType(TAvatar));
       expect(p.textScaler, isA<_NonlinearScaler>());
       expect(p.textScaler.scale(20), 60);
-      expect(tester.getSize(find.byType(TAvatar)).height, greaterThan(48));
+      expect(tester.getSize(find.byType(TAvatar)), const Size.square(48));
+      final fitted = tester.renderObject<RenderFittedBox>(
+        find.descendant(
+          of: find.byType(TAvatar),
+          matching: find.byType(FittedBox),
+        ),
+      );
+      expect(fitted.size.height, lessThan(fitted.child!.size.height));
     }
   });
 
@@ -579,6 +622,157 @@ void main() {
       expect(paragraph(tester, find.byType(TAvatar)).strutStyle, isNull);
     },
   );
+
+  for (final scale in [1.0, 2.0, 3.0]) {
+    for (final td in [false, true]) {
+      testWidgets(
+        'avatar long and newline labels retain semantics $scale TText=$td',
+        (tester) async {
+          final handle = tester.ensureSemantics();
+          for (final label in [
+            'ABCDEFGHIJKLMN',
+            '甲\n乙\n丙\n丁',
+            '甲\r\n乙',
+            '甲\u2028乙',
+            '甲\u2029乙',
+          ]) {
+            await tester.pumpWidget(
+              app(
+                TAvatar(
+                  size: TAvatarSize.small,
+                  child: td ? TText(label) : Text(label),
+                ),
+                scale,
+              ),
+            );
+            await tester.pumpAndSettle();
+            final p = paragraph(tester, find.byType(TAvatar));
+            expect(
+              p.text.toPlainText(includeSemanticsLabels: false),
+              anyOf(label.replaceAll(RegExp(r'[\r\n\u2028\u2029]+'), ' '), '…'),
+            );
+            expect(p.maxLines, 1);
+            expect(p.overflow, TextOverflow.ellipsis);
+            expect(
+              p.didExceedMaxLines ||
+                  p.text.toPlainText(includeSemanticsLabels: false) == '…',
+              isTrue,
+              reason: '$label $scale TText=$td',
+            );
+            expect(tester.getSize(find.byType(TAvatar)), const Size.square(40));
+            expect(find.bySemanticsLabel(label), findsOneWidget);
+            expect(tester.takeException(), isNull);
+          }
+          handle.dispose();
+        },
+      );
+    }
+    testWidgets('long avatar cannot expand a 220dp list row $scale', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        app(
+          const SizedBox(
+            width: 220,
+            child: TCell(
+              image: TAvatar(
+                size: TAvatarSize.small,
+                child: Text('ABCDEFGHIJKLMN'),
+              ),
+              title: Text('用户'),
+            ),
+          ),
+          scale,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.getSize(find.byType(TAvatar)), const Size.square(40));
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('avatar label ink is unchanged by outer circle clip', (
+    tester,
+  ) async {
+    for (final scale in [1.0, 2.0, 3.0]) {
+      for (final td in [false, true]) {
+        for (final label in [
+          '按钮',
+          '一二三',
+          'A不aa',
+          'かな',
+          '확인',
+          '12',
+          'ABCDEFGHIJKLMN',
+          '甲\n乙\n丙\n丁',
+        ]) {
+          final key = GlobalKey();
+          const style = TextStyle(color: Color(0xffff0000));
+          await tester.pumpWidget(
+            app(
+              RepaintBoundary(
+                key: key,
+                child: Padding(
+                  padding: const EdgeInsets.all(30),
+                  child: TAvatar(
+                    size: TAvatarSize.small,
+                    child: td
+                        ? TText(label, style: style)
+                        : Text(label, style: style),
+                  ),
+                ),
+              ),
+              scale,
+            ),
+          );
+          await tester.pumpAndSettle();
+          Future<int?> redInk() => tester.runAsync(() async {
+            final boundary =
+                key.currentContext!.findRenderObject()!
+                    as RenderRepaintBoundary;
+            final image = await boundary.toImage(pixelRatio: 3);
+            final pixels = (await image.toByteData(
+              format: ui.ImageByteFormat.rawRgba,
+            ))!;
+            var red = 0;
+            for (var i = 0; i < pixels.lengthInBytes; i += 4) {
+              if (pixels.getUint8(i) > 160 &&
+                  pixels.getUint8(i + 1) < 100 &&
+                  pixels.getUint8(i + 2) < 100 &&
+                  pixels.getUint8(i + 3) > 200) {
+                red++;
+              }
+            }
+            image.dispose();
+            return red;
+          });
+          final clipped = await redInk();
+          final clip = tester.renderObject<RenderClipRRect>(
+            find
+                .descendant(
+                  of: find.byType(TAvatar),
+                  matching: find.byType(ClipRRect),
+                )
+                .first,
+          );
+          clip.clipBehavior = Clip.none;
+          await tester.pump();
+          final unclipped = await redInk();
+          expect(
+            clipped,
+            greaterThan(0),
+            reason: '$label $scale TText=$td must paint visible ink',
+          );
+          expect(
+            clipped,
+            unclipped,
+            reason: '$label $scale TText=$td must not lose ink to the circle',
+          );
+          expect(tester.takeException(), isNull);
+        }
+      }
+    }
+  });
 
   testWidgets('slot retains identity semantics locale and nonlinear scaling', (
     tester,

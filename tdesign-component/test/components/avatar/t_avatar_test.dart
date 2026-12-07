@@ -236,10 +236,7 @@ void main() {
         ),
       );
       final style = rich.text.style!;
-      expect(
-        rich.strutStyle?.leadingDistribution,
-        TextLeadingDistribution.even,
-      );
+      expect(style.leadingDistribution, TextLeadingDistribution.even);
       expect(style.fontSize, 20);
       expect(style.fontWeight, FontWeight.w600);
       expect(style.color, Colors.white);

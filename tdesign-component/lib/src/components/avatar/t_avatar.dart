@@ -7,6 +7,7 @@ import '../../theme/t_colors.dart';
 import '../../theme/t_internal_material.dart';
 import '../../theme/t_radius.dart';
 import '../../theme/t_theme.dart';
+import '../text/t_text.dart';
 import '../text/t_text_label_slot.dart';
 import '../text/t_text_resolve.dart';
 import '../text/t_text_style_scope.dart';
@@ -30,13 +31,13 @@ class TAvatar extends StatelessWidget {
 
   /// 头像内容。
   ///
-  /// 直接 Text/TText 保留完整系统字号，头像边长随文字增长，size 为最小尺寸。
-  /// 图片、图标、自定义 Widget 和显式主题 dimension 保持原尺寸；
-  /// 父级需允许增长，固定父约束可能裁切文字。
+  /// 直接 Text/TText 默认在圆角安全区域内单行省略，外尺寸不随文字增长。
+  /// 继承系统字号；高度不足时仅缩小文字槽，完整文案保留在无障碍语义中。
+  /// 小头像在大字号（例如 3 倍）下可能仅显示“…”；不保证完整字号和文案同时可见。
+  /// 显式段落配置、富文本及自定义 Widget 由调用方控制布局。
   final Widget? child;
 
   /// 头像尺寸；未设置时继承所在头像组的尺寸，独立使用时默认为中号。
-  /// 默认文字头像以该尺寸为最小边长，并随完整系统字号增长。
   final TAvatarSize? size;
 
   /// 头像形状；未设置时使用圆形默认值。
@@ -50,37 +51,8 @@ class TAvatar extends StatelessWidget {
 
   double _dimension(BuildContext context, TAvatarSize resolvedSize) {
     final theme = Theme.of(context).extension<TAvatarThemeData>();
-    final base =
-        theme?.resolveDimension(resolvedSize, token: context.tTheme) ??
+    return theme?.resolveDimension(resolvedSize, token: context.tTheme) ??
         TAvatarDefaults.dimensionFor(resolvedSize, token: context.tTheme);
-    if (image != null || child == null || theme?.hasExplicitDimension == true) {
-      return base;
-    }
-    final extent = TTextLabelSlot.naturalSize(
-      context,
-      child!,
-      defaults: TAvatarDefaults.textStyleFor(
-        resolvedSize,
-        token: context.tTheme,
-      ),
-      maxLines: 1,
-    );
-    if (extent == null) {
-      return base;
-    }
-    final radius = (shape ?? TAvatarShape.circle) == TAvatarShape.circle
-        ? theme?.resolveCircleBorderRadius(context.tTheme.radiusCircle) ??
-              context.tTheme.radiusCircle
-        : theme?.resolveSquareBorderRadius(context.tTheme.radiusDefault) ??
-              context.tTheme.radiusDefault;
-    // A centered square inside a circle needs sqrt(2) times its side. For
-    // smaller corner radii only the rounded corners need additional space.
-    final side = math.max(extent.width, extent.height);
-    return math.max(
-      base,
-      (side + (2 - math.sqrt2) * math.min(radius, side / math.sqrt2))
-          .ceilToDouble(),
-    );
   }
 
   @override
@@ -130,7 +102,7 @@ class TAvatar extends StatelessWidget {
                   ),
                   child: TInternalIconTheme.merge(
                     data: IconThemeData(color: resolvedForegroundColor),
-                    child: TTextLabelSlot(singleLine: true, child: content),
+                    child: _AvatarLabel(radius: radius, child: content),
                   ),
                 ),
               ),
@@ -153,6 +125,186 @@ class TAvatar extends StatelessWidget {
   }
 }
 
+// Only component-owned plain text gets bounded label layout. Rich/custom content
+// and explicit paragraph choices retain caller ownership.
+class _AvatarLabel extends StatelessWidget {
+  const _AvatarLabel({required this.radius, required this.child});
+
+  final double radius;
+  final Widget child;
+
+  static final _lineBreaks = RegExp(r'[\r\n\u2028\u2029]+');
+
+  @override
+  Widget build(BuildContext context) {
+    Text raw;
+    if (child.runtimeType == Text && (child as Text).data != null) {
+      raw = child as Text;
+    } else if (child.runtimeType == TText && (child as TText).data != null) {
+      raw = (child as TText).getRawText(context: context);
+    } else {
+      return child;
+    }
+    if (raw.strutStyle != null ||
+        raw.textHeightBehavior != null ||
+        DefaultTextStyle.of(context).textHeightBehavior != null ||
+        DefaultTextHeightBehavior.maybeOf(context) != null ||
+        (raw.maxLines != null && raw.maxLines != 1) ||
+        raw.softWrap == true ||
+        (raw.overflow != null && raw.overflow != TextOverflow.ellipsis) ||
+        (raw.style?.overflow != null &&
+            raw.style?.overflow != TextOverflow.ellipsis)) {
+      return child;
+    }
+    final configuredHeight = child is TText
+        ? (child as TText).style?.height ?? (child as TText).font?.height
+        : (child as Text).style?.height;
+    final nativeMetrics = configuredHeight == null;
+    if (nativeMetrics) {
+      final inherited = DefaultTextStyle.of(context).style;
+      final resolved = raw.style?.inherit == false
+          ? raw.style!
+          : inherited.merge(raw.style);
+      // Use the font's own line box so native ellipsis does not clip fallback
+      // glyphs to the former height: 1. Explicit caller line metrics still win.
+      raw = _copyText(
+        raw,
+        raw.data!,
+        style: resolved.copyWith(
+          height: kTextHeightNone,
+          leadingDistribution: TextLeadingDistribution.even,
+        ),
+      );
+    }
+    final normalized = raw.data!.replaceAll(_lineBreaks, ' ');
+    final label = normalized == raw.data
+        ? (nativeMetrics ? raw : child)
+        : _copyText(
+            raw,
+            normalized,
+            semanticsLabel: raw.semanticsLabel ?? raw.data,
+          );
+    // Include the actual ellipsis glyph in the font envelope as it may use a
+    // fallback font. Fitting this height prevents clipping native glyph ink.
+    final extent = TTextLabelSlot.naturalSize(
+      context,
+      _copyText(raw, '$normalized…'),
+      defaults: DefaultTextStyle.of(context).style,
+      maxLines: 1,
+    )!;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final corner = radius.clamp(0.0, constraints.biggest.shortestSide / 2);
+        final inset = corner * (1 - 1 / math.sqrt2);
+        return Padding(
+          padding: EdgeInsets.all(inset),
+          child: LayoutBuilder(
+            builder: (context, available) {
+              if (available.maxWidth <= 0 ||
+                  available.maxHeight <= 0 ||
+                  extent.height <= 0) {
+                return const SizedBox.shrink();
+              }
+              final fit = math.min(1.0, available.maxHeight / extent.height);
+              final width = available.maxWidth / fit;
+              final visible = _visibleLabel(
+                context,
+                raw,
+                normalized,
+                label,
+                width,
+              );
+              return FittedBox(
+                fit: BoxFit.scaleDown,
+                child: SizedBox(
+                  width: width,
+                  height: extent.height,
+                  child: Center(
+                    child: DefaultTextStyle.merge(
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                      child: TTextLabelSlot(singleLine: true, child: visible),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _visibleLabel(
+    BuildContext context,
+    Text raw,
+    String normalized,
+    Widget label,
+    double width,
+  ) {
+    final inherited = DefaultTextStyle.of(context);
+    var style = raw.style?.inherit == false
+        ? raw.style!
+        : inherited.style.merge(raw.style);
+    if (MediaQuery.boldTextOf(context)) {
+      style = style.merge(const TextStyle(fontWeight: FontWeight.bold));
+    }
+    final painter = TextPainter(
+      text: TextSpan(text: normalized, style: style),
+      textDirection: raw.textDirection ?? Directionality.of(context),
+      textScaler: raw.textScaler ?? MediaQuery.textScalerOf(context),
+      locale: raw.locale ?? Localizations.maybeLocaleOf(context),
+      maxLines: 1,
+      ellipsis: '…',
+    );
+    try {
+      painter.layout(maxWidth: width);
+      // Native ellipsis can leave an empty line when no source glyph fits.
+      // Show an explicit Text marker in that case; retain the full accessible name.
+      if (painter.didExceedMaxLines &&
+          painter
+              .getBoxesForSelection(
+                TextSelection(baseOffset: 0, extentOffset: normalized.length),
+              )
+              .isEmpty) {
+        return _copyText(
+          raw,
+          '…',
+          semanticsLabel: raw.semanticsLabel ?? raw.data,
+        );
+      }
+      return label;
+    } finally {
+      painter.dispose();
+    }
+  }
+
+  Text _copyText(
+    Text raw,
+    String data, {
+    String? semanticsLabel,
+    TextStyle? style,
+  }) => Text(
+    data,
+    key: raw.key,
+    style: style ?? raw.style,
+    strutStyle: raw.strutStyle,
+    textAlign: raw.textAlign,
+    textDirection: raw.textDirection,
+    locale: raw.locale,
+    softWrap: raw.softWrap,
+    overflow: raw.overflow,
+    textScaler: raw.textScaler,
+    maxLines: raw.maxLines,
+    semanticsLabel: semanticsLabel ?? raw.semanticsLabel,
+    semanticsIdentifier: raw.semanticsIdentifier,
+    textWidthBasis: raw.textWidthBasis,
+    textHeightBehavior: raw.textHeightBehavior,
+    selectionColor: raw.selectionColor,
+  );
+}
+
 /// 叠放头像组。
 ///
 /// 头像组只负责布局，不解析图片来源或缓存成员状态。
@@ -162,7 +314,7 @@ class TAvatar extends StatelessWidget {
 /// 成员自己的显式尺寸始终优先，未设置的成员和折叠头像继承组尺寸。
 /// 默认按 8 逻辑像素重叠，所有成员使用按尺寸区分的描边与阴影；
 /// 可通过 [TAvatarThemeData] 调整这些视觉值。
-/// 按文字头像增长后的实际边长排列；父级宽度不足时可横向滚动。
+/// 按成员固定边长排列；父级宽度不足时可横向滚动。
 class TAvatarGroup extends StatelessWidget {
   const TAvatarGroup({
     required this.children,

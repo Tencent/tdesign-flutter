@@ -57,9 +57,10 @@ class TAvatarThemeData extends ThemeExtension<TAvatarThemeData> {
              groupBorderWidth * 2 <= dimension,
        );
 
-  /// 自定义固定头像边长；设置后不随文字增长，也不会缩小系统字号。
-  /// 未设置时使用全局 size12/size13/size15 作为最小边长，默认小、中、大为 40/48/64 逻辑像素。
-  /// 固定边长不足以容纳文字时可能裁切，需由调用方预留空间。
+  /// 自定义固定头像边长；不随文案长度或系统字号自动增长。
+  /// 未设置时使用全局 size12/size13/size15，默认小、中、大为 40/48/64 逻辑像素。
+  /// 默认直接 Text/TText 在安全区域内单行省略，高度不足时局部缩小文字槽。
+  /// 大字号下可能仅显示“…”；自定义内容与显式段落配置由调用方控制布局。
   final double? dimension;
 
   /// 默认图标大小；未设置时小档为 20，中、大档分别读取 size8、size10（默认 24、32）。
@@ -286,12 +287,6 @@ class TAvatarThemeData extends ThemeExtension<TAvatarThemeData> {
             ),
     );
   }
-}
-
-// Internal bridge, deliberately excluded from the public barrel exports.
-@internal
-extension TAvatarThemeDataLayout on TAvatarThemeData {
-  bool get hasExplicitDimension => dimension != null || _dimensionLerp != null;
 }
 
 class _InterpolatedAvatarThemeData extends TAvatarThemeData {
