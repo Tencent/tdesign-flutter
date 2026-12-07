@@ -1,5 +1,4 @@
 dependency_overrides:
-  flutter_plugin_android_lifecycle: 2.0.32
   image_picker:
     git:
       url: https://gitcode.com/CPF-Flutter/flutter_packages.git
