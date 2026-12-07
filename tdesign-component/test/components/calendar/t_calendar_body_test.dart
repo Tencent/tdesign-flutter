@@ -219,12 +219,4 @@ void main() {
       expect(months, isNotEmpty);
     });
   });
-
-  group('TCalendarBody 工具方法', () {
-    test('_listEqualsDate 经 didUpdateWidget 间接覆盖', () {
-      // _listEqualsDate 为私有静态方法，由 didUpdateWidget 的 selectionChanged
-      // 分支调用；上面"选中变更触发重建"用例已覆盖其执行路径。
-      expect(true, isTrue);
-    });
-  });
 }
