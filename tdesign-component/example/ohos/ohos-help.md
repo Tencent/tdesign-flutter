@@ -1,6 +1,6 @@
 # 环境变量配置
 
-GitHub Actions 的 `Build / Ohos / HAP` 使用 JDK 21、HarmonyOS CLI `26.0.0.821` 和 CPF Flutter `3.41.9+ohos-1.0.4`。CI 以 API 26 编译，生成目标 API 24 的未签名 ARM64 Debug HAP。通过构建后，在该次工作流的 Artifacts 中下载 `tdesign-flutter-ohos-arm64-debug`。
+GitHub Actions 的 `Build / Ohos / HAP` 使用 JDK 21、HarmonyOS CLI `26.0.0.821` 和 CPF Flutter `3.41.9+ohos-1.0.4`。CI 以 API 26 编译，生成目标 API 24 的未签名 ARM64 Debug HAP。通过构建后，在该次工作流的 Artifacts 中下载 `tdesign_flutter_<组件版本>_<7 位提交 SHA>.zip`，解压后得到同名的 `.hap`。
 
 > **仓库迁移**：Flutter OH 相关仓库已迁移至 [CPF-Flutter](https://gitcode.com/CPF-Flutter)，旧的 `gitee.com/openharmony-sig` 地址不再维护。
 > - Flutter SDK：[CPF-Flutter/flutter_flutter](https://gitcode.com/CPF-Flutter/flutter_flutter)

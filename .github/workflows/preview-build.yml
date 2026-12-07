@@ -20,8 +20,8 @@ jobs:
     uses: ./.github/workflows/build-apk.yml
     with:
       flutter-version: '3.32.0'
-      version: ${{ needs.prepare-demo.outputs.version }}
-      build-number: ${{ needs.prepare-demo.outputs.build-number }}
+      package-basename: ${{ needs.prepare-demo.outputs.package-basename }}
+      preview-download: true
 
   tdesign-flutter-site:
     needs: prepare-demo

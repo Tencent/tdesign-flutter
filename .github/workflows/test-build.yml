@@ -32,8 +32,7 @@ jobs:
     uses: ./.github/workflows/build-apk.yml
     with:
       flutter-version: ${{ matrix.flutter-version }}
-      version: ${{ needs.prepare-demo.outputs.version }}
-      build-number: ${{ needs.prepare-demo.outputs.build-number }}
+      package-basename: ${{ needs.prepare-demo.outputs.package-basename }}
 
   # 与其他平台共用本次运行生成的 Demo 资源。
   ohos:
@@ -116,13 +115,18 @@ jobs:
 
       - name: Build ARM64 debug HAP
         working-directory: tdesign-component/example
-        run: flutter build hap --no-pub --debug --no-codesign --target-platform ohos-arm64
+        env:
+          PACKAGE_BASENAME: ${{ needs.prepare-demo.outputs.package-basename }}
+        run: |
+          flutter build hap --no-pub --debug --no-codesign --target-platform ohos-arm64
+          output=ohos/entry/build/default/outputs/default
+          mv "$output/entry-default-unsigned.hap" "$output/${PACKAGE_BASENAME}.hap"
 
       - name: Upload ARM64 debug HAP
         uses: actions/upload-artifact@v4
         with:
-          name: tdesign-flutter-ohos-arm64-debug
-          path: tdesign-component/example/ohos/entry/build/default/outputs/default/entry-default-unsigned.hap
+          name: ${{ needs.prepare-demo.outputs.package-basename }}
+          path: tdesign-component/example/ohos/entry/build/default/outputs/default/${{ needs.prepare-demo.outputs.package-basename }}.hap
           if-no-files-found: error
           compression-level: 0
 
