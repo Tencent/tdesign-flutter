@@ -123,7 +123,7 @@ jobs:
           fi
           echo "package-basename=$PACKAGE_BASENAME" >> "$GITHUB_OUTPUT"
 
-      - name: Resolve uploaded artifacts and check for an existing publication
+      - name: Resolve uploaded artifacts and find the preview comment
         if: steps.pr.outputs.preview-run-id != ''
         id: artifacts
         env:
@@ -148,30 +148,23 @@ jobs:
               throw new Error('The completed build does not contain all required preview artifacts');
             }
 
-            const publicationKey = [context.payload.workflow_run.head_sha, web.id, apk.id, hap.id].join(':');
             const comments = await github.paginate(github.rest.issues.listComments, {
               owner, repo, issue_number, per_page: 100,
             });
             const comment = comments.find(({ user, body }) =>
               user?.login === 'github-actions[bot]' && body?.includes('<!-- AUTO_PREVIEW_HOOK -->')
             );
-            if (comment?.body.includes(`<!-- AUTO_PREVIEW_ARTIFACTS:${publicationKey} -->`)) {
-              core.info(`This preview was already published in comment ${comment.id}`);
-              return;
-            }
-
             const downloadUrl = (runId, artifactId) =>
               `${context.serverUrl}/${owner}/${repo}/actions/runs/${runId}/artifacts/${artifactId}`;
             core.setOutput('web-artifact-id', String(web.id));
             core.setOutput('apk-url', downloadUrl(previewRunId, apk.id));
             core.setOutput('hap-url', downloadUrl(previewRunId, hap.id));
-            core.setOutput('publication-key', publicationKey);
             if (comment) {
               core.setOutput('comment-id', String(comment.id));
             }
 
       - name: Download Web artifact
-        if: steps.artifacts.outputs.publication-key != ''
+        if: steps.artifacts.outputs.web-artifact-id != ''
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           artifact-ids: ${{ steps.artifacts.outputs.web-artifact-id }}
@@ -181,7 +174,7 @@ jobs:
           run-id: ${{ steps.pr.outputs.preview-run-id }}
 
       - name: Deploy preview to Surge
-        if: steps.artifacts.outputs.publication-key != ''
+        if: steps.artifacts.outputs.web-artifact-id != ''
         id: deploy
         env:
           PR_NUMBER: ${{ steps.pr.outputs.result }}
@@ -199,7 +192,7 @@ jobs:
           echo "url=$DEPLOY_DOMAIN" >> "$GITHUB_OUTPUT"
 
       - name: Verify deployed Flutter Web assets
-        if: steps.artifacts.outputs.publication-key != ''
+        if: steps.artifacts.outputs.web-artifact-id != ''
         env:
           DEPLOY_URL: ${{ steps.deploy.outputs.url }}
         run: |
@@ -233,7 +226,7 @@ jobs:
           exit 1
 
       - name: Confirm PR still points to the preview commit
-        if: steps.artifacts.outputs.publication-key != ''
+        if: steps.artifacts.outputs.web-artifact-id != ''
         id: current_pr
         env:
           PR_NUMBER: ${{ steps.pr.outputs.result }}
@@ -279,7 +272,6 @@ jobs:
             - [下载 ohos：${{ steps.build_env.outputs.package-basename }}.hap (unzip and install)](${{ steps.artifacts.outputs.hap-url }})
 
             <!-- AUTO_PREVIEW_HOOK -->
-            <!-- AUTO_PREVIEW_ARTIFACTS:${{ steps.artifacts.outputs.publication-key }} -->
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
