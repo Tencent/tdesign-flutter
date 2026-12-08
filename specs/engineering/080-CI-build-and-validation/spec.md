@@ -1,5 +1,15 @@
 # CI 与 Demo APK 构建优化
 
+## 鸿蒙示例调试包（#1277）
+
+GitHub CI 在 Linux x64 上复用 Demo 资源任务，使用固定版本的 HarmonyOS CLI 和 CPF Flutter OH 构建示例。工程声明编译 SDK `26.0.0`，HAP 目标为 `6.1.1(24)`。工作流上传一个 ARM64 Debug HAP。调试包使用无签名构建配置，发布签名由独立流程处理。
+
+验收要求是鸿蒙任务成功，且从 GitHub Actions 下载的归档包含一个完整的 ARM64 Debug HAP，包内清单的目标 API 为 24。
+
+PR 的 PREVIEW_BUILD 在资源准备后并行构建 Web、APK 和 HAP；develop push 的 CI / Validate 复用 HAP workflow。PREVIEW_PUBLISH 仅接收 PREVIEW_BUILD 的成功完成事件，读取同一次运行的元数据与三项产物，部署并校验 Web 后更新评论。Web 下载失败时由 download-artifact 中止发布，不额外查询其存在性。发布器从默认分支执行，不执行产物中的脚本。
+
+build-env.txt 只包含 PR_NUMBER、VERSION 和 PACKAGE_BASENAME，文件名由 prepare-demo 生成一次。发布器校验其与来源 PR、组件版本及提交 SHA 一致，并在写入前再次确认 PR 仍指向该提交。按 AUTO_PREVIEW_HOOK 标记更新同一条评论，没有则创建；评论保留 Web Site、Web Demo、APK Download，两个下载链接显示实际安装包文件名及 `(unzip and install)`。不保留旧元数据格式或旧名产物的兼容分支。
+
 ## 背景与目标
 
 PR 的相同 SDK APK 重复构建，平台矩阵反复生成资源，网站与 APK 串行。只在本轮减少重复工作，保留双 SDK、release 和现有回归口径。
@@ -10,7 +20,7 @@ PR 的相同 SDK APK 重复构建，平台矩阵反复生成资源，网站与 A
 - PR 的最低版本 APK 同时用于兼容验证和下载，latest APK 仍由 test-build 验证；develop push 保留双版本 APK。Web 和 APK 在资源准备后并行。
 - APK 只执行普通 flutter build apk --release，保留 Flutter 默认依赖解析和原生插件准备，不增加独立 pub get、--no-pub 或双版本锁文件分支。
 - Gradle 保持 8.14，仅将 all 分发改成 bin；增加 Gradle 缓存并使用现有 JDK 17，NDK 跟随 SDK。Android 工程除此两处以外维持基线。
-- 包内版本号沿用原日期方案，下载文件名沿用组件版本与工作流运行编号。Example 锁文件继续忽略，自定义版本序号及依赖锁定不属于本轮。
+- 包内版本号沿用原日期方案，PR 下载的 APK 与 HAP 使用 `tdesign_flutter_<组件版本>_<7 位提交 SHA>` 作为安装包文件名和 APK ZIP 名；HAP ZIP 追加 -ohos，满足同一次运行中 Artifact 名唯一的要求。Example 锁文件继续忽略，自定义版本序号及依赖锁定不属于本轮。
 - l10n 明确输出到 lib/l10n，不声明废弃 synthetic-package 选项。保留 ARB、导入和 generate: true，不升级工具链。
 
 ## 取舍与兼容

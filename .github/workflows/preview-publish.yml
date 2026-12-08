@@ -16,7 +16,7 @@ permissions:
 jobs:
   preview-success:
     runs-on: ubuntu-latest
-    if: >
+    if: >-
       github.event.workflow_run.event == 'pull_request' &&
       github.event.workflow_run.conclusion == 'success'
     steps:
@@ -48,12 +48,15 @@ jobs:
               pull.head.ref === run.head_branch
             );
             if (matches.length !== 1) {
-              core.setFailed(`Expected one source PR for ${run.head_sha}, found ${matches.length}`);
+              core.notice(`Expected one current PR for ${run.head_sha}, found ${matches.length}`);
               return;
             }
-            return String(matches[0].number);
+            const [pr] = matches;
+            core.setOutput('base-ref', pr.base.ref);
+            return String(pr.number);
 
       - name: Download preview metadata
+        if: steps.pr.outputs.result != ''
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           name: build-env
@@ -62,19 +65,21 @@ jobs:
           run-id: ${{ github.event.workflow_run.id }}
 
       - name: Validate preview metadata
+        if: steps.pr.outputs.result != ''
         id: build_env
         shell: bash
         env:
           EXPECTED_PR_NUMBER: ${{ steps.pr.outputs.result }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
           METADATA_FILE="$RUNNER_TEMP/preview-metadata/build-env.txt"
           PR_NUMBER=
           VERSION=
-          BUILD_NUMBER=
+          PACKAGE_BASENAME=
           SEEN_PR_NUMBER=0
           SEEN_VERSION=0
-          SEEN_BUILD_NUMBER=0
+          SEEN_PACKAGE_BASENAME=0
 
           while IFS='=' read -r key value; do
             case "$key" in
@@ -88,10 +93,10 @@ jobs:
                 VERSION=$value
                 SEEN_VERSION=1
                 ;;
-              BUILD_NUMBER)
-                (( SEEN_BUILD_NUMBER == 0 )) || { echo "::error::Duplicate metadata key: $key"; exit 1; }
-                BUILD_NUMBER=$value
-                SEEN_BUILD_NUMBER=1
+              PACKAGE_BASENAME)
+                (( SEEN_PACKAGE_BASENAME == 0 )) || { echo "::error::Duplicate metadata key: $key"; exit 1; }
+                PACKAGE_BASENAME=$value
+                SEEN_PACKAGE_BASENAME=1
                 ;;
               *)
                 echo "::error::Unexpected metadata key: $key"
@@ -100,18 +105,52 @@ jobs:
             esac
           done < "$METADATA_FILE"
 
-          [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]
-          [[ "$BUILD_NUMBER" =~ ^[1-9][0-9]*$ ]]
-          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$ ]]
+          if [[ ! "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]] ||
+             [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Invalid PR number or version in preview metadata"
+            exit 1
+          fi
           if [ "$PR_NUMBER" != "$EXPECTED_PR_NUMBER" ]; then
             echo "::error::Metadata PR does not match the workflow source PR"
             exit 1
           fi
 
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "build_number=$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
+          if [[ ! "$PACKAGE_BASENAME" =~ ^tdesign_flutter_(.+)_([0-9a-f]{7})$ ]] ||
+             [[ "${BASH_REMATCH[1]}" != "$VERSION" || "${BASH_REMATCH[2]}" != "${SOURCE_SHA:0:7}" ]]; then
+            echo "::error::Package basename does not match the metadata version and source commit"
+            exit 1
+          fi
+          echo "package-basename=$PACKAGE_BASENAME" >> "$GITHUB_OUTPUT"
+
+      - name: Resolve uploaded artifacts
+        if: steps.pr.outputs.result != ''
+        id: artifacts
+        env:
+          PREVIEW_RUN_ID: ${{ github.event.workflow_run.id }}
+          PACKAGE_BASENAME: ${{ steps.build_env.outputs.package-basename }}
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const { owner, repo } = context.repo;
+            const previewRunId = Number(process.env.PREVIEW_RUN_ID);
+            const basename = process.env.PACKAGE_BASENAME;
+            const artifacts = (await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
+              owner, repo, run_id: previewRunId, per_page: 100,
+            })).filter(({ expired }) => !expired);
+            const apk = artifacts.find(({ name }) => name === basename);
+            const hap = artifacts.find(({ name }) => name === `${basename}-ohos`);
+            if (!apk || !hap) {
+              throw new Error('The completed build does not contain all required preview artifacts');
+            }
+
+            const downloadUrl = (runId, artifactId) =>
+              `${context.serverUrl}/${owner}/${repo}/actions/runs/${runId}/artifacts/${artifactId}`;
+            core.setOutput('apk-url', downloadUrl(previewRunId, apk.id));
+            core.setOutput('hap-url', downloadUrl(previewRunId, hap.id));
 
       - name: Download Web artifact
+        if: steps.pr.outputs.result != ''
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           name: tdesign-flutter-web
@@ -119,30 +158,8 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           run-id: ${{ github.event.workflow_run.id }}
 
-      - name: Resolve APK artifact URL
-        id: apk
-        # 固定 github-script v9.0.0：查询本次 Build run 的 APK Artifact ID，生成可点击的下载地址。
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          result-encoding: string
-          script: |
-            const runId = context.payload.workflow_run.id;
-            const { data } = await github.rest.actions.listWorkflowRunArtifacts({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              run_id: runId,
-            });
-            const artifact = data.artifacts.find(
-              ({ name, expired }) => name === 'tdesign-flutter-apk' && !expired,
-            );
-            if (!artifact) {
-              core.setFailed(`tdesign-flutter-apk artifact not found in run ${runId}`);
-              return;
-            }
-            return `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${runId}/artifacts/${artifact.id}`;
-
       - name: Deploy preview to Surge
+        if: steps.pr.outputs.result != ''
         id: deploy
         env:
           PR_NUMBER: ${{ steps.pr.outputs.result }}
@@ -160,6 +177,7 @@ jobs:
           echo "url=$DEPLOY_DOMAIN" >> "$GITHUB_OUTPUT"
 
       - name: Verify deployed Flutter Web assets
+        if: steps.pr.outputs.result != ''
         env:
           DEPLOY_URL: ${{ steps.deploy.outputs.url }}
         run: |
@@ -192,79 +210,52 @@ jobs:
           echo "Flutter Web deployment is incomplete; preview comment will not publish a broken URL" >&2
           exit 1
 
+      - name: Confirm PR still points to the preview commit
+        if: steps.pr.outputs.result != ''
+        id: current_pr
+        env:
+          PR_NUMBER: ${{ steps.pr.outputs.result }}
+          BASE_REF: ${{ steps.pr.outputs.base-ref }}
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const preview = context.payload.workflow_run;
+            const { data: pull } = await github.rest.pulls.get({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: Number(process.env.PR_NUMBER),
+            });
+            if (
+              pull.state === 'open' &&
+              pull.base.ref === process.env.BASE_REF &&
+              pull.head.sha === preview.head_sha &&
+              pull.head.ref === preview.head_branch &&
+              pull.head.repo?.id === preview.head_repository.id
+            ) {
+              core.setOutput('current', 'true');
+            } else {
+              core.notice('The PR changed during preview publication. Leaving the previous preview comment in place.');
+            }
+
       - name: Update preview comment
+        if: steps.current_pr.outputs.current == 'true'
         uses: TDesignOteam/workflows/actions/maintain-one-comment@4e2d1063b106761c54bf9bf58a7502f9017c4b4b
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+          number: ${{ steps.pr.outputs.result }}
+          body-include: "<!-- AUTO_PREVIEW_HOOK -->"
           body: |
+            ## Web Site
+
             <a href="${{ steps.deploy.outputs.url }}"><img height="96" alt="完成" src="https://user-images.githubusercontent.com/15634204/150816437-9f5bb788-cd67-4cbc-9897-b82d74e9aa65.png" /></a>
 
             ## Web Demo
             - [web-example](${{ steps.deploy.outputs.url }}/flutter/example/)
 
-            ## APK 下载
-            - [下载 APK（ZIP，解压后安装）](${{ steps.apk.outputs.result }})
+            ## APK Download
+
+            - [下载 APK：${{ steps.build_env.outputs.package-basename }}.apk (unzip and install)](${{ steps.artifacts.outputs.apk-url }})
+            - [下载 ohos：${{ steps.build_env.outputs.package-basename }}.hap (unzip and install)](${{ steps.artifacts.outputs.hap-url }})
 
             <!-- AUTO_PREVIEW_HOOK -->
-          number: ${{ steps.pr.outputs.result }}
-          body-include: "<!-- AUTO_PREVIEW_HOOK -->"
-
-      - name: Report publish failure
-        if: failure() && steps.pr.outcome == 'success'
-        uses: TDesignOteam/workflows/actions/maintain-one-comment@4e2d1063b106761c54bf9bf58a7502f9017c4b4b
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          body: |
-            [<img height="96" alt="失败" src="https://user-images.githubusercontent.com/5378891/75333447-1e63a280-58c1-11ea-975d-235367fd1522.png">](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
-            <!-- AUTO_PREVIEW_HOOK -->
-          number: ${{ steps.pr.outputs.result }}
-          body-include: "<!-- AUTO_PREVIEW_HOOK -->"
-
-  preview-failed:
-    runs-on: ubuntu-latest
-    if: >
-      github.event.workflow_run.event == 'pull_request' &&
-      github.event.workflow_run.conclusion == 'failure'
-    steps:
-      - name: Resolve source PR
-        id: pr
-        # 按来源分支查询 PR，并校验来源仓库和提交，以便写入失败评论。
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          result-encoding: string
-          script: |
-            const run = context.payload.workflow_run;
-            const source = run.head_repository?.full_name;
-            if (!source || !run.head_branch || !run.head_sha) {
-              throw new Error('Source repository, branch, or SHA is missing');
-            }
-            const pulls = await github.paginate(github.rest.pulls.list, {
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              state: 'open',
-              head: `${source.split('/')[0]}:${run.head_branch}`,
-              per_page: 100,
-            });
-            const matches = pulls.filter((pull) =>
-              pull.base.repo.full_name === `${context.repo.owner}/${context.repo.repo}` &&
-              ['develop', 'main'].includes(pull.base.ref) &&
-              pull.head.sha === run.head_sha &&
-              pull.head.repo?.full_name === source &&
-              pull.head.ref === run.head_branch
-            );
-            if (matches.length !== 1) {
-              core.setFailed(`Expected one source PR for ${run.head_sha}, found ${matches.length}`);
-              return;
-            }
-            return String(matches[0].number);
-
-      - name: Report build failure
-        uses: TDesignOteam/workflows/actions/maintain-one-comment@4e2d1063b106761c54bf9bf58a7502f9017c4b4b
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          body: |
-            [<img height="96" alt="失败" src="https://user-images.githubusercontent.com/5378891/75333447-1e63a280-58c1-11ea-975d-235367fd1522.png">](${{ github.event.workflow_run.html_url }})
-            <!-- AUTO_PREVIEW_HOOK -->
-          number: ${{ steps.pr.outputs.result }}
-          body-include: "<!-- AUTO_PREVIEW_HOOK -->"
