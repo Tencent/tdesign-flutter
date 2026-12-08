@@ -12,7 +12,7 @@
 | A01 | Input/Textarea | 空内容长按粘贴、中文组合输入、选区、清空、焦点与键盘收起后值保留 | 011-text / 028-stepper / 055 | 未执行 | 未执行 | 未执行 | 待设备/设计/审查证据 |
 | A02 | Form/Stepper | 必填和自定义校验、父级接受/拒绝变更、键盘/IME、边界及 disabled | 028-stepper / 039-form / 055 | 未执行 | 未执行 | 未执行 | 待设备/设计/审查证据 |
 | B01 | Popup/Popover | 五方向、窄屏、键盘、重复开关、返回键、安全区、卸载后回调 | 001 / 003 / 019 | 未执行 | 未执行 | 未执行 | 待设备/设计/审查证据 |
-| B02 | DropdownMenu | 真实滚动锚点跟随、单/多选确认取消、遮罩、非仿射 Impeller 路径 | 001 / 011-dropdown | 未执行 | 未执行 | 未执行 | 待设备/设计/审查证据 |
+| B02 | DropdownMenu | 真实滚动锚点跟随、单/多选确认取消、遮罩、非仿射 Impeller 路径 | [DropdownMenu](../../components/001-Feedback-DropdownMenu/spec.md)（历史 001 / 011） | 未执行 | 未执行 | 未执行 | 待设备/设计/审查证据 |
 | B03 | ActionSheet/Dialog | 每个列表/宫格入口、禁用项、连续开关及两个 Popup consumer 扩展场景 | 009 / 055 | 未执行 | 未执行 | 未执行 | 待设备/设计/审查证据 |
 | B04 | Message/Toast/NoticeBar | 真实触发、默认/零时长关闭、并发替换、跑马灯循环、触摸/拦截与销毁 | 004 / 005 / 007 | 未执行 | 未执行 | 未执行 | 待设备/设计/审查证据 |
 | C01 | Picker/DateTimePicker/Calendar | 日期边界/闰日、拖动和惯性、renderLabel 更新、草稿确认取消与重新打开 | 025 / 026 / 056 | 未执行 | 未执行 | 未执行 | 待设备/设计/审查证据 |

@@ -36,7 +36,7 @@
         {
           "name": "pub-get",
           "command": [
-            "/Users/rs/fvm/versions/3.32.0/bin/flutter",
+            "flutter",
             "pub",
             "get",
             "--offline"
@@ -47,7 +47,7 @@
         {
           "name": "api-generate",
           "command": [
-            "/Users/rs/.nvm/versions/node/v24.15.0/bin/node",
+            "node",
             "tool/generate_api.mjs"
           ],
           "exit_code": 0,
@@ -56,7 +56,7 @@
         {
           "name": "api-check",
           "command": [
-            "/Users/rs/.nvm/versions/node/v24.15.0/bin/node",
+            "node",
             "tool/generate_api.mjs",
             "--check"
           ],
@@ -66,7 +66,7 @@
         {
           "name": "font-and-tool-tests",
           "command": [
-            "/Users/rs/fvm/versions/3.32.0/bin/flutter",
+            "flutter",
             "test",
             "--no-pub",
             "test/tool/run_visual_regression_test.dart",
@@ -79,7 +79,7 @@
         {
           "name": "analyze",
           "command": [
-            "/Users/rs/fvm/versions/3.32.0/bin/flutter",
+            "flutter",
             "analyze",
             "--no-pub",
             "--fatal-infos"
@@ -99,7 +99,7 @@
         {
           "name": "api-generate",
           "command": [
-            "/Users/rs/.nvm/versions/node/v24.15.0/bin/node",
+            "node",
             "tool/generate_api.mjs"
           ],
           "exit_code": 0,
@@ -108,7 +108,7 @@
         {
           "name": "api-check",
           "command": [
-            "/Users/rs/.nvm/versions/node/v24.15.0/bin/node",
+            "node",
             "tool/generate_api.mjs",
             "--check"
           ],
@@ -118,7 +118,7 @@
         {
           "name": "font-and-tool-tests",
           "command": [
-            "/Users/rs/fvm/versions/3.47.7/bin/flutter",
+            "flutter",
             "test",
             "--no-pub",
             "test/tool/run_visual_regression_test.dart",
@@ -131,7 +131,7 @@
         {
           "name": "analyze",
           "command": [
-            "/Users/rs/fvm/versions/3.47.7/bin/flutter",
+            "flutter",
             "analyze",
             "--no-pub",
             "--fatal-infos"
@@ -143,5 +143,6 @@
     }
   },
   "scope": "Chinese API comments and generated documentation only; no implementation, signature, default, ownership, binding rule, test, dependency declaration or font resource changes.",
-  "not_rerun": "Component Widget tests, Web release experiments and Android/iOS device runs; historical results retain their original candidate scope."
+  "not_rerun": "Component Widget tests, Web release experiments and Android/iOS device runs; historical results retain their original candidate scope.",
+  "metadata_redaction_note": "Personal branch names and local installation/artifact locations omitted or normalized. Historical SDKs, candidate/code/input/log hashes, commands arguments, results and verification boundaries remain unchanged; this edit does not rerun validation."
 }
