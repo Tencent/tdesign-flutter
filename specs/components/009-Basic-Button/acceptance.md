@@ -3,7 +3,7 @@
 <a id="record-009-contract-alignment"></a>
 <a id="record-037-disabled-theme-alignment"></a>
 
-## 本次范围
+## 历史记录范围
 
 2026-10-20 原记录整理；未重跑组件、Golden、设备或远端CI。以下结论仅限原候选与范围。
 
@@ -46,10 +46,10 @@ Linux Flutter3.32.0仅更新已审查的30张基线：BackTop2、Drawer4、Index
 
 ## 默认文字布局检查点
 
-代码候选 `dd9aff95b3e32e5e881e4800feeb9f079a0df742`（PR 文档提交 `48b3df0b40c952a577ddf0b9752243abb9447f3c` 未改变源码）。Flutter 3.32.0 / 3.47.8 的本机相关功能回归通过；Android 17 真机与 iOS 18.2 模拟器观察使用系统字体、应用内 1/2/3 倍线性 TextScaler，不能外推为系统非线性缩放或实体 iPhone 已验收。
+行为与视觉基线为 `0239a643f1721689f7347d15e0554d55547fb046`。[远端 CI](https://github.com/Tencent/tdesign-flutter/actions/runs/47919206599) 的双版本组件、工具、示例、Analyze、Linux Flutter 3.32.0 两组 Golden 和 Android/iOS/Web 构建全部通过。首轮覆盖率及 Golden 失败已在该检查点解决，旧失败不再作为当前待办。
 
-本轮跨组件 CI 的失败原因、测试归属调整与 Golden 审查结论统一见 [Text 验收记录](../011-Basic-Text/acceptance.md#默认文字布局检查点)，不将合并运行覆盖率作为独立门禁通过证明。
+跨组件覆盖率、测试结构与系统字体观察范围统一见 [Text 验收记录](../011-Basic-Text/acceptance.md#默认文字布局检查点)。本轮仅整理测试与文档，生产源码、字体资产和 Golden 与上述检查点一致。
 
-原生行框策略改善“按钮”的上下留白，但“一”、英文小写和混排字形不保证墨迹绝对居中；不采用逐文案位移。
+原生行框策略改善“按钮”的上下留白；任意字形的墨迹不保证绝对居中，不采用逐文案位移。#1233 原报告环境仍待复核。
 
-后续状态集中维护在 [tasks.md](./tasks.md)，最终结果以 PR 对应提交的远端检查为准。
+剩余设备、设计与发布事项见 [tasks.md](./tasks.md)，不因 CI 通过而自动关闭。
