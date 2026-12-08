@@ -7,6 +7,10 @@ docClass: timeline
 
 ## 🌈 1.1.2 `2026-12-08`
 
+### ⚠️ 1.2.0 升级预告
+
+tdesign_flutter 计划在 1.2.0 迁移到独立的 material_ui 和 cupertino_ui 包，并将最低支持版本调整为 Flutter 3.50.0。如果你的项目仍使用较早版本的 Flutter，可以继续使用 1.1.2，并提前安排 SDK 升级。具体的依赖和导入调整，以及不兼容升级会随 1.2.0 的迁移指南一并发布。
+
 ### 🚨 Breaking Changes
 
 - `Loading`: 三个内部加载指示器的 `createState()` 统一声明为返回 Flutter 的 `State` 类型。仅在继承这些内部指示器、并把返回值用作 `TickerProvider` 时，需要先检查类型。 @runoob-coder ([#1267](https://github.com/Tencent/tdesign-flutter/pull/1267))
