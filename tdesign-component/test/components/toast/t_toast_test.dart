@@ -1388,6 +1388,45 @@ void main() {
     }
 
     for (final direction in IconTextDirection.values) {
+      for (final scale in [1.0, 2.0, 3.0]) {
+        testWidgets('ellipsis and bounds $direction $scale', (tester) async {
+          await pumpHost(
+            tester,
+            width: 320,
+            scale: scale,
+            height: direction == IconTextDirection.horizontal ? 320 : 400,
+          );
+          for (final manual in [false, true]) {
+            final message = manual ? fourLines : longMessage;
+            final visible = manual ? 'A\nB\nC…' : message;
+            await showToastAndPump(tester, (context) {
+              TToast.showFail(
+                message,
+                context: context,
+                direction: direction,
+                placement: manual
+                    ? TToastPlacement.top
+                    : TToastPlacement.bottom,
+                maxLines: 3,
+                textStyle: textStyle,
+                duration: const Duration(milliseconds: 100),
+              );
+            });
+            expectInsideOverlay(tester, visible);
+            expect(visibleLines(tester, visible, ellipsized: !manual), 3);
+            final label = tester.widget<Text>(find.text(visible));
+            expect(label.maxLines, 3);
+            expect(label.overflow, TextOverflow.ellipsis);
+            if (manual) {
+              expect(label.semanticsLabel, message);
+            }
+            await waitForDismiss(tester);
+          }
+        });
+      }
+    }
+
+    for (final direction in IconTextDirection.values) {
       testWidgets('手动换行超出上限 direction=$direction', (tester) async {
         await pumpHost(tester, width: 160, scale: 2);
         for (final (source, visible, lineCount) in [
