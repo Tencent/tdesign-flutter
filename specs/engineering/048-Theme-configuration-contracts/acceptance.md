@@ -108,7 +108,7 @@ PR 拆分、重放、分支切换与重复推送记录已移除。影响最终�
 
 ### 候选与结论
 
-本节独立于上文历史验收。基于 develop `058ac453bc4bf5974ee9e69fef1150de8e156c0b`，本地分支 `rss1102/fix/theme-resolver-implements-compat`；仅修改两个 ThemeData 的内部解析、相关测试与本 Spec，不修改现有 FAQ 工作区；本节记录推送前的本地验收。
+本节独立于上文历史验收。基于 develop `058ac453bc4bf5974ee9e69fef1150de8e156c0b`；仅修改两个 ThemeData 的内部解析、相关测试与本 Spec，不修改现有 FAQ 工作区；本节记录推送前的本地验收。
 
 五个 `@internal` 解析方法移至不经公开 barrel 导出的命名 extension，计算由同文件私有函数完成；类内不再声明这些解析成员或私有过渡 getter。`copyWith` / `lerp` 只从库内插值对象安全读取过渡状态，旧 `implements` 作为普通公开字段来源参与插值。构造、字段、方法参数、默认值和优先级未改；组件、Controller、回调及生命周期实现均未改。
 

@@ -1,6 +1,5 @@
 {
   "base": "071efaba0111d868efe0b6a7ce55f6f784069a62",
-  "branch": "rss1102/fix/overlay-lifecycle-1.0.1",
   "code_test_api_files": [
     "tdesign-component/example/assets/api/loading_api.md",
     "tdesign-component/lib/src/components/loading/t_loading_controller.dart",
@@ -167,5 +166,6 @@
     "blocking_findings": [],
     "scope": "核对 Message 重复 dismiss 与回调次数、Loading 普通/遮挡后卸载且无后续 show/dismiss 的直接 dispose 断言、Toast 遮挡/State 重建及同 ID 新旧会话隔离。内容 Entry 的 maintainState 未改变，独立哨兵不接收交互；卸载后的微任务复核 owner，过期清理按实例身份隔离。公开签名、原默认值、匿名替换及全局唯一规则保留。"
   },
-  "visual": "Nonvisual logic/callback/lifecycle changes. No Golden update or device validation. No remote CI."
+  "visual": "Nonvisual logic/callback/lifecycle changes. No Golden update or device validation. No remote CI.",
+  "metadata_redaction_note": "Personal branch names, local preview origins and installation/probe paths are omitted or normalized. SDK versions, page routes, candidate/code/input/log hashes, results and verification boundaries retain their original meaning. This metadata edit does not rerun validation."
 }

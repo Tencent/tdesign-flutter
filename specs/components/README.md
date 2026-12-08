@@ -22,7 +22,7 @@
 | [Dialog](010-Feedback-Dialog/spec.md) | 反馈 / Feedback | [010 · Dialog 官方基线对齐](010-Feedback-Dialog/spec.md)<br>[083 · Dialog 文字槽恢复与共享 Theme](010-Feedback-Dialog/spec.md#record-083-text-slot-restoration) |
 | [Divider](013-Basic-Divider/spec.md) | 基础 / Basic | [013 · Divider 小程序视觉契约对齐](013-Basic-Divider/spec.md#record-013-miniprogram-alignment)<br>[038 · Divider 垂直间距对齐](013-Basic-Divider/spec.md#record-038-vertical-spacing) |
 | [Drawer](029-Navigation-Drawer/spec.md) | 导航 / Navigation | [029 · Drawer 设计与交互契约收敛](029-Navigation-Drawer/spec.md) |
-| [DropdownMenu](001-Feedback-DropdownMenu/spec.md) | 反馈 / Feedback | [001 · TDropdownMenu：稳定锚定浮层与菜单切换动画](001-Feedback-DropdownMenu/spec.md#record-001-anchored-overlay)<br>[011 · DropdownMenu Figma、Demo 与组件契约对齐](001-Feedback-DropdownMenu/spec.md#record-011-official-demos) |
+| [DropdownMenu](001-Feedback-DropdownMenu/spec.md) | 反馈 / Feedback | [锚定与官方 Demo（历史 001 / 011）](001-Feedback-DropdownMenu/spec.md#record-001-anchored-overlay)<br>[Controller 隔离](001-Feedback-DropdownMenu/spec.md#shared-controller-state-isolation)<br>[联合验收证据](001-Feedback-DropdownMenu/evidence/controller-validation.md) |
 | [Empty](031-DataDisplay-Empty/spec.md) | 数据展示 / DataDisplay | [031 · Empty 设计对齐与 API 收敛](031-DataDisplay-Empty/spec.md) |
 | [Fab](010-Basic-Fab/spec.md) | 基础 / Basic | [010 · TFab 视觉与拖拽契约对齐](010-Basic-Fab/spec.md) |
 | [Footer](032-DataDisplay-Footer/spec.md) | 数据展示 / DataDisplay | [032 · Footer 设计对齐与 API 收敛](032-DataDisplay-Footer/spec.md) |

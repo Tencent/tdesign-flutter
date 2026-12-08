@@ -186,8 +186,7 @@
     }
   ],
   "locale": {
-    "entry": null,
-    "removedTemporaryEntryName": "pr1156_locale_entry.dart",
+    "entry": "temporary locale probe (not retained as a repository attachment)",
     "flutter": "3.32.0",
     "observed": [
       "确认",
@@ -197,8 +196,7 @@
     "scope": "fresh local standalone web build"
   },
   "asset": {
-    "entry": null,
-    "removedTemporaryEntryName": "pr1156_asset_entry.dart",
+    "entry": "temporary asset probe (not retained as a repository attachment)",
     "flutter": "3.32.0",
     "scope": "fresh local standalone web build",
     "observed": [
@@ -219,5 +217,6 @@
     "guides-locale-english.png": "cc708451ec7b3a364395707091421fd74723882bf0febe7597d362ec861e1d92",
     "guides-resource-theme.png": "77ef7898f14c8b52a1c3a08d785d97a1823deeed0d9cab416a0c9ec48c6d3de2"
   },
-  "attachmentRetentionNote": "Non-component screenshot attachments removed; historical hashes retained without changing runtime observations or source identity."
+  "attachmentRetentionNote": "Non-component screenshot attachments removed; historical hashes retained without changing runtime observations or source identity.",
+  "metadata_redaction_note": "Personal branch names, local preview origins and installation/probe paths are omitted or normalized. SDK versions, page routes, candidate/code/input/log hashes, results and verification boundaries retain their original meaning. This metadata edit does not rerun validation."
 }

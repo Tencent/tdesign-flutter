@@ -3,38 +3,30 @@
 <a id="record-001-anchored-overlay"></a>
 <a id="record-011-official-demos"></a>
 
-## 实现组织
+## 实现职责
 
-保留 OverlayEntry 与锚定跟随架构，而不在 Demo 修正位置；实际几何与生命周期必须由组件负责。
+- 组件维护 OverlayEntry/Follower 锚定、placement 实测与滞后、动画切换及资源清理；Demo 只负责外部排列，不修补组件几何或默认视觉。
+- value/values 与回调管理选中值，Controller 只承担单目标开关命令。复用 owner 与 operation epoch，区分共享状态写保护、异步业务回调/焦点保护和失去所有权后的本地浮层清理。
+- 旧组件的 trigger、items 更新、post-frame 及动画恢复点核对 Controller 身份和 owner；失效请求仍完成 Future，不误清理新 owner，也不遗留旧 Overlay。
+- 公开 Demo、dartdoc 与生成文档随实际契约更新；不将历史方案或阶段版本名作为新增 API 或发布日期承诺。
 
-自动 placement 使用滞后与重新测量，接受实现复杂度以避免临界视口反复跳向。
+## 影响入口
 
-## 影响范围
+| 范围 | 入口 |
+| --- | --- |
+| 生产实现 | [dropdown_menu](../../../tdesign-component/lib/src/components/dropdown_menu) |
+| 组件回归 | [组件测试](../../../tdesign-component/test/components/dropdown_menu) |
+| Demo 与消费回归 | [示例测试](../../../tdesign-component/example/test/dropdown_menu) |
+| 五组件历史联合证据 | [Controller 验收](evidence/controller-validation.md) |
 
-| 范围 | 实际入口 | 维护要求 |
-| --- | --- | --- |
-| 生产实现 | [tdesign-component/lib/src/components/dropdown_menu](../../../tdesign-component/lib/src/components/dropdown_menu) | 按 spec.md 的最终方案维护配置、状态和布局 |
-| 测试与消费者 | [tdesign-component/test/components/dropdown_menu](../../../tdesign-component/test/components/dropdown_menu) | 对默认、覆盖、重建和直接组合消费者补充真实断言 |
+## 验证安排
 
-## 实施顺序与验证
+按实际变更先运行 manifest 登记的聚焦功能回归、独立生产覆盖率与严格分析；双 SDK 分别解析依赖，不能合并覆盖率替代门禁。既有窄屏、键盘、Overlay、快速切换、减少动画及非仿射 shader 的设备待办继续保留。
 
-1. 先明确最终方案、接口变化与调用方边界；新增设计决策回写 spec.md。
-2. 同步实现、公开注释、消费示例和测试；生成物只从源码生成。
-3. 围绕该职责的默认、显式配置、状态变化、异常与生命周期做真实验证；按适用范围执行双 SDK、Golden、设备或交付检查。
-4. 结果绑定候选、环境和必要证据，更新 acceptance.md；真实剩余工作只在 tasks.md 维护。
+只有绘制或布局实质改变时才在 Linux Flutter 3.32.0 检查相应 Golden；纯 Controller 逻辑或文档整理不修改基线。调度器/字体清单自测不等同于视觉通过。新增或变化的行为先更新 spec.md，执行结果绑定候选、SDK、指纹及未覆盖范围，集中写入 acceptance.md；待办只由 tasks.md 维护。
 
-前期文档整理未执行上述实现或候选验收，不据旧命令流水推定当前检查通过；本轮共享 Controller 修复的执行范围按末节与 acceptance.md 记录。
+## 证据整理
 
+一个组件保留一套核心文档。五组件联合记录归主要责任组件的 evidence/，其他组件通过链接复用，不新建仅为容纳运行日志的工程 Spec。保留旧 record-* 与 Controller 验收锚点；索引使用完整路径。
 
-## 1.0.1 controller-binding
-
-仅修改本分支所属组件生产实现及已登记回归文件，保留既有 API、默认行为及 Controller 绑定规则。直接基于最新 develop 独立验证，不依赖其他修复分支。按实际 CI manifest 执行相关组件、示例非视觉测试及调度器自测；双 SDK 分别解析依赖、严格 analyze、生产覆盖率检查和生成器一致性检查。API 别名、废弃声明等 PR 5 内容不纳入。
-
-
-## 共享 Controller 状态与回调隔离（#1195 / #1203）
-
-在 #1203 的 owner 写保护上补齐请求入口和异步恢复检查，改动限于 DropdownMenu 私有状态机；保留关闭时的本地资源清理，将共享状态/业务回调/焦点副作用与之分开。didUpdateWidget 的 post-frame 回调执行时复核 owner，不仅在安排回调时检查。
-
-回归加入既有 manifest 已登记的 t_dropdown_menu_test.dart，复用已有 item helper，不新增独立 CI 测试入口。分别验证旧 trigger、打开与关闭动画换绑、items 禁用/删除及新 owner 关闭重开，并执行整个 dropdown_menu 组件套件和生产覆盖率检查。双 SDK 分别解析依赖，运行严格分析，保留独立锁文件和 LCOV。
-
-本事项不改变 API、公开 Demo、主题、绘制或资源；不生成或更新 Golden，也不添加 specs 图片。验收证据使用文字和 JSON；本地追加补丁以已拉取的 PR head 为基线，远端合并和 CI 另行核对。
+保留四份 JSON 中的候选、SDK、源码/锁文件/日志指纹、原结果与未执行范围。仅归一化个人安装路径、移除用户名分支及无仓库附件的临时位置；不重新计算原日志指纹、不刷新日期，不把脱敏当作重新执行验证。

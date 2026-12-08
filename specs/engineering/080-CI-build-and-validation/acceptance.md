@@ -10,7 +10,7 @@
 
 ## 精简版推送前本地验收（2026-10-20）
 
-已有版本 b467d630ad98a5bd6e23e2d3df9d50174b1dfb8f 已确认推送至 PR #1179。随后在 rss1102/perf/ci-apk-minimal 独立副本中移出版本号重构、两个元数据脚本和 Example 锁文件治理；以下结论记录推送前的本地范围。远端结果按 PR #1179 的实际 head 和检查链接核对。
+已有版本 b467d630ad98a5bd6e23e2d3df9d50174b1dfb8f 已确认推送至 PR #1179。随后在独立副本中移出版本号重构、两个元数据脚本和 Example 锁文件治理；以下结论记录推送前的本地范围。远端结果按 PR #1179 的实际 head 和检查链接核对。
 
 相对 develop 基线 d0de29e8b902c910c86dca05b46fc8604790d591，8 个非 specs 修改文件按路径排序，以路径、NUL、原始内容拼接的 SHA-256 为 19c061523ed8b32e4e8ab94f689bba52fb969a1bea545fbdaf15cc1a96f912a8。Android 工程只保留 ndkVersion 跟随 Flutter 和 Gradle 8.14 all 改 bin；settings.gradle、version.gradle 与基线相同。
 

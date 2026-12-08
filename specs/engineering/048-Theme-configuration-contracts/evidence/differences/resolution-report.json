@@ -1121,8 +1121,7 @@
         "dartSdkVersion": "3.8.0",
         "devToolsVersion": "2.45.1",
         "flutterVersion": "3.32.0",
-        "flutterRoot": null,
-        "localPathRemoved": true
+        "flutterRoot": "<FLUTTER_SDK>"
       },
       "focusCount": 47,
       "regressionCount": 440,
@@ -1201,8 +1200,7 @@
         "dartSdkVersion": "3.13.5",
         "devToolsVersion": "2.60.0",
         "flutterVersion": "3.47.7",
-        "flutterRoot": null,
-        "localPathRemoved": true
+        "flutterRoot": "<FLUTTER_SDK>"
       },
       "focusCount": 47,
       "regressionCount": 440,
@@ -6723,5 +6721,6 @@
       "runtimeResolved": false,
       "finalPaintVerified": false
     }
-  ]
+  ],
+  "metadata_redaction_note": "Personal branch names, local preview origins and installation/probe paths are omitted or normalized. SDK versions, page routes, candidate/code/input/log hashes, results and verification boundaries retain their original meaning. This metadata edit does not rerun validation."
 }

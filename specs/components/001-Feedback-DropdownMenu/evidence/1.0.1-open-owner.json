@@ -1,5 +1,4 @@
 {
-  "command_path_note": "可执行文件路径已归一化为命令名；SDK 版本以各环境字段为准，原日志摘要与历史结果不变，此整理不代表重新执行。",
   "validation_parent": "d14e72200bff76a38bc3b3590d4a999bd6098097",
   "platform": "macOS arm64",
   "files": [
@@ -241,5 +240,6 @@
         "swiper": "swiper matched files:\n  - lib/src/components/swiper/t_swiper.dart\n  - lib/src/components/swiper/t_swiper_types.dart\n  - lib/src/components/swiper/t_swiper_theme_data.dart\nswiper production LH/LF = 534/550 = 97.09%"
       }
     }
-  }
+  },
+  "metadata_redaction_note": "Personal branch names and local installation/artifact locations omitted or normalized. Historical SDKs, candidate/code/input/log hashes, commands arguments, results and verification boundaries remain unchanged; this edit does not rerun validation."
 }
