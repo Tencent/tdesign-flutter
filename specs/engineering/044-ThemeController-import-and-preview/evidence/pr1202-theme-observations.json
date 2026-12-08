@@ -2,7 +2,7 @@
   "themeDefault": {
     "device": "mobile",
     "frames": [
-      "http://127.0.0.1:19040/flutter/example/#button"
+      "/flutter/example/#button"
     ],
     "mode": "dark",
     "radius": "6px"
@@ -10,7 +10,7 @@
   "themeAdjusted": {
     "device": "mobile",
     "frames": [
-      "http://127.0.0.1:19040/flutter/example/#button"
+      "/flutter/example/#button"
     ],
     "mode": "dark",
     "radius": "4px"
@@ -18,7 +18,7 @@
   "themeReset": {
     "device": "mobile",
     "frames": [
-      "http://127.0.0.1:19040/flutter/example/#button"
+      "/flutter/example/#button"
     ],
     "mode": "dark",
     "radius": "6px"
@@ -26,7 +26,7 @@
   "themeLight": {
     "device": "mobile",
     "frames": [
-      "http://127.0.0.1:19040/flutter/example/#button"
+      "/flutter/example/#button"
     ],
     "mode": "light",
     "radius": "6px"
@@ -34,7 +34,7 @@
   "themeRoute": {
     "device": "mobile",
     "frames": [
-      "http://127.0.0.1:19040/flutter/example/#button"
+      "/flutter/example/#button"
     ],
     "mode": "light",
     "radius": "6px"
@@ -42,9 +42,10 @@
   "themeDark": {
     "device": "mobile",
     "frames": [
-      "http://127.0.0.1:19040/flutter/example/#button"
+      "/flutter/example/#button"
     ],
     "mode": "dark",
     "radius": "6px"
-  }
+  },
+  "metadata_redaction_note": "Personal branch names, local preview origins and installation/probe paths are omitted or normalized. SDK versions, page routes, candidate/code/input/log hashes, results and verification boundaries retain their original meaning. This metadata edit does not rerun validation."
 }

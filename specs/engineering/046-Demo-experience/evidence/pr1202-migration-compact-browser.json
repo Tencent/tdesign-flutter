@@ -1,7 +1,7 @@
 {
   "checkedAt": "2026-10-26T11:39:28.574Z",
   "baseHead": "4b262697e557849676cc9698ee8b4c47b6044260",
-  "baseUrl": "http://127.0.0.1:19127/flutter/migration-1-0",
+  "baseUrl": "/flutter/migration-1-0",
   "searchRemoved": true,
   "bodyH1": 0,
   "renderedLinks": 557,
@@ -5149,5 +5149,6 @@
       }
     ],
     "scope": "Earlier check of unchanged official URLs; not rerun after text simplification"
-  }
+  },
+  "metadata_redaction_note": "Personal branch names, local preview origins and installation/probe paths are omitted or normalized. SDK versions, page routes, candidate/code/input/log hashes, results and verification boundaries retain their original meaning. This metadata edit does not rerun validation."
 }

@@ -1,6 +1,6 @@
 # TabBar 菜单回调路由独立修复验收
 
-基线 develop `3704434fd2adfb6988110bc760aaaa52a814581c`，分支 `rss1102/fix/tabbar-menu-route-reentrancy`。不依赖 #1196 的 API 改名或 Popup final。
+基线 develop `3704434fd2adfb6988110bc760aaaa52a814581c`。不依赖 #1196 的 API 改名或 Popup final。
 
 ## 修改前后
 
