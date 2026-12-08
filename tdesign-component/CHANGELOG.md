@@ -9,28 +9,28 @@ docClass: timeline
 
 ### 🚨 Breaking Changes
 
-- **Loading**：三个内部加载指示器的 `createState()` 统一声明为返回 Flutter 的 `State` 类型。仅在继承这些内部指示器、并把返回值用作 `TickerProvider` 时，需要先检查类型。
-- **TCalendar**：日历的 `createState()` 现在返回 `State<TCalendar>`，子类无法再通过返回值读取星期和月份文案。自定义文案请使用 `weekdayNames` 和 `monthTitleBuilder`。
-- **TNavBar**：系统字号超过 1.34 倍时，导航栏标题默认只放大到 1.34 倍。需要更大的标题时，可为标题指定 `textScaler`，并用 `height` 留出空间。
+- `Loading`: 三个内部加载指示器的 `createState()` 统一声明为返回 Flutter 的 `State` 类型。仅在继承这些内部指示器、并把返回值用作 `TickerProvider` 时，需要先检查类型。 @runoob-coder ([#1267](https://github.com/Tencent/tdesign-flutter/pull/1267))
+- `TCalendar`: 日历的 `createState()` 现在返回 `State<TCalendar>`，子类无法再通过返回值读取星期和月份文案。自定义文案请使用 `weekdayNames` 和 `monthTitleBuilder`。 @runoob-coder ([#1267](https://github.com/Tencent/tdesign-flutter/pull/1267))
+- `TNavBar`: 系统字号超过 1.34 倍时，导航栏标题默认只放大到 1.34 倍。需要更大的标题时，可为标题指定 `textScaler`，并用 `height` 留出空间。 @RSS1102 ([#1282](https://github.com/Tencent/tdesign-flutter/pull/1282))
 
 ### 🐞 Bug Fixes
 
-- **TActionSheet**：列表、宫格和分组弹层的背景延伸到屏幕底边，操作内容仍避开系统手势区。
-- **TAvatar**：修复 iOS 默认字号下头像文字过早省略的问题。空间不足时可显示居中的省略图标，读屏仍可读取完整文案。头像组在宽度不足时可横向滚动。
-- **TButton**：修正四种尺寸按钮的默认文字垂直对齐，保留原有尺寸规则。
-- **TCell**：修复卡片圆角。开启组边框后，描边沿卡片内侧圆角绘制。
-- **TDrawer**：开启安全区避让时，左右抽屉的背景覆盖顶部和底部安全区，菜单位置保持原样。
-- **TFormItem**：修复子类覆写 `extra` 后，同一次构建中返回值从非空变为 `null` 时的崩溃。
-- **TPickerPopup**：Picker 和 DateTimePicker 开启底部安全区避让后，面板背景铺到屏幕底边，标题和滚轮仍避开系统手势区。
-- **TPopup**：修复贴边弹层开启安全区避让时露出蒙层的问题。点击面板内的安全区留白不会关闭弹层。
-- **TSearchBar**：让操作文字与输入文字的基线对齐。
-- **TSideBar**：滚动中缩短列表并切换选中项时，滚到最新选中项。外部更新选中项时，用户可以继续拖动。
-- **Theme**：修复 Flutter-OHOS 等扩展了 `TargetPlatform` 的 SDK 上的编译错误。
-- **Toast**
-  - 修复横向图文 Toast 显式开启多行后，大字号文案被提前裁切的问题。
-  - 修复矮屏或大字号下，能放进可用区域的 Toast 仍可能越出屏幕的问题。
-  - 手动换行超出行数上限时，最后一行会显示省略号。
-  - **升级提示**：1.1.2 仍默认单行。计划从 1.2.0 起默认最多显示 3 行，需要保持单行可显式设置 `maxLines: 1`。
+- `TActionSheet`: 列表、宫格和分组弹层的背景延伸到屏幕底边，操作内容仍避开系统手势区。 @lnuxe ([#1254](https://github.com/Tencent/tdesign-flutter/pull/1254))
+- `TAvatar`: 修复 iOS 默认字号下头像文字过早省略的问题。空间不足时可显示居中的省略图标，读屏仍可读取完整文案。头像组在宽度不足时可横向滚动。 @RSS1102 ([#1282](https://github.com/Tencent/tdesign-flutter/pull/1282))
+- `TButton`: 修正四种尺寸按钮的默认文字垂直对齐，保留原有尺寸规则。 @RSS1102 ([#1282](https://github.com/Tencent/tdesign-flutter/pull/1282))
+- `TCell`: 修复卡片圆角。开启组边框后，描边沿卡片内侧圆角绘制。 @lnuxe ([#1262](https://github.com/Tencent/tdesign-flutter/pull/1262))
+- `TDrawer`: 开启安全区避让时，左右抽屉的背景覆盖顶部和底部安全区，菜单位置保持原样。 @lnuxe ([#1254](https://github.com/Tencent/tdesign-flutter/pull/1254))
+- `TFormItem`: 修复子类覆写 `extra` 后，同一次构建中返回值从非空变为 `null` 时的崩溃。 @runoob-coder ([#1267](https://github.com/Tencent/tdesign-flutter/pull/1267))
+- `TPickerPopup`: Picker 和 DateTimePicker 开启底部安全区避让后，面板背景铺到屏幕底边，标题和滚轮仍避开系统手势区。 @lnuxe ([#1254](https://github.com/Tencent/tdesign-flutter/pull/1254))
+- `TPopup`: 修复贴边弹层开启安全区避让时露出蒙层的问题。点击面板内的安全区留白不会关闭弹层。 @lnuxe ([#1254](https://github.com/Tencent/tdesign-flutter/pull/1254))
+- `TSearchBar`: 让操作文字与输入文字的基线对齐。 @RSS1102 ([#1282](https://github.com/Tencent/tdesign-flutter/pull/1282))
+- `TSideBar`: 滚动中缩短列表并切换选中项时，滚到最新选中项。外部更新选中项时，用户可以继续拖动。 @Prabhneet-Web ([#1273](https://github.com/Tencent/tdesign-flutter/pull/1273))
+- `Theme`: 修复 Flutter-OHOS 等扩展了 `TargetPlatform` 的 SDK 上的编译错误。 @lnuxe ([#1220](https://github.com/Tencent/tdesign-flutter/pull/1220))
+- `Toast`: 
+  - 修复横向图文 Toast 显式开启多行后，大字号文案被提前裁切的问题。 @RSS1102 ([#1281](https://github.com/Tencent/tdesign-flutter/pull/1281))
+  - 修复矮屏或大字号下，能放进可用区域的 Toast 仍可能越出屏幕的问题。 @RSS1102 ([#1281](https://github.com/Tencent/tdesign-flutter/pull/1281))
+  - 手动换行超出行数上限时，最后一行会显示省略号。 @RSS1102 ([#1281](https://github.com/Tencent/tdesign-flutter/pull/1281))
+  - ⚠️ 1.1.2 仍默认单行。计划从 1.2.0 起默认最多显示 3 行，需要保持单行可显式设置 `maxLines: 1`。
 
 ## 🌈 1.1.1 `2026-11-27`
 
