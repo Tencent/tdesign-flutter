@@ -92,3 +92,13 @@ Button.child通过既有TTextStyleScope向Text/TText提供组件默认文字样�
 验收标准描述应满足的行为，不表示已执行或通过；执行范围与证据见 [acceptance.md](./acceptance.md)，剩余事项只在 [tasks.md](./tasks.md) 维护。
 
 跨组件配置职责见 [Theme 契约](../../engineering/048-Theme-configuration-contracts/spec.md)，视觉方法见 [Golden 规范](../../engineering/044-Testing-golden-regression/spec.md)。
+
+## 默认文字布局
+
+默认直接 Text/TText 共用原生单行行框，均分 leading；回退字体需要额外高度时保留原段落占位。四规格保留既有尺寸及随系统字号增长的规则。显式字体/段落度量、富文本、多行及自定义内容由调用方控制，不做固定像素位移或逐字形光学居中。
+
+不新增公开 API，现有构造参数保持不变。显式排版及自定义内容保留调用方控制。
+
+## 多行文字布局补充
+
+多行标签沿用原生 Text/TText 的换行、行数和 textAlign 配置，不由单行适配器强制改成单行或覆盖显式对齐。按钮居中放置整块段落；调用方设置 textAlign.center 时，各行在段落内居中。宽度受限且高度未锁定时允许按钮随段落增高；固定高度不足不承诺完整显示。用正常/渐变按钮、全部尺寸、Text/TText、自动/手动换行及 1/2/3 倍缩放验证段落位置、上下留白、行内对齐与裁切，不按字形像素重画。

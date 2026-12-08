@@ -214,3 +214,13 @@ ActionSheet、Dialog、DropdownMenu 或 NoticeBar 页面文案时，更新 feedb
 自定义主题指南内部有独立的 `MaterialApp`，仅适配外层主题无法固定其原生文字字体。截图通过指南的 `themeAdapter` 注入原生文字字体与回退栈，保留原始 Token、主题名称和浅深关联；不要通过替换整个 Token 主题来修正测试字体。
 
 Theme guide Golden tests also register the SDK Roboto font under the monospace alias so explicit numeric Text styles do not resolve to the test runner Ahem font. This is test-only and does not change the application font.
+
+## Button 多语言布局回归
+
+`ButtonAlignmentMultilingual-Regular.otf` 是独立测试 fallback，覆盖 `button_alignment_glyphs.txt` 中的中文、英文、日文假名/汉字、韩文、数字及混排。保留原共享字体，只在 Button 对齐布局测试中追加加载；不会打包进组件或 Example，也不更新共享 Golden。
+
+上游为 Noto Sans CJK JP 2.004，来源：`https://raw.githubusercontent.com/notofonts/noto-cjk/Sans2.004/Sans/OTF/Japanese/NotoSansCJKjp-Regular.otf`，遵循本目录 SIL OFL 1.1。使用 HarfBuzz 11.4.5 `hb-subset --text-file=button_alignment_glyphs.txt --notdef-outline` 生成，并逐字符检查没有 gid0/.notdef。子集 SHA-256 为 `b4451ca487347bf0c95a784ca8c36d92aeedf1be71be2932298a25bd5a13c990`。该字体仅提供确定性布局测试，不代替手机实际系统字体验证。
+
+## Avatar 固定尺寸文字回归
+
+`AvatarLabelCJK-Regular.otf` 仅供 `t_text_label_slot_test.dart` 的功能与像素诊断使用，覆盖 `avatar_label_glyphs.txt`，包含省略号及手动换行样本文字。独立 family `TDesignAvatarLabelCJK` 不修改共享字体文件、不打包到组件、不更新既有 Golden。上游及 SIL OFL 许可与上节 Noto Sans CJK JP 2.004 相同；通过 `hb-subset --text-file=avatar_label_glyphs.txt --notdef-outline` 生成。SHA-256：`7531d115e215bb665982b830f2c39aca886ffbcc2b2dd9babb14745cbd8d112b`。确定性字体不代替真机系统字体；省略空行边界另由显式省略标记与完整语义测试覆盖。

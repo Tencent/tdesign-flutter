@@ -258,6 +258,7 @@ class _TSearchBarState extends State<TSearchBar> {
           height,
           TTextStyled(
             actionText,
+            centerLeading: true,
             style: actionStyle,
           ).naturalSize(context).height,
         );
@@ -398,7 +399,11 @@ class _TSearchBarState extends State<TSearchBar> {
                 child: SizedBox(
                   height: height,
                   child: Center(
-                    child: TTextStyled(actionText, style: actionStyle),
+                    child: TTextStyled(
+                      actionText,
+                      centerLeading: true,
+                      style: actionStyle,
+                    ),
                   ),
                 ),
               ),

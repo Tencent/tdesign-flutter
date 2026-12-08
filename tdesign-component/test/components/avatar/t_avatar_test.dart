@@ -229,9 +229,14 @@ void main() {
         ),
       );
 
-      final text = tester.widget<Text>(find.text('A'));
-      final style = DefaultTextStyle.of(tester.element(find.text('A'))).style;
-      expect(text.style, isNull);
+      final rich = tester.widget<RichText>(
+        find.descendant(
+          of: find.byType(TAvatar),
+          matching: find.byType(RichText),
+        ),
+      );
+      final style = rich.text.style!;
+      expect(style.leadingDistribution, TextLeadingDistribution.even);
       expect(style.fontSize, 20);
       expect(style.fontWeight, FontWeight.w600);
       expect(style.color, Colors.white);

@@ -8,7 +8,7 @@
 
 | 名称 | 类型 | 默认值 | 说明 | 必传 |
 | --- | --- | --- | --- | --- |
-| child | Widget? | - | 按钮内容，纯文案可使用 `Text('...')` 或 `TText('...')`。 内容文字默认使用按钮尺寸、配色与当前状态解析的文案样式。 Text/TText 的实例显式样式优先；仅设置部分字段时，其余字段使用按钮默认值。 内容内部可通过更近的 TTextThemeData 自行定制；其他调用方主题保持原有行为。 外层通用 TTextThemeData 的同名字段由本槽默认覆盖；需保持旧外观时显式指定。 | 否 |
+| child | Widget? | - | 按钮内容，纯文案可使用 `Text('...')` 或 `TText('...')`。 内容文字默认使用按钮尺寸、配色与当前状态解析的文案样式。 默认直接 Text/TText 共用原生均分行距策略，字号缩放保留原布局占位。 Text/TText 的实例显式样式优先；仅设置部分字段时，其余字段使用按钮默认值。 内容内部可通过更近的 TTextThemeData 自行定制；其他调用方主题保持原有行为。 外层通用 TTextThemeData 的同名字段由本槽默认覆盖；需保持旧外观时显式指定。 | 否 |
 | colorPreset | TButtonColorPreset? | - | 内置配色预设；未传时使用 `TButtonColorPreset.defaultTheme`。 不改变 `variant` 的绘制方式，仅选择 TD 默认色板； 当前按钮的具体颜色、边框和文字样式通过 `style` 配置。 | 否 |
 | icon | Widget? | - | 图标（Widget 类型，IconData 需包裹为 `Icon(...)`） | 否 |
 | iconPosition | TButtonIconPosition | TButtonIconPosition.left | 图标位置 | 否 |

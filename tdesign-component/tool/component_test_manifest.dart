@@ -55,7 +55,10 @@ const componentTestManifests = <ComponentTestManifest>[
   ComponentTestManifest(
     name: 'avatar',
     coverageTargets: ['lib/src/components/avatar/'],
-    componentTests: ['test/components/avatar/t_avatar_test.dart'],
+    componentTests: [
+      'test/components/avatar/t_avatar_test.dart',
+      'test/components/avatar/t_avatar_label_layout_test.dart',
+    ],
     exampleTests: ['test/avatar/avatar_demo_test.dart'],
     visualTests: [
       VisualTestManifest(
@@ -159,6 +162,8 @@ const componentTestManifests = <ComponentTestManifest>[
     name: 'button',
     coverageTargets: ['lib/src/components/button/'],
     componentTests: [
+      'test/components/button/t_button_label_layout_test.dart',
+      'test/components/text/t_text_label_frame_test.dart',
       'test/components/button/t_button_test.dart',
       'test/components/button/t_button_text_layout_test.dart',
       'test/components/button/t_button_theme_priority_test.dart',
@@ -626,6 +631,7 @@ const componentTestManifests = <ComponentTestManifest>[
     name: 'navbar',
     coverageTargets: ['lib/src/components/navbar/'],
     componentTests: [
+      'test/components/navbar/t_navbar_label_layout_test.dart',
       'test/components/navbar/t_nav_bar_test.dart',
       'test/components/navbar/t_nav_bar_text_layout_test.dart',
       'test/components/navbar/t_navbar_test.dart',
@@ -883,6 +889,8 @@ const componentTestManifests = <ComponentTestManifest>[
       'test/components/text/t_single_line_leading_test.dart',
       'test/components/text/t_component_centering_test.dart',
       'test/components/text/t_text_style_scope_test.dart',
+      'test/components/text/t_text_label_slot_test.dart',
+      'test/components/text/t_text_label_frame_test.dart',
       'test/components/text/t_text_test.dart',
     ],
     visualTests: [
@@ -904,7 +912,10 @@ const componentTestManifests = <ComponentTestManifest>[
   ComponentTestManifest(
     name: 'search',
     coverageTargets: ['lib/src/components/search/'],
-    componentTests: ['test/components/search/t_search_test.dart'],
+    componentTests: [
+      'test/components/search/t_search_label_layout_test.dart',
+      'test/components/search/t_search_test.dart',
+    ],
     exampleTests: ['test/search/search_page_test.dart'],
     visualTests: [
       VisualTestManifest(

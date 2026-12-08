@@ -1,6 +1,6 @@
 # Search 验证范围与结论
 
-## 本次范围
+## 历史记录范围
 
 2026-10-20 原记录整理；未重跑组件、Golden、设备或远端CI。以下结论仅限原候选与范围。
 
@@ -21,3 +21,11 @@
 未绑定唯一候选的结果不作为当前通过证明；旧命令与流水由Git历史追溯。
 
 当前待办见 [tasks.md](./tasks.md)；实际执行入口见[贡献规范](../../../CONTRIBUTING.md#组件测试与-ci-回归门禁)。清理不关闭未完成项。
+
+## 默认文字布局检查点
+
+行为与视觉基线为 `0239a643f1721689f7347d15e0554d55547fb046`。[远端 CI](https://github.com/Tencent/tdesign-flutter/actions/runs/47919206599) 的双版本组件、工具、示例、Analyze、Linux Flutter 3.32.0 两组 Golden 和 Android/iOS/Web 构建全部通过。首轮覆盖率及 Golden 失败已在该检查点解决，旧失败不再作为当前待办。
+
+跨组件覆盖率、测试结构与系统字体观察范围统一见 [Text 验收记录](../011-Basic-Text/acceptance.md#默认文字布局检查点)。本轮仅整理测试与文档，生产源码、字体资产和 Golden 与上述检查点一致。
+
+剩余设备、设计与发布事项见 [tasks.md](./tasks.md)，不因 CI 通过而自动关闭。
