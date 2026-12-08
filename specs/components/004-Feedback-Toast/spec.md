@@ -81,7 +81,7 @@ showText / showLoading 的 customWidget 文案槽整个子树接入与各自内�
 
 - 全部 show 方法验证 2000ms 默认值、正/零/负时长及显式关闭；加载提示同样遵循该规则。
 - 分别验证 showOverlay 与 preventScrollThrough 四种组合、真实背景点击/拖动/滚轮和内容自身交互。
-- 按真实 Overlay 坐标验证 top=25%、middle=45%、bottom=75%。
+- 按真实 Overlay 坐标验证定位：气泡在首选位置不越界时，中心保持 top=25%、middle=45%、bottom=75%；首选位置使气泡越界时，仅调整纵向偏移，使可容纳的气泡完整位于 Overlay 边界内，并保持水平居中。内容自身超过可用高度时仍受父约束限制。
 - 验证匿名与显式 ID 的替换、并存和清理，确认无重复移除或半透明叠加。
 
 验收标准描述应满足的行为，不表示已执行或通过；执行范围与证据见 [acceptance.md](./acceptance.md)，剩余事项只在 [tasks.md](./tasks.md) 维护。
