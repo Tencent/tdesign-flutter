@@ -9,9 +9,9 @@ docClass: timeline
 
 ### 🚨 Breaking Changes
 
-- **Loading**：如果直接导入内部加载指示器，并把 `super.createState()` 的返回值当作 `TickerProvider` 使用，升级后请先用 `state is TickerProvider` 检查类型。
-- **TCalendar**：`createState()` 现在返回 `State<TCalendar>`，子类无法再从返回值直接读取星期和月份文案。请改用 `weekdayNames` 和 `monthTitleBuilder`。
-- **TNavBar**：标题跟随系统字号放大时，默认最多放大到 1.34 倍。需要更大的标题时，可显式设置 `textScaler`，并通过 `height` 预留空间。
+- **Loading**：三个内部加载指示器的 `createState()` 统一声明为返回 Flutter 的 `State` 类型。仅在继承这些内部指示器、并把返回值用作 `TickerProvider` 时，需要先检查类型。
+- **TCalendar**：日历的 `createState()` 现在返回 `State<TCalendar>`，子类无法再通过返回值读取星期和月份文案。自定义文案请使用 `weekdayNames` 和 `monthTitleBuilder`。
+- **TNavBar**：系统字号超过 1.34 倍时，导航栏标题默认只放大到 1.34 倍。需要更大的标题时，可为标题指定 `textScaler`，并用 `height` 留出空间。
 
 ### 🐞 Bug Fixes
 
