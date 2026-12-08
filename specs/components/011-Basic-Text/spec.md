@@ -66,4 +66,6 @@ TTextThemeData 只保留 textStyle、strutStyle、textWidthBasis、textHeightBeh
 
 组件默认文字槽复用内部原生行框适配器，统一单行 leading 并保留回退字体所需的段落高度。TextPainter 只测量原生文字，绘制仍由 RenderParagraph 完成；不修改全局 Text/TText 的默认行为，不公开内部适配器。Button 保留尺寸规则，NavBar 采用自己的标题缩放上限，Avatar 在固定外框内适配，三者不共享尺寸策略。
 
+高度保持不变的文字继续走原生直接显示路径，保留紧高度约束行为。需要额外回退字体空间时，以不可见的原生段落提供原始占位和 intrinsic/dry layout，Stack/OverflowBox 居中可见文字；不再维护自定义 RenderObject。占位段落不绘制、不接收点击、不参与无障碍或文字选择，也不提供 baseline；父布局使用可见文字的 baseline。原生段落自身缓存度量结果，避免每次重建都重新创建占位用 TextPainter；判断两种行框是否一致的必要测量仍保留。
+
 不新增公开 API，现有构造参数保持不变。显式排版及自定义内容保留调用方控制。

@@ -210,4 +210,85 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+  testWidgets('plain slot retains native tight-height constraints', (
+    tester,
+  ) async {
+    for (final td in [false, true]) {
+      for (final scale in [1.0, 2.0, 3.0]) {
+        Widget label() => td ? const TText('AA') : const Text('AA');
+        await tester.pumpWidget(
+          labelLayoutApp(
+            DefaultTextStyle(
+              style: const TextStyle(
+                fontFamily: 'Roboto',
+                fontSize: 14,
+                height: 22 / 14,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    width: 80,
+                    height: 20,
+                    child: TTextLabelSlot(
+                      key: const ValueKey('tight-slot'),
+                      child: label(),
+                    ),
+                  ),
+                  SizedBox(
+                    width: 80,
+                    height: 20,
+                    child: Builder(
+                      key: const ValueKey('tight-native'),
+                      builder: (_) => label(),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            scale,
+          ),
+        );
+        final aligned = labelLayoutParagraph(
+          tester,
+          find.byKey(const ValueKey('tight-slot')),
+        );
+        final native = labelLayoutParagraph(
+          tester,
+          find.byKey(const ValueKey('tight-native')),
+        );
+        expect(aligned.size, native.size);
+        expect(aligned.size.height, 20);
+        expect(aligned.textScaler.scale(14), 14 * scale);
+        expect(tester.takeException(), isNull);
+      }
+    }
+  });
+
+  testWidgets('measurement content adds no semantics or selection entry', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    try {
+      for (final td in [false, true]) {
+        final label = td
+            ? const TText('中A1', semanticsLabel: 'Accessible label')
+            : const Text('中A1', semanticsLabel: 'Accessible label');
+        await tester.pumpWidget(
+          labelLayoutApp(SelectionArea(child: TTextLabelSlot(child: label)), 3),
+        );
+        expect(find.bySemanticsLabel('Accessible label'), findsOneWidget);
+        final paragraphs = tester.widgetList<RichText>(
+          find.byWidgetPredicate((widget) => widget is RichText),
+        );
+        expect(
+          paragraphs.where((paragraph) => paragraph.selectionRegistrar != null),
+          hasLength(1),
+        );
+        expect(tester.takeException(), isNull);
+      }
+    } finally {
+      semantics.dispose();
+    }
+  });
 }

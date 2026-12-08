@@ -264,19 +264,20 @@ class TTextLabelSlot extends StatelessWidget {
     );
     try {
       painter.layout();
-      if (painter.computeLineMetrics().length != 1) {
+      final originalLines = painter.computeLineMetrics();
+      if (originalLines.length != 1) {
         return false;
       }
       final height = painter.height;
-      final lineHeight = painter.computeLineMetrics().single.height;
+      final lineHeight = originalLines.single.height;
       painter
         ..text = TextSpan(text: text.data, style: aligned)
         ..strutStyle = strut
         ..layout();
-      return painter.computeLineMetrics().length == 1 &&
+      final alignedLines = painter.computeLineMetrics();
+      return alignedLines.length == 1 &&
           (painter.height - height).abs() < 0.001 &&
-          (painter.computeLineMetrics().single.height - lineHeight).abs() <
-              0.001;
+          (alignedLines.single.height - lineHeight).abs() < 0.001;
     } finally {
       painter.dispose();
     }
@@ -285,144 +286,67 @@ class TTextLabelSlot extends StatelessWidget {
 
 /// Keeps the original paragraph's layout space while the child uses the same
 /// native line grid as owned Tabs labels. No glyph-specific metrics or painting.
-class _TTextLabelFrame extends SingleChildRenderObjectWidget {
+class _TTextLabelFrame extends StatelessWidget {
   const _TTextLabelFrame({
     required this.text,
     required this.originalStyle,
-    required super.child,
+    required this.child,
   });
 
   final Text text;
   final TextStyle originalStyle;
+  final Widget child;
 
-  TextPainter _painter(BuildContext context) {
+  @override
+  Widget build(BuildContext context) {
     final inherited = DefaultTextStyle.of(context);
-    final overflow =
-        text.overflow ?? originalStyle.overflow ?? inherited.overflow;
-    return TextPainter(
-      text: TextSpan(
-        text: text.data,
-        style: MediaQuery.boldTextOf(context)
-            ? originalStyle.merge(const TextStyle(fontWeight: FontWeight.bold))
-            : originalStyle,
-      ),
-      textDirection: text.textDirection ?? Directionality.of(context),
-      textAlign: text.textAlign ?? inherited.textAlign ?? TextAlign.start,
-      textScaler: text.textScaler ?? MediaQuery.textScalerOf(context),
-      locale: text.locale ?? Localizations.maybeLocaleOf(context),
-      maxLines: text.maxLines ?? inherited.maxLines,
-      ellipsis: overflow == TextOverflow.ellipsis ? '\u2026' : null,
-      textWidthBasis: text.textWidthBasis ?? inherited.textWidthBasis,
+    final style = MediaQuery.boldTextOf(context)
+        ? originalStyle.merge(const TextStyle(fontWeight: FontWeight.bold))
+        : originalStyle;
+    return Stack(
+      fit: StackFit.passthrough,
+      alignment: Alignment.center,
+      clipBehavior: Clip.none,
+      children: [
+        IgnoreBaseline(
+          child: Visibility(
+            visible: false,
+            maintainState: true,
+            maintainAnimation: true,
+            maintainSize: true,
+            child: _TTextLabelMetrics(context, text, style, inherited),
+          ),
+        ),
+        Positioned.fill(
+          child: OverflowBox(
+            fit: OverflowBoxFit.deferToChild,
+            minHeight: 0,
+            maxHeight: double.infinity,
+            child: child,
+          ),
+        ),
+      ],
     );
-  }
-
-  bool _boundedWidth(BuildContext context) =>
-      (text.softWrap ?? DefaultTextStyle.of(context).softWrap) ||
-      (text.overflow ??
-              originalStyle.overflow ??
-              DefaultTextStyle.of(context).overflow) ==
-          TextOverflow.ellipsis;
-
-  @override
-  _RenderTTextLabelFrame createRenderObject(BuildContext context) =>
-      _RenderTTextLabelFrame(_painter(context), _boundedWidth(context));
-
-  @override
-  void updateRenderObject(
-    BuildContext context,
-    _RenderTTextLabelFrame renderObject,
-  ) {
-    renderObject.update(_painter(context), _boundedWidth(context));
   }
 }
 
-class _RenderTTextLabelFrame extends RenderShiftedBox {
-  _RenderTTextLabelFrame(this._painter, this._boundedWidth) : super(null);
-
-  TextPainter _painter;
-  bool _boundedWidth;
-
-  void update(TextPainter painter, bool boundedWidth) {
-    _painter.dispose();
-    _painter = painter;
-    _boundedWidth = boundedWidth;
-    markNeedsLayout();
-  }
-
-  void _measure(double minWidth, double maxWidth) {
-    _painter.layout(
-      minWidth: minWidth,
-      maxWidth: _boundedWidth ? maxWidth : double.infinity,
-    );
-  }
-
-  @override
-  double computeMinIntrinsicWidth(double height) {
-    _measure(0, double.infinity);
-    return _painter.minIntrinsicWidth;
-  }
-
-  @override
-  double computeMaxIntrinsicWidth(double height) {
-    _measure(0, double.infinity);
-    return _painter.maxIntrinsicWidth;
-  }
-
-  @override
-  double computeMinIntrinsicHeight(double width) {
-    _measure(0, width);
-    return _painter.height;
-  }
-
-  @override
-  double computeMaxIntrinsicHeight(double width) =>
-      computeMinIntrinsicHeight(width);
-
-  @override
-  Size computeDryLayout(BoxConstraints constraints) {
-    _measure(constraints.minWidth, constraints.maxWidth);
-    return constraints.constrain(_painter.size);
-  }
-
-  BoxConstraints _childConstraints(BoxConstraints constraints) =>
-      constraints.copyWith(minHeight: 0, maxHeight: double.infinity);
-
-  @override
-  double? computeDryBaseline(
-    BoxConstraints constraints,
-    TextBaseline baseline,
-  ) {
-    final child = this.child;
-    if (child == null) {
-      return null;
-    }
-    final childConstraints = _childConstraints(constraints);
-    final distance = child.getDryBaseline(childConstraints, baseline);
-    if (distance == null) {
-      return null;
-    }
-    return distance +
-        (computeDryLayout(constraints).height -
-                child.getDryLayout(childConstraints).height) /
-            2;
-  }
-
-  @override
-  void performLayout() {
-    size = computeDryLayout(constraints);
-    final child = this.child;
-    if (child != null) {
-      child.layout(_childConstraints(constraints), parentUsesSize: true);
-      final parentData = child.parentData! as BoxParentData;
-      parentData.offset = Alignment.center.alongOffset(
-        size - child.size as Offset,
+// A non-painting paragraph owns native intrinsic/dry-layout measurements. It has
+// no selection registrar; only the visible label participates in interaction.
+class _TTextLabelMetrics extends RichText {
+  _TTextLabelMetrics(
+    BuildContext context,
+    Text raw,
+    TextStyle style,
+    DefaultTextStyle inherited,
+  ) : super(
+        text: TextSpan(text: raw.data, style: style),
+        textDirection: raw.textDirection ?? Directionality.of(context),
+        textAlign: raw.textAlign ?? inherited.textAlign ?? TextAlign.start,
+        textScaler: raw.textScaler ?? MediaQuery.textScalerOf(context),
+        locale: raw.locale ?? Localizations.maybeLocaleOf(context),
+        maxLines: raw.maxLines ?? inherited.maxLines,
+        softWrap: raw.softWrap ?? inherited.softWrap,
+        overflow: raw.overflow ?? style.overflow ?? inherited.overflow,
+        textWidthBasis: raw.textWidthBasis ?? inherited.textWidthBasis,
       );
-    }
-  }
-
-  @override
-  void dispose() {
-    _painter.dispose();
-    super.dispose();
-  }
 }
