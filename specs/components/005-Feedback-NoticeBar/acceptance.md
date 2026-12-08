@@ -27,7 +27,7 @@
 
 ## 1.0.1 noticebar-gesture 独立候选（2026-10-23）
 
-- 基线 develop `071efaba0111d868efe0b6a7ce55f6f784069a62`；分支 `rss1102/fix/noticebar-gesture-1.0.1`，直接基于基线，不依赖其他修复分支。只包含本组源码、已登记回归、生成 API 与 Spec；不纳入后续 API 兼容别名/废弃迁移。
+- 基线 develop `071efaba0111d868efe0b6a7ce55f6f784069a62`，直接基于基线，不依赖其他修复分支。只包含本组源码、已登记回归、生成 API 与 Spec；不纳入后续 API 兼容别名/废弃迁移。
 - macOS arm64；Flutter 3.32.0 / 3.47.7（官方 stable ref `abaf9c523780a608bd46686fd5e53740a07077f8` 与已安装高版本一致）。两 SDK 使用独立依赖解析、构建目录，分别离线解析组件包与 Example 的依赖。锁文件指纹保存在[验证数据](evidence/1.0.1-independent.json)。
 - 变更的生产源码、测试及生成 API 按排序路径/NUL/文件字节 SHA-256：`1426b106f117230d592e25e7b92877c9ee12a0f7372421d59a98d3cd6a646687`；其相对基线的二进制 diff SHA-256：`95111566e1de80402832f8b537ba2442249b03acc0c20d2982e2635f11485277`。双版本相关输入逐文件一致。验收文案和证据文件不纳入自引用指纹。
 - 每 SDK：本组 manifest 中 1 个组件文件共 64 项通过；1 个 Example 文件共 4 项通过；三份调度器自测 30 项通过。严格 analyze 零诊断；API 生成并检查 57 份；示例片段 --check 通过。未沿用旧总补丁计数。

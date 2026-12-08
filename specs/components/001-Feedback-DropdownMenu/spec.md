@@ -3,62 +3,17 @@
 <a id="record-001-anchored-overlay"></a>
 <a id="record-011-official-demos"></a>
 
-## 背景与目标
+## 背景与范围
 
-以下保留设计形成时的问题与依据；已修复的问题不表示当前代码仍有同一缺陷。
+触发栏、浮层和遮罩需要在滚动、变换、快速切换、键盘及嵌套 Overlay 下保持锚定，并安全处理异步操作与 Controller 所有权。本文合并历史锚定修复、官方 Demo/视觉对齐和 Controller 隔离事项，只维护一套行为契约；阶段结果见 acceptance.md，不把历史问题当作当前仍可复现的缺陷。
 
-触发栏与浮层在滚动、变换及快速切换时容易脱离或遗留资源。
+范围为 DropdownMenu 组件、公开 Demo、聚焦测试及生成文档，不涉及其他组件浮层或新的业务筛选状态管理。公开 Demo 只展示官方的“组件类型”和“组件状态”；自定义面板、向上展开、scrollable 和局部 Theme 保留为 Flutter 能力及聚焦测试，不强行映射为公开 Demo。
 
-下拉菜单的触发栏、面板和遮罩需要在滚动、嵌套 Navigator、面板切换和动态内容高度变化时保持同一锚点关系。原实现的切换和自动定位状态较简单，容易出现面板跳变、方向抖动、旧面板关闭回调误触发、浮层脱离触发栏或关闭 Future 未完成等问题。
-
-DropdownMenu 已具备锚点、普通滚动跟随和自动方向能力，但边界拉伸滤镜下仍可复现菜单与面板分离；Example 页面壳、多选展开态和组件默认视觉也与 Figma `24386:5279` 存在差异。设计稿同时记录了“选中项 icon 位置不一致”和“展开后滚动导致菜单与面板分离”两个问题。
-
-- “单选选中后文字仍为黑色”在当前 `origin/develop@b8a4bec7d` 无法复现：组件默认链已令选中文字与 24dp 勾选图标共同使用品牌主色。本轮补充组件与公开 Demo 的直接颜色断言，防止后续只保留图标颜色。
-- “分栏禁用项应为 `#EEEEEE`”可复现，且根因位于组件默认值：禁用项错误地由禁用文字色叠加 12% 透明度推导背景。本轮改为语义 Token `bgColorComponentDisabled`；Demo 不传颜色、不承担遮盖。
-- 本轮没有新增、删除或修改公开 API，属于组件默认视觉修复，不是 breaking change。
-
-## 范围与非目标
-
-### 目标
-
-- 稳定维护触发栏、面板和遮罩之间的锚定关系。
-- 切换菜单项时保持一个连续、可预测的面板表面。
-- 支持 above、below 和 auto placement，并在内容高度或可用空间变化时重新计算。
-- 正确处理滚动、键盘、安全区、根/嵌套 Overlay、焦点、返回键和 dispose。
-- 在系统关闭动画时保持可访问的交互行为。
-
-- 补齐官方单选、1/2/3 列多选和禁用 Demo。
-- 公开 Demo 只保留小程序页面实际展示的“组件类型”和“组件状态”。
-- 使用紧凑页面壳，并按 Figma 展示 15 个三列选项及 348px 展开面板。
-- 对齐触发项、单选项和多选项的字体、图标、间距、分隔线与状态色。
-- 复核锚定滚动、状态所有权、Theme 与 Controller，不为设计对齐新增公开 API。
-- 自定义面板、向上展开、scrollable 和 ThemeData 能力保留在组件 API 与聚焦测试中，不作为公开 Demo 矩阵。
-
-### 涉及
-
-- tdesign-component/lib/src/components/dropdown_menu/t_dropdown_menu.dart
-- tdesign-component/test/components/dropdown_menu/t_dropdown_menu_test.dart
-- 面板切换动画、Overlay 生命周期、自动定位、滚动监听、焦点和指针事件。
-
-- DropdownMenu 组件默认样式、Example 页、组件与 Example 测试、生成代码片段和 Golden。
-- DropdownMenu Spec、站点说明、回归登记与测试字体冲突。
-
-### 不涉及
-
-- 不新增独立的业务筛选状态管理。
-- 不改变 TDropdownMenuItem、TDropdownMenuController 的既有公共使用方式。
-- 不改变组件主题字段的语义。
-
-- 其他组件的浮层实现。
-- 站点组件 README 的手工修改。
-
-- 不删除 Flutter 已有组件能力；动画时长允许未指定以正确继承主题，兼容性见 plan.md。
-- 不新增与现有 `TDropdownThemeData` 重复的逐实例样式参数。
-- 不把 Figma 组件属性机械映射为 Flutter API。
-
-- 其他组件或底层 Overlay。
+历史视觉审查以 Figma `24386:5279` 为依据：选中文字与勾选图标共同使用品牌色；禁用多选项背景使用 `bgColorComponentDisabled`，由组件负责默认视觉，Demo 不通过覆盖颜色遮盖问题。历史 `b8a4bec7d` 未复现单选文字仍为黑色，处理为补充颜色断言；禁用背景则由原有错误透明度推导改为语义 Token。具体候选与验证范围见验收记录。
 
 ## 最终方案与行为契约
+
+单选值和多选值分别由 value/values 与回调管理，Controller 只承担跨树开关命令，不增加重复状态源或与既有 Theme 重复的样式参数。
 
 ### 锚定与 Overlay
 
@@ -92,6 +47,8 @@ DropdownMenu 已具备锚点、普通滚动跟随和自动方向能力，但边�
 - dispose 时移除 Overlay、监听器和动画资源，不触发错误回调。
 - MediaQuery.disableAnimations 为真时，动画时长为零。
 
+### 公开 Demo 与默认视觉
+
 - 单选 Demo 按官方顺序展示“全部产品”和“默认排序”，产品选项包含一个禁用项。
 - 多选 Demo 在同一个菜单栏中分别传入 `columns: 1/2/3`；三列展开态展示 12 个普通项、3 个禁用项和 348px 面板，不人为设置 280px 上限。
 - 状态组的两个禁用 trigger 点击后都不展开。
@@ -99,7 +56,6 @@ DropdownMenu 已具备锚点、普通滚动跟随和自动方向能力，但边�
 - 默认触发栏高 48px，图文间距 4px，箭头读取 size7，默认 20dp 图标容器；激活文字使用 `fontMarkMedium`，其他文字使用 `fontBodyMedium`。
 - 单选项高 56px、水平内边距 16px、文字使用 `fontBodyLarge`、底部分隔线 0.5px；选中文字与 24px TDesign check 均使用品牌主色。
 - 多选项高 40px、圆角与颜色取现有语义 Token；禁用背景默认使用 `bgColorComponentDisabled`（默认浅色值 `#EEEEEE`）；水平内边距 16px、横纵间距 12px；内容区为左/上/右/下 `16/12/16/16`。
-- 页面滚动时，菜单栏、面板与遮罩作为同一锚定单元移动；锚点离开视口时不残留分离面板。
 - 范围内滚动、仿射滤镜边界拉伸及回弹时，面板和遮罩均严格贴合菜单边缘；保留小数逻辑像素坐标，不以 1px 容差或接缝遮盖代替正确定位。
 - 仅祖先变换更新、菜单子树未重建时仍能跟随，面板点击保持有效；不关闭菜单、不禁用页面拉伸，不新增公开 API 或定位状态源。非仿射 Impeller shader 路径需真机单独验收，不属于仿射回归的已验证范围。
 
@@ -142,20 +98,9 @@ DropdownMenu 已具备锚点、普通滚动跟随和自动方向能力，但边�
 | animationDuration | nullable 实例 > nullable Theme > 200ms；系统减少动画优先 | 修改实例字段空值契约，不增加第二默认源 |
 | values / onConfirm | 外部已提交值，内部草稿，确认提交；脏草稿不被外部更新覆盖 | 保留行为，补充 dartdoc |
 
-- 组件测试：全部 `test/components/dropdown_menu/`。
-- Example 测试：官方入口矩阵、单选展开、三列 348px 展开态与禁用。
-- 静态检查：Flutter 3.32.0 和 latest 严格 analyze。
-- Golden：固定 Flutter 3.32.0 Linux 更新明暗整页、单选与三列展开态，并不带更新参数复跑。
-- 人工验收：与 Figma `24386:5279` 和公开 Demo 的真实运行截图逐项对照。
-
-- 未新增公共 API；单选值和多选值继续由 `value` / `values` 与回调管理，`controller` 只承担跨树开关命令，避免重复状态源。
-- `placement`、overlay 配置、自定义 trigger/panel 仍有独立职责，本次不删除既有公开能力；默认视觉变化不构成公开 API 签名 breaking change。
-- 已复现的边界拉伸仿射滤镜与跨 Overlay Follower 几何分离已修复，结果见末节；非仿射 Impeller shader 路径与真机像素表现仍未验证，不能由当前测试推断通过。
-- 向上展开、custom trigger、scrollable 与局部 Theme 属于 Flutter 扩展能力，不作为小程序公开矩阵的一对一视觉场景；组件聚焦测试继续覆盖这些路径。
-
 ## 兼容性与迁移
 
-历史设计记录整理不据此新增 API、改变默认值或判断全部兼容。本轮共享 Controller 隔离补丁仅修改私有实现，不改变公开签名、默认值和后绑定覆盖规则；后续接口删除、类型收紧或默认行为变化按最终源码和迁移指南核对。
+本次文档整理不改变 API、默认值或运行行为。Controller 隔离事项保留既有签名、后绑定覆盖及卸载不恢复旧绑定规则。历史 animationDuration 可空契约仍需按实际源码和迁移指南评估，不能把所有阶段统称为无兼容性影响。
 
 ## 验收标准
 
@@ -169,8 +114,7 @@ DropdownMenu 已具备锚点、普通滚动跟随和自动方向能力，但边�
 
 跨组件配置职责见 [Theme 契约](../../engineering/048-Theme-configuration-contracts/spec.md)，视觉方法见 [Golden 规范](../../engineering/044-Testing-golden-regression/spec.md)。
 
-
-## 1.0.1 controller-binding
+## Controller 绑定兼容规则
 
 保持 Controller 现有后绑定覆盖行为及未绑定命令无副作用，不新增重复绑定异常；内部记录最后绑定的 owner，旧组件卸载或替换不解绑新 owner。
 
@@ -178,12 +122,11 @@ DropdownMenu 已具备锚点、普通滚动跟随和自动方向能力，但边�
 
 上述 #1191 绑定清理不包含共享打开状态隔离；旧菜单更新 items 的串扰由 [Issue #1195](https://github.com/Tencent/tdesign-flutter/issues/1195) 单独跟踪，后续修复契约见下节。
 
-Controller 不提供同时控制多个组件的能力，建议独立组件分别使用 Controller。为保持历史兼容，本版本保留本组件既有的重复绑定处理规则。本次不新增绑定限制，也不承诺多个菜单的完整状态隔离。
-
+建议独立组件分别使用 Controller。为保持历史兼容，保留既有的重复绑定处理规则；状态及回调隔离边界见下节，不提供同时控制多个菜单的能力。
 
 <a id="shared-controller-state-isolation"></a>
 
-## 1.0.1 共享 Controller 状态与回调隔离（#1195 / #1203）
+## 共享 Controller 状态与回调隔离（#1195 / #1203）
 
 ### 背景与边界
 
@@ -212,4 +155,4 @@ Controller 不提供同时控制多个组件的能力，建议独立组件分别
 - A 关闭动画未完成便失去绑定，完成后旧面板移除、共享状态不被清空、不产生 A 的 onClosed，B 的后续命令可用。
 - 保留既有当前 owner 自动关闭、Controller 换绑/卸载、快速切换及 Future 完成回归；双 SDK 功能、严格分析与生产覆盖率按现行门禁执行。
 
-本节是行为要求；本地候选、执行结果和未验证范围见 [acceptance.md](./acceptance.md#shared-controller-validation)。不以版本章节名代表已合并或已排期发布。
+本节是行为要求；本地候选、执行结果和未验证范围见 [acceptance.md](./acceptance.md#shared-controller-validation)。不以历史事项名称代表已合并或已排期发布。
