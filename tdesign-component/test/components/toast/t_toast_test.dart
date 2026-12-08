@@ -1200,9 +1200,10 @@ void main() {
       WidgetTester tester, {
       required double width,
       required double scale,
+      double height = 560,
     }) async {
       tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = Size(width, 560);
+      tester.view.physicalSize = Size(width, height);
       addTearDown(tester.view.resetDevicePixelRatio);
       addTearDown(tester.view.resetPhysicalSize);
       await tester.pumpWidget(
@@ -1237,6 +1238,153 @@ void main() {
           .map((box) => box.top)
           .toSet()
           .length;
+    }
+
+    void expectInsideOverlay(WidgetTester tester, String message) {
+      final layout = find
+          .ancestor(
+            of: find.text(message),
+            matching: find.byType(CustomSingleChildLayout),
+          )
+          .first;
+      final bounds = tester.getRect(layout);
+      for (final rect in [
+        tester.getRect(toastBoxFinder(message)),
+        tester.getRect(find.text(message)),
+      ]) {
+        expect(rect.left, greaterThanOrEqualTo(bounds.left - 0.01));
+        expect(rect.right, lessThanOrEqualTo(bounds.right + 0.01));
+        expect(rect.top, greaterThanOrEqualTo(bounds.top - 0.01));
+        expect(rect.bottom, lessThanOrEqualTo(bounds.bottom + 0.01));
+      }
+      expect(tester.takeException(), isNull);
+    }
+
+    for (final direction in IconTextDirection.values) {
+      for (final scale in [1.0, 2.0, 3.0]) {
+        testWidgets('default remains one line $direction $scale', (
+          tester,
+        ) async {
+          await pumpHost(tester, width: 320, height: 320, scale: scale);
+          Size? defaultSize;
+          for (final maxLines in [null, 1]) {
+            await showToastAndPump(tester, (context) {
+              TToast.showFail(
+                longMessage,
+                context: context,
+                direction: direction,
+                maxLines: maxLines,
+                textStyle: textStyle,
+                duration: const Duration(milliseconds: 100),
+              );
+            });
+            final label = tester.widget<Text>(find.text(longMessage));
+            expect(label.maxLines, 1);
+            expect(label.overflow, TextOverflow.ellipsis);
+            expect(visibleLines(tester, longMessage, ellipsized: true), 1);
+            final size = tester.getSize(toastBoxFinder(longMessage));
+            if (defaultSize != null) {
+              expect(size, defaultSize);
+            }
+            defaultSize = size;
+            expectInsideOverlay(tester, longMessage);
+            await waitForDismiss(tester);
+          }
+        });
+      }
+    }
+
+    const fourLines = 'A\nB\nC\nD';
+    for (final direction in IconTextDirection.values) {
+      for (final placement in TToastPlacement.values) {
+        for (final scale in [1.0, 2.0, 3.0]) {
+          for (final width in [160.0, 640.0]) {
+            testWidgets(
+              'multiline Toast stays inside short overlay $direction $placement $scale $width',
+              (tester) async {
+                await pumpHost(
+                  tester,
+                  width: width,
+                  scale: scale,
+                  height: direction == IconTextDirection.horizontal ? 320 : 400,
+                );
+                await showToastAndPump(tester, (context) {
+                  TToast.showFail(
+                    fourLines,
+                    context: context,
+                    direction: direction,
+                    placement: placement,
+                    maxLines: 4,
+                    textStyle: textStyle,
+                    duration: const Duration(milliseconds: 100),
+                  );
+                });
+                expectInsideOverlay(tester, fourLines);
+                expect(visibleLines(tester, fourLines), 4);
+                final paragraph = tester.renderObject<RenderParagraph>(
+                  find.descendant(
+                    of: find.text(fourLines),
+                    matching: find.byType(RichText),
+                  ),
+                );
+                expect(paragraph.textScaler.scale(14), 14 * scale);
+                expect(find.byType(FittedBox), findsNothing);
+                await waitForDismiss(tester);
+              },
+            );
+          }
+          testWidgets(
+            'multiline Toast preserves preferred position $direction $placement $scale',
+            (tester) async {
+              await pumpHost(tester, width: 640, height: 1000, scale: scale);
+              await showToastAndPump(tester, (context) {
+                TToast.showFail(
+                  fourLines,
+                  context: context,
+                  direction: direction,
+                  placement: placement,
+                  maxLines: 4,
+                  textStyle: textStyle,
+                  duration: const Duration(milliseconds: 100),
+                );
+              });
+              final fraction = switch (placement) {
+                TToastPlacement.top => 0.25,
+                TToastPlacement.middle => 0.45,
+                TToastPlacement.bottom => 0.75,
+              };
+              expectToastCenter(tester, find.text(fourLines), fraction);
+              expectInsideOverlay(tester, fourLines);
+              await waitForDismiss(tester);
+            },
+          );
+        }
+      }
+    }
+    for (final placement in TToastPlacement.values) {
+      testWidgets('multiline Toast follows overlay resize $placement', (
+        tester,
+      ) async {
+        await pumpHost(tester, width: 640, height: 1000, scale: 3);
+        await showToastAndPump(tester, (context) {
+          TToast.showFail(
+            fourLines,
+            context: context,
+            placement: placement,
+            maxLines: 4,
+            textStyle: textStyle,
+            duration: Duration.zero,
+          );
+        });
+        for (final height in [320.0, 1000.0, 320.0]) {
+          tester.view.physicalSize = Size(640, height);
+          await tester.pump();
+          expectInsideOverlay(tester, fourLines);
+          expect(visibleLines(tester, fourLines), 4);
+        }
+        TToast.dismissAll();
+        await tester.pump();
+      });
     }
 
     for (final direction in IconTextDirection.values) {

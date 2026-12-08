@@ -1158,6 +1158,12 @@ const componentTestManifests = <ComponentTestManifest>[
     componentTests: ['test/components/toast/t_toast_test.dart'],
     visualTests: [
       VisualTestManifest(
+        name: 'Toast viewport',
+        workingDirectory: '.',
+        kind: VisualTestKind.component,
+        testFiles: ['test/components/toast/t_toast_viewport_golden_test.dart'],
+      ),
+      VisualTestManifest(
         name: 'Toast Demo',
         workingDirectory: 'example',
         testFiles: [

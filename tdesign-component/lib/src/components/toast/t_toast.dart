@@ -676,10 +676,11 @@ class _ToastPlacementDelegate extends SingleChildLayoutDelegate {
       TToastPlacement.middle => 0.45,
       TToastPlacement.bottom => 0.75,
     };
-    return Offset(
-      (size.width - childSize.width) / 2,
-      size.height * fraction - childSize.height / 2,
-    );
+    // Preserve the preferred center until the bubble reaches an Overlay edge.
+    final top = (size.height * fraction - childSize.height / 2)
+        .clamp(0.0, math.max(0.0, size.height - childSize.height))
+        .toDouble();
+    return Offset((size.width - childSize.width) / 2, top);
   }
 
   @override

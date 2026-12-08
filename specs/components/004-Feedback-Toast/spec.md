@@ -42,14 +42,14 @@ TDesign Flutter 的 TToast 组件在与 TDesign Mobile 对齐时存在两处默�
 
 - TOverlayConfig.showOverlay 只控制可见遮罩；preventScrollThrough 只控制背景点击、触控拖动和鼠标滚轮，二者四种组合均有效。自定义 Toast 内容自身仍可交互，关闭后恢复背景行为。
 - color 显式时使用其颜色；否则由 opacity 派生黑色遮罩。Toast 的 opacity 与 Popup 的蒙层配置不是同一个公开契约。
-- Toast 中心按真实 Overlay 高度定位：top 25%、middle 45%、bottom 75%，水平居中；以实际渲染坐标验收，不以 Align 枚举或布局参数代替。
+- Toast 默认中心按真实 Overlay 高度定位：top 25%、middle 45%、bottom 75%，水平居中。首选位置使气泡越出 Overlay 时，仅沿纵向移回边界内；正常空间的位置保持不变。以实际渲染坐标验收，不以 Align 枚举或布局参数代替。
 
 ### 图文 Toast 换行
 
 - `showIconText`、`showSuccess`、`showWarning` 和 `showFail` 共用图文布局。横向和纵向文案默认最多一行，显式传入 `maxLines > 1` 时按配置换行，超出指定行数时显示省略号。
 - 显式多行场景下，手动换行计入行数上限。最后一行因手动换行而隐藏后续内容时，同样在行尾显示省略号。
 - 横向和纵向默认最大宽度分别为 185 和 136 逻辑像素，局部主题仍可覆盖宽度上限。
-- 显式多行的横向气泡高度随内容和字号增长，由 Overlay 的可用高度约束，避免固定高度裁切行数上限内的文案。
+- 显式多行的横向气泡高度随内容和字号增长，由 Overlay 的可用高度约束，避免固定高度裁切行数上限内的文案。能容纳于 Overlay 的气泡在矮屏和大字号下仍须完整位于边界内；内容自身超过可用高度时仍受父约束限制，不承诺任意行数与字号同时完整显示。
 
 ## 关键决策与取舍
 
@@ -99,3 +99,7 @@ showText / showLoading 的 customWidget 文案槽整个子树接入与各自内�
 ### Review 边界补全
 
 遮挡后卸载也必须释放：以独立、零尺寸、无交互且 maintainState=true 的生命周期哨兵跟踪所属 Overlay，而非把内容 Entry 的 mounted 当作 owner 生命周期。Toast 内容不设置 maintainState，保留原有遮挡/重建及计时语义；清理时同时移除哨兵与内容，取消所有计时任务。首次绘制前卸载仍由 post-frame 检查兜底。Entry 卸载通知时祖先可能尚未结束 unmount，必须在微任务中复核 Overlay.mounted 后再清理，不能在通知时同步判定。
+
+### 后续默认行数计划
+
+计划从 1.2.0 起将图文 Toast 默认最大行数由 1 行调整为 3 行；布局、字号缩放与迁移评审在该 minor 交付前完成。本 patch 默认仍为 1 行，不新增 API。需保持单行的应用可提前显式设置 `maxLines: 1`。
