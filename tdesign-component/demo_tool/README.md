@@ -50,7 +50,6 @@ dart run tool/audit_api_docs.dart --json
 每个公开 `ExampleItem` 对应一个独立的 `*_example.dart` Widget 文件。为 Widget 添加 `@ExampleCode`，生成器导出完整源文件（去掉示例框架注解和导入），保留数据、状态和辅助方法。
 
 ```dart
-import 'package:flutter/material.dart';
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 import '../../annotation/example_code.dart';
 

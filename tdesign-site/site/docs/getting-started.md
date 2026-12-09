@@ -18,7 +18,7 @@ flutterExample: getting-started
 
 从 0.2.7 升级时，请先阅读 [1.0 迁移指南](./migration-0.2.7-to-1.0.md)。1.0 包含不兼容的接口与默认行为变化，不能只替换组件前缀。
 
-要求 Flutter ≥ 3.32.0、Dart ≥ 3.8.0。
+TDesign Flutter 1.0.0 至 1.1.2 声明的 SDK 约束为 Flutter ≥ 3.32.0、Dart ≥ 3.8.0 且 < 4.0.0。这些版本依赖 Flutter SDK 内置的 `package:flutter/material.dart`。
 
 ### 添加依赖
 
@@ -45,7 +45,7 @@ flutter pub get
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 ```
 
-TD 入口导出 Flutter Material 组件，可通过同一个入口使用 `MaterialApp`、`Scaffold`、`Text` 和 TDesign 组件。
+TDesign Flutter 1.0.0 至 1.1.2 的入口转导出 SDK 内置的 `package:flutter/material.dart`，可通过同一个入口使用 `MaterialApp`、`Scaffold`、`Text` 和 TDesign 组件。如果项目已使用独立的 `material_ui`，请按实际安装的 TD 版本选择导入方式。 [Material 导入兼容性](./custom-theme.md#material-导入兼容性)
 
 ### 运行第一个应用
 
