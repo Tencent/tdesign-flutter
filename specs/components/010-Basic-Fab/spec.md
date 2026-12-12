@@ -124,3 +124,14 @@ Flutter `TFab` 已采用“定位层 + 内嵌 `TButton` 动作层”的组合模
 验收标准描述应满足的行为，不表示已执行或通过；执行范围与证据见 [acceptance.md](./acceptance.md)，剩余事项只在 [tasks.md](./tasks.md) 维护。
 
 跨组件配置职责见 [Theme 契约](../../engineering/048-Theme-configuration-contracts/spec.md)，视觉方法见 [Golden 规范](../../engineering/044-Testing-golden-regression/spec.md)。
+
+## 长按回调
+
+来源：#924，业务需要在 Fab 上实现长按操作。
+
+- 新增可选参数 `TFab.onLongPress`，默认 null；未传时不注册长按手势，既有点击、拖拽和禁用行为不变。
+- 默认动作层将其透传给内嵌 `TButton.onLongPress`，沿用 TButton 的禁用语义；自定义 `child` 由 TFab 外层手势处理。两种形态长按时均不触发 `onPressed`。
+- `onPressed` 为 null（禁用）时不触发长按，与 TButton 保持一致。
+- 拖拽模式下按住不动达到长按时长即触发 `onLongPress`，本次手势不再拖拽；先移动超过手势阈值则按拖拽处理，轻微拖拽点击语义不变。
+- 兼容性：仅新增可选参数，不改变公开默认值或既有参数语义。
+- 验收：Widget 测试覆盖默认动作层、`child` 模式、两种形态的拖拽模式（长按后位置不变且不触发点击）及禁用态；API 文档从 dartdoc 重新生成。

@@ -14,15 +14,19 @@ Widget buildFabPositioned({
   required double dragTapSlop,
   required VoidCallback? onPressed,
   required bool wrapFixedTap,
+  VoidCallback? onLongPress,
   TFabDragCallback? onDragStart,
   TFabDragCallback? onDragEnd,
   Duration? magnetAnimationDuration,
 }) {
+  // 默认动作层由内嵌 TButton 处理长按；child 模式由外层手势处理，禁用时不触发。
+  final childLongPress = wrapFixedTap && onPressed != null ? onLongPress : null;
   if (layout.draggable == null) {
     var positionedChild = child;
     if (wrapFixedTap && onPressed != null) {
       positionedChild = GestureDetector(
         onTap: onPressed,
+        onLongPress: childLongPress,
         child: positionedChild,
       );
     }
@@ -36,6 +40,7 @@ Widget buildFabPositioned({
     layout: layout,
     dragTapSlop: dragTapSlop,
     onPressed: onPressed,
+    onLongPress: childLongPress,
     onDragStart: onDragStart,
     onDragEnd: onDragEnd,
     magnetAnimationDuration: magnetAnimationDuration,
@@ -50,6 +55,7 @@ class _FabDraggable extends StatefulWidget {
     required this.child,
     required this.dragTapSlop,
     this.onPressed,
+    this.onLongPress,
     this.onDragStart,
     this.onDragEnd,
     this.magnetAnimationDuration,
@@ -59,6 +65,7 @@ class _FabDraggable extends StatefulWidget {
   final Widget child;
   final double dragTapSlop;
   final VoidCallback? onPressed;
+  final VoidCallback? onLongPress;
   final TFabDragCallback? onDragStart;
   final TFabDragCallback? onDragEnd;
   final Duration? magnetAnimationDuration;
@@ -138,6 +145,7 @@ class _FabDraggableState extends State<_FabDraggable>
         onPanStart: _onPanStart,
         onPanUpdate: _onPanUpdate,
         onPanEnd: _onPanEnd,
+        onLongPress: widget.onLongPress,
         child: KeyedSubtree(key: _childKey, child: widget.child),
       ),
     );
