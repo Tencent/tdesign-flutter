@@ -2402,6 +2402,75 @@ void main() {
     expect(identical(base.lerp(null, 0.5), base), isTrue);
     expect(TToastThemeData.lerpDouble(null, null, 0.5), isNull);
   });
+
+  group('TToast maxWidth 实例参数', () {
+    BoxConstraints toastConstraints(WidgetTester tester, String text) {
+      return tester
+          .widget<ConstrainedBox>(
+            find.ancestor(
+              of: find.text(text),
+              matching: find.byType(ConstrainedBox),
+            ),
+          )
+          .constraints;
+    }
+
+    testWidgets('showText 的 maxWidth 覆盖默认宽度', (tester) async {
+      await tester.pumpWidget(wrapWithTheme());
+      await showToastAndPump(tester, (context) {
+        TToast.showText(
+          '实例宽度',
+          context: context,
+          maxWidth: 230,
+          duration: const Duration(milliseconds: 100),
+        );
+      });
+      expect(toastConstraints(tester, '实例宽度').maxWidth, 230);
+      await waitForDismiss(tester);
+    });
+
+    testWidgets('主题 maxWidth 与实例 maxWidth 同时配置时以实例为准', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: fullTheme(toastTheme: const TToastThemeData(maxWidth: 240)),
+          home: Scaffold(
+            body: Builder(
+              key: const Key('toast_host'),
+              builder: (_) => const SizedBox(),
+            ),
+          ),
+        ),
+      );
+      await showToastAndPump(tester, (context) {
+        TToast.showText(
+          '覆盖主题',
+          context: context,
+          maxWidth: 200,
+          duration: const Duration(milliseconds: 100),
+        );
+      });
+      expect(toastConstraints(tester, '覆盖主题').maxWidth, 200);
+      await waitForDismiss(tester);
+    });
+
+    testWidgets('showFail 支持 maxWidth 直接加宽', (tester) async {
+      await tester.pumpWidget(wrapWithTheme());
+      const message = '提交失败，请检查网络连接后重试';
+      await showToastAndPump(tester, (context) {
+        TToast.showFail(
+          message,
+          context: context,
+          maxLines: 2,
+          maxWidth: 280,
+          duration: const Duration(milliseconds: 100),
+        );
+      });
+      final width = tester.getSize(toastBoxFinder(message)).width;
+      expect(width, greaterThan(185));
+      expect(width, lessThanOrEqualTo(280));
+      await waitForDismiss(tester);
+    });
+  });
 }
 
 class _ToastContentLifecycleProbe extends StatefulWidget {
