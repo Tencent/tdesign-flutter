@@ -762,6 +762,7 @@ TDesign 主题包含完整色值组，业务可以按需二次封装。未显式
 | textColorBrand | Color | - | 品牌文字颜色；优先读取同名颜色 Token，否则使用内置回退色。 | - |
 | textColorDisabled | Color | - | 禁用文字颜色；优先读取同名颜色 Token，否则使用内置回退色。 | - |
 | textColorLink | Color | - | 链接文字颜色；优先读取同名颜色 Token，否则使用内置回退色。 | - |
+| textColorOnBrand | Color | - | 品牌色填充上的文字颜色。 优先读取同名颜色 Token；未配置时，仅当品牌色为浅色（相对亮度大于 0.3， 例如生成器的黄色预设）且反色文字本身为浅色（相对亮度大于 0.5）时改用 深色 `fontGray1`，其余保持 `textColorAnti`。默认亮色/暗色主色以及显式配置 为深色的 `textColorAnti` 都不改变。 | - |
 | textColorPlaceholder | Color | - | 占位文字颜色；优先读取同名颜色 Token，否则使用内置回退色。 | - |
 | textColorPrimary | Color | - | 主要文字颜色；优先同名 Token，未解析到时回退 fontGray1。 | - |
 | textColorSecondary | Color | - | 次要文字颜色；优先读取同名颜色 Token，否则使用内置回退色。 | - |

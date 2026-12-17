@@ -102,3 +102,12 @@ Button.child通过既有TTextStyleScope向Text/TText提供组件默认文字样�
 ## 多行文字布局补充
 
 多行标签沿用原生 Text/TText 的换行、行数和 textAlign 配置，不由单行适配器强制改成单行或覆盖显式对齐。按钮居中放置整块段落；调用方设置 textAlign.center 时，各行在段落内居中。宽度受限且高度未锁定时允许按钮随段落增高；固定高度不足不承诺完整显示。用正常/渐变按钮、全部尺寸、Text/TText、自动/手动换行及 1/2/3 倍缩放验证段落位置、上下留白、行内对齐与裁切，不按字形像素重画。
+
+<a id="record-1232-brand-fill-label"></a>
+
+## 品牌填充标签对比度（#1232）
+
+- 新增语义 Token `textColorOnBrand`：优先读取 `colorMap['textColorOnBrand']`；未配置时，仅当 `brandColor` 相对亮度大于 0.3 且 `textColorAnti` 自身为浅色（相对亮度大于 0.5）时用 `fontGray1`，其余用 `textColorAnti`（保留显式配置为深色的反色文字）。
+- `TButton` 的 fill 变体中，`primary` 使用 `textColorOnBrand`；`danger` 按 `errorColor` 亮度使用同一规则选择标签色。默认亮/暗主题主色与默认 danger 保持 `textColorAnti` 不变。
+- `TThemeBuilder` 亮/暗 ColorScheme 的 `onPrimary` 同步改用 `textColorOnBrand`。
+- 验收：默认主题行为不变；黄色预设（#F3B814 亮 / #D8A100 暗）标签改用深色且对比度不低于 4.5:1；显式配置 `textColorOnBrand` 时优先使用配置值。
