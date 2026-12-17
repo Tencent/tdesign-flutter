@@ -349,7 +349,7 @@ class TMaterialThemeBuilder {
     return ColorScheme.light(
       // 品牌主色
       primary: t.brandColor,
-      onPrimary: t.textColorAnti,
+      onPrimary: t.textColorOnBrand,
       primaryContainer: t.brandColorLight,
       onPrimaryContainer: t.brandColor,
       // 次级
@@ -390,7 +390,7 @@ class TMaterialThemeBuilder {
     return ColorScheme.dark(
       // 品牌主色
       primary: t.brandColor,
-      onPrimary: t.textColorAnti,
+      onPrimary: t.textColorOnBrand,
       primaryContainer: t.brandColorLight,
       onPrimaryContainer: t.brandColor,
       // 次级

@@ -33,3 +33,9 @@
 - [x] 对照原实现，保留当前生产布局与 Golden，不新增 API。
 
 具体环境与结果见 acceptance；本地测试不替代系统字体设备和发布验收。
+
+## 品牌填充标签对比度（#1232）
+
+- [x] 按填充色亮度选择主按钮 / danger 标签色，默认主题与 danger 行为不变。
+- [x] 新增 `textColorOnBrand` 语义 Token 并接入 TThemeBuilder 的 `onPrimary`。
+- [x] 补充单测覆盖默认亮/暗主题、黄色预设明暗两套与 Token 覆盖；本地 Flutter 3.32.0 复现验证通过。

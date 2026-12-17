@@ -19,6 +19,19 @@ import 't_button_types.dart';
 class TButtonResolve {
   TButtonResolve._();
 
+  /// 填充色上的标签色。
+  ///
+  /// 仅当填充色为浅色且反色文字本身为浅色时改用深色文字 [TColors.fontGray1]，
+  /// 避免白字在浅色填充上读不清（例如主题生成器黄色预设 #f3b814 上白字仅
+  /// 1.80:1）；其余填充保持 [TColors.textColorAnti]，包括显式配置为深色的反色文字。
+  static Color _onFillColor(Color background, TThemeData tTheme) {
+    final anti = tTheme.textColorAnti;
+    if (background.computeLuminance() > 0.3 && anti.computeLuminance() > 0.5) {
+      return tTheme.fontGray1;
+    }
+    return anti;
+  }
+
   /// 解析最终的 [ButtonStyle]
   ///
   /// [variant] 按钮形态，决定 fill / outline / text / ghost 的基础样式链路。
@@ -213,10 +226,10 @@ class TButtonResolve {
     switch (scheme) {
       case TButtonColorPreset.primary:
         bg = tTheme.brandColor;
-        fg = tTheme.textColorAnti;
+        fg = tTheme.textColorOnBrand;
       case TButtonColorPreset.danger:
         bg = tTheme.errorColor;
-        fg = tTheme.textColorAnti;
+        fg = _onFillColor(bg, tTheme);
       case TButtonColorPreset.light:
         bg = tTheme.brandColorLight;
         fg = tTheme.brandColor;
