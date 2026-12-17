@@ -48,6 +48,7 @@
 | textStyle | TextStyle? | - | Toast 文案样式。 | 否 |
 | iconSize | double? | - | 图标尺寸。 | 否 |
 | iconColor | Color? | - | 图标颜色。 | 否 |
+| maxWidth | double? | - | Toast 最大宽度；未设置时读取 `TToastThemeData.maxWidth`。 | 否 |
 | toastId | String? | - | 指定实例 ID；不传时共用固定匿名 ID toast_anonymous，后一次展示替换前一次。 | 否 |
 
 
@@ -79,6 +80,7 @@
 | textStyle | TextStyle? | - | Toast 文案样式。 | 否 |
 | iconSize | double? | - | 图标尺寸。 | 否 |
 | iconColor | Color? | - | 图标颜色。 | 否 |
+| maxWidth | double? | - | Toast 最大宽度；未设置时读取 `TToastThemeData.maxWidth`。 | 否 |
 | toastId | String? | - | 指定实例 ID；不传时共用固定匿名 ID toast_anonymous，后一次展示替换前一次。 | 否 |
 
 
@@ -105,6 +107,7 @@
 | textStyle | TextStyle? | - | Toast 文案样式。 | 否 |
 | iconSize | double? | - | 加载图标尺寸。 | 否 |
 | iconColor | Color? | - | 加载图标颜色。 | 否 |
+| maxWidth | double? | - | Toast 最大宽度；未设置时读取 `TToastThemeData.maxWidth`。 | 否 |
 | toastId | String? | - | 指定实例 ID；不传时共用固定匿名 ID toast_anonymous，后一次展示替换前一次。 | 否 |
 
 
@@ -128,6 +131,7 @@
 | backgroundColor | Color? | - | Toast 背景色。 | 否 |
 | iconSize | double? | - | 加载图标尺寸。 | 否 |
 | iconColor | Color? | - | 加载图标颜色。 | 否 |
+| maxWidth | double? | - | Toast 最大宽度；未设置时读取 `TToastThemeData.maxWidth`。 | 否 |
 | toastId | String? | - | 指定实例 ID；不传时共用固定匿名 ID toast_anonymous，后一次展示替换前一次。 | 否 |
 
 
@@ -158,6 +162,7 @@
 | textStyle | TextStyle? | - | Toast 文案样式。 | 否 |
 | iconSize | double? | - | 图标尺寸。 | 否 |
 | iconColor | Color? | - | 图标颜色。 | 否 |
+| maxWidth | double? | - | Toast 最大宽度；未设置时读取 `TToastThemeData.maxWidth`。 | 否 |
 | toastId | String? | - | 指定实例 ID；不传时共用固定匿名 ID toast_anonymous，后一次展示替换前一次。 | 否 |
 
 
@@ -187,6 +192,7 @@
 | customWidget | Widget? | - | 自定义文案内容；传入后优先展示。 Text/TText 子树接入 Toast 默认字体和颜色，布局包装不切断传递。 显式样式及内部更近的 TD 文字主题优先；自定义内容自行控制换行和布局。 | 否 |
 | backgroundColor | Color? | - | Toast 背景色。 | 否 |
 | textStyle | TextStyle? | - | Toast 文案样式。 | 否 |
+| maxWidth | double? | - | Toast 最大宽度；未设置时读取 `TToastThemeData.maxWidth`。 | 否 |
 | toastId | String? | - | 指定实例 ID；不传时共用固定匿名 ID toast_anonymous，后一次展示替换前一次。 | 否 |
 
 
@@ -217,6 +223,7 @@
 | textStyle | TextStyle? | - | Toast 文案样式。 | 否 |
 | iconSize | double? | - | 图标尺寸。 | 否 |
 | iconColor | Color? | - | 图标颜色。 | 否 |
+| maxWidth | double? | - | Toast 最大宽度；未设置时读取 `TToastThemeData.maxWidth`。 | 否 |
 | toastId | String? | - | 指定实例 ID；不传时共用固定匿名 ID toast_anonymous，后一次展示替换前一次。 | 否 |
 
 
