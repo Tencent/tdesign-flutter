@@ -38,6 +38,14 @@ import 'package:tdesign_flutter/tdesign_flutter.dart';
 
 如果 `app.dart` 也导入了 `package:material_ui/material_ui.dart`，同时引用两套库都提供的 `MaterialApp` 会报 `ambiguous_import`。要把这一版本范围内 `TThemeBuilder` 的返回值传给应用入口，从 `app.dart` 移除独立包的导入，使用 TD 提供的 SDK 内置 `MaterialApp`。如果应用入口必须使用独立包的 `MaterialApp`，它的 `theme` 和 `darkTheme` 需要独立包的 `ThemeData`。加导入前缀或用 `hide` 只会消除同名歧义，两套主题类型仍无法互换。 [Flutter 类型兼容说明](https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui#bridge-capabilities-and-limitations)
 
+<a id="material-theme-1-2-0"></a>
+
+### 1.2.0 主题迁移预告
+
+1.2.0 计划让 `TThemeBuilder.light()` 和 `TThemeBuilder.dark()` 返回独立 `material_ui` 的 `ThemeData`。升级时，应用入口需要显式导入独立包的 `MaterialApp`，主题配置和显式传入的 `ButtonStyle` 也需要使用该包的类型。已有的 SDK 导入应在相应文件中一并替换，使应用入口、主题和组件样式使用同一套类型。
+
+下方示例适用于 1.0.0 至 1.1.2。 [1.2.0 导入方式预告](./getting-started.md#material-import-1-2-0)
+
 ## JSON 配置
 
 以下绿色业务主题同时配置品牌状态色、背景、文字和边框；未列出的 Token 保留对应模式的默认值。将配置传入下方的主题构建函数，即可应用到页面和组件：
