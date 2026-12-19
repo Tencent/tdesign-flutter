@@ -1,6 +1,6 @@
-// documentation:quick-start:start
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 
+// documentation:quick-start:start
 void main() => runApp(const MaterialApp(home: CounterPage()));
 
 class CounterPage extends StatefulWidget {

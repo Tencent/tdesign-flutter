@@ -20,11 +20,16 @@ flutterExample: custom-theme
 
 右侧预览展示 JSON 配色、局部标签样式和明暗切换。点击“默认主题 / 业务主题”可比较配色，点击模式按钮可切换整页外观。资源文件加载按下方步骤接入。[查看预览源码](https://github.com/Tencent/tdesign-flutter/blob/develop/tdesign-component/example/lib/documentation_theme_demo.dart)。
 
-示例使用以下导入：
+<a id="material-导入兼容性"></a>
+<a id="material-theme-1-2-0"></a>
 
-```dart
-import 'package:tdesign_flutter/tdesign_flutter.dart';
-```
+## Material 导入与主题迁移
+
+TDesign Flutter 1.2.0 的 `TThemeBuilder.light()` 和 `TThemeBuilder.dark()` 返回独立 `material_ui` 的 `ThemeData`。应用入口、主题配置和显式传入的 `ButtonStyle` 使用同一套 Material 类型。 [依赖与导入方式](./getting-started.md#material-import-1-2-0)
+
+从 1.0.0 至 1.1.2 升级时，将应用中直接使用 Material API 的文件改为导入 `package:material_ui/material_ui.dart`。如果之前仅通过 TDesign 入口取得 `MaterialApp`、`ThemeMode` 等 Material API，也需要补上这个导入。
+
+旧的 `package:flutter/material.dart` 与独立包定义了各自的 `ThemeData`。同时无前缀导入时还可能出现同名歧义。加前缀或用 `hide` 可以解决名称歧义，主题值仍需和接收它的 `MaterialApp` 来自同一个库。 [Flutter 类型兼容说明](https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui#bridge-capabilities-and-limitations)
 
 ## JSON 配置
 
@@ -78,10 +83,11 @@ flutter:
     - assets/custom_theme.json
 ```
 
-在 `lib/main.dart` 导入以下两个入口，并加入资源加载与启动函数：
+在 `lib/main.dart` 添加以下导入，再加入资源加载与启动函数。
 
 ```dart
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 ```
 
@@ -260,9 +266,13 @@ flutter:
     - assets/theme.json
 ```
 
-然后加载并传给明暗构建器（需导入 `package:flutter/material.dart`、`package:flutter/services.dart` 和 `package:tdesign_flutter/tdesign_flutter.dart`）：
+然后读取资源并将主题配置传给明暗构建器：
 
 ```dart
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:material_ui/material_ui.dart';
+import 'package:tdesign_flutter/tdesign_flutter.dart';
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final json = await rootBundle.loadString('assets/theme.json');
