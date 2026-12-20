@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tdesign_flutter_icons/tdesign_flutter_icons.dart' show TIcons;
 
 import '../../theme/t_colors.dart';
@@ -500,11 +500,10 @@ class TRadioGroup<T> extends StatelessWidget {
     required this.value,
 
     /// 单选框数据项。
-    required List<TRadioOption<T>> options,
+    required List<TRadioOption<T>> this._options,
     this.onChanged,
 
-    /// 排列方向，默认纵向。
-    Axis direction = Axis.vertical,
+    this._direction = Axis.vertical,
 
     /// 每行列数，默认 1，必须大于 0。
     ///
@@ -520,36 +519,24 @@ class TRadioGroup<T> extends StatelessWidget {
     /// 为空时仅 [TRadioVariant.block] 默认显示；非 block 结构不能设为 true。
     bool? showDivider,
 
-    /// 控件与文案排列方向，默认文案在指示器右侧。
-    TContentDirection contentDirection = TContentDirection.right,
+    this._contentDirection = TContentDirection.right,
 
-    /// 单选框尺寸，默认 [TRadioSize.medium]。
-    TRadioSize size = TRadioSize.medium,
+    this._size = TRadioSize.medium,
 
-    /// 内置指示器样式，默认 [TRadioIconType.fill]。
-    TRadioIconType iconType = TRadioIconType.fill,
+    this._iconType = TRadioIconType.fill,
 
-    /// 主标题最大行数，默认 3 行。
-    int titleMaxLines = 3,
+    this._titleMaxLines = 3,
 
-    /// 副标题最大行数，默认 5 行。
-    int subTitleMaxLines = 5,
+    this._subTitleMaxLines = 5,
   }) : assert(columns > 0),
        assert(
          variant == TRadioVariant.block || showDivider != true,
          'showDivider can only be enabled for TRadioVariant.block.',
        ),
        child = const SizedBox.shrink(),
-       _options = options,
-       _direction = direction,
        _columns = columns,
        _variant = variant,
-       _showDivider = showDivider,
-       _contentDirection = contentDirection,
-       _size = size,
-       _iconType = iconType,
-       _titleMaxLines = titleMaxLines,
-       _subTitleMaxLines = subTitleMaxLines;
+       _showDivider = showDivider;
 
   /// 受控选中值。
   final T? value;

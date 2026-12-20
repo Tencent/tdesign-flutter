@@ -1,6 +1,6 @@
 import 'dart:ui' show lerpDouble;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:meta/meta.dart';
 
 import '../../theme/t_token_double_lerp.dart';
@@ -276,16 +276,11 @@ TextStyle? _lerpOptionalTextStyle(TextStyle? a, TextStyle? b, double t) {
 class _InterpolatedTBackTopThemeData extends TBackTopThemeData {
   _InterpolatedTBackTopThemeData(
     TBackTopThemeData data, {
-    TokenValueLerp<double>? roundSizeTransition,
-    TokenValueLerp<double>? halfCircleHeightTransition,
-    TokenValueLerp<double>? halfCircleHorizontalPaddingTransition,
-    TokenValueLerp<double>? contentGapTransition,
-  }) : _roundSizeTransition = roundSizeTransition,
-       _halfCircleHeightTransition = halfCircleHeightTransition,
-       _halfCircleHorizontalPaddingTransition =
-           halfCircleHorizontalPaddingTransition,
-       _contentGapTransition = contentGapTransition,
-       super(
+    this._roundSizeTransition,
+    this._halfCircleHeightTransition,
+    this._halfCircleHorizontalPaddingTransition,
+    this._contentGapTransition,
+  }) : super(
          backgroundColor: data.backgroundColor,
          borderColor: data.borderColor,
          contentColor: data.contentColor,

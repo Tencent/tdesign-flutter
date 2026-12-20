@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 import '../../annotation/example_code.dart';
 
@@ -11,7 +10,7 @@ class RateThirdPartyIconExample extends StatelessWidget {
     note: RateThirdPartyIconExampleStatefulRate(
       initialValue: 3,
       icon: (filled) =>
-          Icon(filled ? CupertinoIcons.heart_fill : CupertinoIcons.heart),
+          Icon(filled ? Icons.favorite : Icons.favorite_border),
     ),
   );
 

@@ -270,19 +270,13 @@ void main() {
       (jsonDecode(File('../tool/components.json').readAsStringSync())
               as Map)['components']
           as List;
-  final baseline =
-      jsonDecode(
-            File('test/theme/fixtures/controller-css.json').readAsStringSync(),
-          )
-          as Map<String, dynamic>;
+  final baseline = jsonDecode(
+    File('test/theme/fixtures/controller-css.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
   final models = exampleMap.values.expand((group) => group).toList();
-  final expected =
-      jsonDecode(
-            File(
-              'test/theme/fixtures/consumer-expectations.json',
-            ).readAsStringSync(),
-          )
-          as Map<String, dynamic>;
+  final expected = jsonDecode(
+    File('test/theme/fixtures/consumer-expectations.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
   final only = Platform.environment['TDESIGN_THEME_COMPONENT'];
   SharedPreferences.setMockInitialValues({});
   TExampleRoute.init();
@@ -386,7 +380,10 @@ void main() {
                 theme: dark
                     ? TThemeBuilder.dark(token)
                     : TThemeBuilder.light(token),
-                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                localizationsDelegates: const [
+                  AppLocalizations.delegate,
+                  ...GlobalMaterialLocalizations.delegates,
+                ],
                 supportedLocales: AppLocalizations.supportedLocales,
                 locale: const Locale('zh'),
                 home: child,

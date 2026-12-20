@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 
@@ -64,8 +63,8 @@ void main() {
       false,
     ]);
     expect(rates[1].icon, isNotNull);
-    expect((rates[2].icon!(true) as Icon).icon, CupertinoIcons.heart_fill);
-    expect((rates[2].icon!(false) as Icon).icon, CupertinoIcons.heart);
+    expect((rates[2].icon!(true) as Icon).icon, Icons.favorite);
+    expect((rates[2].icon!(false) as Icon).icon, Icons.favorite_border);
     expect(rates[12].icon, isNotNull);
     expect(rates[4].texts, ['1分', '2分', '3分', '4分', '5分']);
     expect(rates[5].texts, ['极差', '失望', '一般', '满意', '惊喜']);

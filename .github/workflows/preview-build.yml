@@ -19,7 +19,7 @@ jobs:
     needs: prepare-demo
     uses: ./.github/workflows/build-apk.yml
     with:
-      flutter-version: '3.32.0'
+      flutter-version: '3.47.0'
       package-basename: ${{ needs.prepare-demo.outputs.package-basename }}
       preview-download: true
 
@@ -55,7 +55,7 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
-          flutter-version: 3.32.0
+          flutter-version: 3.47.0
           channel: stable
           cache: true
 

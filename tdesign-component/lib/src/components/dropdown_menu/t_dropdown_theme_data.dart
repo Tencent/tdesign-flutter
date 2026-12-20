@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:meta/meta.dart';
 
 import '../../theme/t_token_double_lerp.dart';
@@ -348,11 +348,9 @@ class TDropdownThemeData extends ThemeExtension<TDropdownThemeData> {
 class _InterpolatedTDropdownThemeData extends TDropdownThemeData {
   _InterpolatedTDropdownThemeData(
     TDropdownThemeData data, {
-    TokenDoubleLerp? iconSizeLerp,
-    TokenDoubleLerp? barHeightLerp,
-  }) : _iconSizeLerp = iconSizeLerp,
-       _barHeightLerp = barHeightLerp,
-       super(
+    this._iconSizeLerp,
+    this._barHeightLerp,
+  }) : super(
          barHeight: data.barHeight,
          barBackgroundColor: data.barBackgroundColor,
          dividerColor: data.dividerColor,

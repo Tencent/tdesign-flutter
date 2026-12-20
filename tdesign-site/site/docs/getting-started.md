@@ -18,7 +18,7 @@ flutterExample: getting-started
 
 从 0.2.7 升级时，请先阅读 [1.0 迁移指南](./migration-0.2.7-to-1.0.md)。1.0 包含不兼容的接口与默认行为变化，不能只替换组件前缀。
 
-要求 Flutter ≥ 3.32.0、Dart ≥ 3.8.0。
+TDesign Flutter 1.2.0 要求 Flutter ≥ 3.47.0、Dart ≥ 3.13.0 且 < 4.0.0。 HarmonyOS 构建请使用 [OH-Flutter 3.47.9 稳定版的准备步骤](https://github.com/Tencent/tdesign-flutter/blob/develop/tdesign-component/example/ohos/ohos-help.md)。
 
 ### 添加依赖
 
@@ -28,28 +28,22 @@ flutterExample: getting-started
 dependencies:
   flutter:
     sdk: flutter
-  tdesign_flutter: ^1.1.0
+  tdesign_flutter: ^1.2.0
 ```
 
-`^1.1.0` 允许兼容的 1.x 更新。应用应提交依赖锁文件，升级后回归关键业务页面。
+添加依赖后执行 `flutter pub get`。
 
-安装依赖：
+<a id="material-import-1-2-0"></a>
 
-```bash
-flutter pub get
-```
+### 导入组件
 
-### 最小导入
+TDesign Flutter 1.2.0 在主入口转导出独立的 `material_ui`。只需添加 `tdesign_flutter`，应用即可通过同一个入口使用 Material 和 TDesign 组件。TDesign 组件所用的 Cupertino 功能由包内部提供。
 
-```dart
-import 'package:tdesign_flutter/tdesign_flutter.dart';
-```
-
-TD 入口导出 Flutter Material 组件，可通过同一个入口使用 `MaterialApp`、`Scaffold`、`Text` 和 TDesign 组件。
+从 1.1.2 或更早的 1.x 版本升级时，原先只导入 TDesign 的代码可以继续使用这一条导入。文件如果还直接导入 SDK 内置的 `flutter/material.dart`，应删除重复导入，并确保应用入口与主题使用同一套 Material 类型。 [主题迁移说明](./custom-theme.md#material-theme-1-2-0)
 
 ### 运行第一个应用
 
-将 `lib/main.dart` 替换为以下内容，执行 `flutter run`。点击按钮，计数会随之增加，无需提前配置主题。
+将以下代码复制到 `lib/main.dart`，然后执行 `flutter run`。点击按钮即可增加计数。
 
 <!-- documentation-example:quick-start:start -->
 ```dart

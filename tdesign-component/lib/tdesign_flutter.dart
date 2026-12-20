@@ -1,5 +1,5 @@
-// Re-export Material so applications can use a single TDesign import.
-export 'package:flutter/material.dart';
+// Re-export the standalone Material library for single-import applications.
+export 'package:material_ui/material_ui.dart';
 export 'package:tdesign_flutter_icons/tdesign_flutter_icons.dart' show TIcons;
 
 export 'src/components/action_sheet/t_action_sheet.dart';

@@ -20,6 +20,16 @@
 
 ## 最终方案与行为契约
 
+<a id="material-ui-1-2-0"></a>
+
+### 1.2.0 Material 与 Cupertino 入口
+
+- 主入口转导出独立的 `material_ui`，支持应用通过单个 TDesign 依赖和导入使用 Material 宿主、主题和 TDesign 组件。
+- `cupertino_ui` 是 TDesign 内部直接依赖，主入口不转导出 Cupertino 库。公开 Material 类型与主题、本地化和弹层上下文统一使用独立 Material 包。
+- 最低支持 Flutter 3.47.0 和 Dart 3.13.0。旧版 SDK Material 类型的显式导入由应用迁移，属于公开兼容性变更。
+- 最小下游应用仅声明并导入 TDesign，覆盖 MaterialApp、明暗主题、按钮与开关。应用原有组件视觉与交互沿用既有契约。
+- OH-Flutter 3.47.9 稳定版仅在构建准备阶段覆盖两个同名的独立 UI 包。补丁针对固定的官方归档，只补齐 `TargetPlatform.ohos` 分支，沿用该 SDK 内置设计库中对应场景的平台行为。Pub 发布包和应用的公开导入契约使用原包名。
+
 ### 配置分层
 
 - 全局 Token 由 `TThemeData` 承载，提供颜色、字体、尺寸、间距、圆角、阴影等默认来源；未显式覆盖时必须保持动态回退。

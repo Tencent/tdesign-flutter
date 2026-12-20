@@ -154,3 +154,9 @@ PR 拆分、重放、分支切换与重复推送记录已移除。影响最终�
 
 - **鸿蒙构建对照**：基线为 `develop` 的 `bbb4129ea6840d0a9ee638b930e544eabcf30116`。同一基线应用 PR 提交 `b94d1c220f8b42d62fb2bdf6e49ae73d7119b03e` 的主题实现，使用相同的 Flutter `3.41.9+ohos-1.0.4`、HarmonyOS API 26 编译 SDK、API 24 应用目标和本地示例适配配置，执行 `flutter build hap --no-pub --debug --target-platform ohos-arm64`。基线在两处 `switch` 报 `TargetPlatform.ohos` 未覆盖，修复候选生成了 ARM64 调试 HAP。HAP 的 SHA-256 为 `d4a2c8c515ede17caba42a8876ba225c6425c9eda31ae04ae720255e0a2227b7`。
 - **精炼测试**：在 PR 提交 `b94d1c220f8b42d62fb2bdf6e49ae73d7119b03e` 上应用测试文件改动，测试文件的 Git blob 为 `e6d7ab74025025726a430a042091d9522aa65f51`。macOS 使用标准 Flutter 3.32.0 和 3.50.1 执行 `flutter analyze --no-pub --fatal-infos` 与 `flutter test --no-pub test/components/theme/t_internal_material_test.dart`，均无静态分析诊断，主题测试各 17 项通过。分别恢复两处原分支时，专项用例均报告对应兜底缺失。
+
+## 1.2.0 独立 UI 包的 OHOS 构建
+
+构建输入对应 Git tree `f0cbd80d9e3c1ed373d73efccbb44dd1df4f5409`。在 macOS ARM64 使用 OH-Flutter `3.47.9-ohos-1.0.0`（提交 `e5f752df3e25ec897da3c98a74bcced7c21b0bd3`）及 HarmonyOS API 26，重新从校验过的官方归档生成 Material 1.14.0 和 Cupertino 1.1.8 的应用本地覆盖。运行 `flutter build hap --no-pub --debug --no-codesign --target-platform ohos-arm64`，生成未签名 HAP，归档校验通过。
+
+`image_picker`、`shared_preferences` 和 `url_launcher` 的根依赖和 OHOS 实现与迁移前 HAP 使用相同的版本和 Git 提交，三个实现均出现在生成的插件注册文件中。HAP SHA-256 为 `291b05b7a5baf01e0b4dad6335b8d00d7e393cfee5647f349db60748347b7102`。本记录覆盖依赖解析、编译和打包，设备安装与插件业务操作另行验收。

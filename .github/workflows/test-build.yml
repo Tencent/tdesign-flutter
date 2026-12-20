@@ -21,14 +21,14 @@ jobs:
   prepare-demo:
     uses: ./.github/workflows/prepare-demo.yml
 
-  # PR 的 3.32.0 APK 由预览流程提供；develop 推送仍验证双版本。
+  # PR 的 3.47.0 APK 由预览流程提供；develop 推送仍验证双版本。
   apk:
     name: Build / Android / Flutter ${{ matrix.flutter-version }}
     needs: prepare-demo
     strategy:
       fail-fast: false
       matrix:
-        flutter-version: ${{ fromJSON(github.event_name == 'pull_request' && '["latest"]' || '["3.32.0", "latest"]') }}
+        flutter-version: ${{ fromJSON(github.event_name == 'pull_request' && '["latest"]' || '["3.47.0", "latest"]') }}
     uses: ./.github/workflows/build-apk.yml
     with:
       flutter-version: ${{ matrix.flutter-version }}
@@ -48,7 +48,7 @@ jobs:
       fail-fast: false
       matrix:
         flutter-version:
-          - 3.32.0
+          - 3.47.0
           - latest
 
     runs-on: ubuntu-latest
@@ -83,11 +83,11 @@ jobs:
       matrix:
         suite: [examples, tooling]
         flutter-version:
-          - 3.32.0
+          - 3.47.0
           - latest
         include:
-          - {suite: components, flutter-version: '3.32.0', shard: 1}
-          - {suite: components, flutter-version: '3.32.0', shard: 2}
+          - {suite: components, flutter-version: '3.47.0', shard: 1}
+          - {suite: components, flutter-version: '3.47.0', shard: 2}
           - {suite: components, flutter-version: latest, shard: 1}
           - {suite: components, flutter-version: latest, shard: 2}
 
@@ -175,7 +175,7 @@ jobs:
       fail-fast: false
       matrix:
         flutter-version:
-          - 3.32.0
+          - 3.47.0
           - latest
     runs-on: ubuntu-latest
     steps:
@@ -190,7 +190,7 @@ jobs:
 
   # Golden 按组件名固定分两组，使用独立目录和独立失败产物。
   visual-shards:
-    name: Golden / Flutter 3.32.0 / Linux / group ${{ matrix.shard }} of 2
+    name: Golden / Flutter 3.47.0 / Linux / group ${{ matrix.shard }} of 2
     strategy:
       fail-fast: false
       matrix:
@@ -202,7 +202,7 @@ jobs:
       - name: Setup Flutter
         uses: flutter-actions/setup-flutter@v4
         with:
-          version: 3.32.0
+          version: 3.47.0
           channel: stable
           cache: true
           cache-sdk: true
@@ -223,7 +223,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: golden-failures-flutter-3.32.0-group-${{ matrix.shard }}
+          name: golden-failures-flutter-3.47.0-group-${{ matrix.shard }}
           path: |
             tdesign-component/test/**/failures/
             tdesign-component/example/test/**/failures/
@@ -232,7 +232,7 @@ jobs:
 
   # 保留原视觉门禁名称，任一组失败、取消或跳过均不能通过。
   visual-regression:
-    name: visual regression (flutter 3.32.0 linux)
+    name: visual regression (flutter 3.47.0 linux)
     needs: visual-shards
     if: always()
     runs-on: ubuntu-latest
@@ -257,7 +257,7 @@ jobs:
           - ios
           - web
         flutter-version:
-          - 3.32.0
+          - 3.47.0
           - latest
         include:
           - platform: ios

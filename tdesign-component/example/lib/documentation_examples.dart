@@ -49,9 +49,8 @@ Widget documentationThemeApp(
 // documentation:theme-local:start
 Widget documentationLocalTheme(BuildContext context, Widget child) {
   return Theme(
-    data: Theme.of(
-      context,
-    ).mergeExtension(const TTagThemeData(squareBorderRadius: 6)),
+    data: Theme.of(context)
+        .mergeExtension(const TTagThemeData(squareBorderRadius: 6)),
     child: child,
   );
 }
@@ -66,7 +65,10 @@ Widget documentationLocalizedApp(Locale locale, Widget home) {
   return MaterialApp(
     locale: locale,
     supportedLocales: AppLocalizations.supportedLocales,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: const [
+      AppLocalizations.delegate,
+      ...GlobalMaterialLocalizations.delegates,
+    ],
     home: home,
   );
 }

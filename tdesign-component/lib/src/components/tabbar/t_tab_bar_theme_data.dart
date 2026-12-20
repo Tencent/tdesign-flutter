@@ -1,6 +1,6 @@
 import 'dart:ui' show lerpDouble;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:meta/meta.dart';
 
 import '../../theme/t_token_double_lerp.dart';
@@ -157,9 +157,8 @@ class TTabBarThemeData extends ThemeExtension<TTabBarThemeData> {
 class _InterpolatedTTabBarThemeData extends TTabBarThemeData {
   _InterpolatedTTabBarThemeData(
     TTabBarThemeData data, {
-    TokenValueLerp<double>? barHeightTransition,
-  }) : _barHeightTransition = barHeightTransition,
-       super(
+    this._barHeightTransition,
+  }) : super(
          barHeight: data.barHeight,
          selectedBgColor: data.selectedBgColor,
          unselectedBgColor: data.unselectedBgColor,

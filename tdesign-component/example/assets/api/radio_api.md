@@ -55,17 +55,17 @@
 | --- | --- | --- | --- | --- |
 | key | Key? | - | 组件标识，用于区分或保留组件状态。 | 否 |
 | value | T? | - | 受控选中值。 | 是 |
-| options | List&lt;TRadioOption&lt;T&gt;&gt; | - | 单选框数据项。 | 是 |
+| _options | List&lt;TRadioOption&lt;T&gt;&gt; | - | 单选框数据项。 | 是 |
 | onChanged | ValueChanged&lt;T&gt;? | - | 启用项被点选时通知其值；重复点选已选项也会通知，不自动去重。 为 null 时整组禁用；父组件须回传新 value 才能改变选中状态。 | 否 |
-| direction | Axis | Axis.vertical | 排列方向，默认纵向。 | 否 |
+| _direction | - | Axis.vertical | - | 否 |
 | columns | int | 1 | 每行列数，默认 1，必须大于 0。 横向 `TRadioVariant.inline` 按内容自然收缩并在行内两端对齐， 不使用该列数等分宽度。 | 否 |
 | variant | TRadioVariant | TRadioVariant.block | 生成项的完整视觉结构，默认 `TRadioVariant.block`。 | 否 |
 | showDivider | bool? | - | 是否显示项间分割线。 为空时仅 `TRadioVariant.block` 默认显示；非 block 结构不能设为 true。 | 否 |
-| contentDirection | TContentDirection | TContentDirection.right | 控件与文案排列方向，默认文案在指示器右侧。 | 否 |
-| size | TRadioSize | TRadioSize.medium | 单选框尺寸，默认 `TRadioSize.medium`。 | 否 |
-| iconType | TRadioIconType | TRadioIconType.fill | 内置指示器样式，默认 `TRadioIconType.fill`。 | 否 |
-| titleMaxLines | int | 3 | 主标题最大行数，默认 3 行。 | 否 |
-| subTitleMaxLines | int | 5 | 副标题最大行数，默认 5 行。 | 否 |
+| _contentDirection | - | TContentDirection.right | - | 否 |
+| _size | - | TRadioSize.medium | - | 否 |
+| _iconType | - | TRadioIconType.fill | - | 否 |
+| _titleMaxLines | - | 3 | - | 否 |
+| _subTitleMaxLines | - | 5 | - | 否 |
 
 
 ### TRadioOption

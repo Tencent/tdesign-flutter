@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:meta/meta.dart';
 
 import '../../theme/t_token_double_lerp.dart';
@@ -177,11 +177,9 @@ class TToastThemeData extends ThemeExtension<TToastThemeData> {
 class _InterpolatedTToastThemeData extends TToastThemeData {
   _InterpolatedTToastThemeData(
     TToastThemeData data, {
-    TokenDoubleLerp? iconSizeLerp,
-    TokenValueLerp<EdgeInsetsGeometry>? paddingTransition,
-  }) : _paddingTransition = paddingTransition,
-       _iconSizeLerp = iconSizeLerp,
-       super(
+    this._iconSizeLerp,
+    this._paddingTransition,
+  }) : super(
          backgroundColor: data.backgroundColor,
          textStyle: data.textStyle,
          iconSize: data.iconSize,

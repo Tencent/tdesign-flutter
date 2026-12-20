@@ -11,9 +11,9 @@ library;
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart'
     show RenderConstrainedBox, SemanticsConfiguration;
+import 'package:material_ui/material_ui.dart';
 import 'package:meta/meta.dart' show internal;
 
 import '../../theme/t_colors.dart';
@@ -29,8 +29,8 @@ import 't_popup_theme_data.dart';
 part '_popup_center_close.dart';
 part '_popup_header.dart';
 part '_popup_layout.dart';
-part '_popup_route.dart';
 part '_popup_retention.dart';
+part '_popup_route.dart';
 part '_popup_shell.dart';
 part '_popup_tracker.dart';
 part 't_popup_handle.dart';

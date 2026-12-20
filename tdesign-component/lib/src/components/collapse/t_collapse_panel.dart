@@ -1,7 +1,7 @@
 /*
  * Created by dorayhong@tencent.com on 6/4/23.
  */
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../theme/t_internal_material.dart';
 import 't_collapse_types.dart';

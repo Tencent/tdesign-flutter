@@ -19,9 +19,9 @@
     "products": [
       {
         "name": "default",
-        "compatibleSdkVersion": "5.0.0(12)",
+        "compatibleSdkVersion": "26.0.0",
         "compileSdkVersion": "26.0.0",
-        "targetSdkVersion": "6.1.1(24)",
+        "targetSdkVersion": "26.0.0",
         "runtimeOS": "HarmonyOS",
       }
     ]

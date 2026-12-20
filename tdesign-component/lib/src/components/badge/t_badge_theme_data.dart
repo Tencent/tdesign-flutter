@@ -1,6 +1,6 @@
 import 'dart:ui' show lerpDouble;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:meta/meta.dart';
 
 import '../../theme/t_token_double_lerp.dart';
@@ -177,9 +177,8 @@ class TBadgeThemeData extends ThemeExtension<TBadgeThemeData> {
 class _InterpolatedTBadgeThemeData extends TBadgeThemeData {
   _InterpolatedTBadgeThemeData(
     TBadgeThemeData data, {
-    TokenDoubleLerp? dotSizeLerp,
-  }) : _dotSizeLerp = dotSizeLerp,
-       super(
+    this._dotSizeLerp,
+  }) : super(
          backgroundColor: data.backgroundColor,
          dotSize: data.dotSize,
          labelHeight: data.labelHeight,
