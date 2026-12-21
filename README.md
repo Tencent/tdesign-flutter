@@ -47,9 +47,9 @@ Download link: [tdesign-flutter-example.apk](https://tdesign.gtimg.com/flutter/t
 
 Upgrading from 0.2.7? Read the [1.0 migration guide (Chinese)](./tdesign-site/site/docs/migration-0.2.7-to-1.0.md) before changing the dependency. Version 1.0 contains breaking API and behavior changes.
 
-Requires Flutter ≥ 3.32.0 and Dart ≥ 3.8.0.
+Requires Flutter ≥ 3.47.0 and Dart ≥ 3.13.0.
 
-Add `tdesign_flutter: ^1.1.0` to `pubspec.yaml` and run `flutter pub get`. See [Getting started](./tdesign-site/site/docs/getting-started.md) for the complete setup.
+Add `tdesign_flutter: ^1.2.0` to `pubspec.yaml` and run `flutter pub get`. See [Getting started](./tdesign-site/site/docs/getting-started.md) for the complete setup.
 
 ### Minimal Import
 

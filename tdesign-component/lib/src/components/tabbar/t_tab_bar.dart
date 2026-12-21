@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tdesign_flutter_icons/tdesign_flutter_icons.dart' show TIcons;
 
 import '../../theme/basic.dart';
@@ -1275,8 +1275,7 @@ class _TabBarPopupRoute extends PopupRoute<void> {
   /// 弹窗屏障无障碍文案
   final String? _barrierLabel;
 
-  _TabBarPopupRoute({required this.child, String? barrierLabel})
-    : _barrierLabel = barrierLabel;
+  _TabBarPopupRoute({required this.child, this._barrierLabel});
 
   @override
   Color? get barrierColor => Colors.transparent;

@@ -130,7 +130,10 @@ class _MyAppState extends State<MyApp> {
             // 设置国际化处理
             locale: localeProvider.locale,
             supportedLocales: AppLocalizations.supportedLocales,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              ...GlobalMaterialLocalizations.delegates,
+            ],
             onGenerateRoute: TExampleRoute.onGenerateRoute,
             routes: _getRoutes(delegate),
           );

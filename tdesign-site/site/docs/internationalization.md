@@ -30,7 +30,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: any
-  tdesign_flutter: ^1.1.0
+  tdesign_flutter: ^1.2.0
 
 flutter:
   generate: true
@@ -423,7 +423,10 @@ Widget documentationLocalizedApp(Locale locale, Widget home) {
   return MaterialApp(
     locale: locale,
     supportedLocales: AppLocalizations.supportedLocales,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: const [
+      AppLocalizations.delegate,
+      ...GlobalMaterialLocalizations.delegates,
+    ],
     home: home,
   );
 }

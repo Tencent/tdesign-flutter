@@ -13,10 +13,9 @@ class PopupShell extends StatelessWidget {
   const PopupShell._withVerticalSafeArea({
     required this.options,
     required this.onCloseWithTrigger,
-    required EdgeInsets verticalSafeArea,
-    Color Function(BuildContext)? verticalSafeAreaColor,
-  }) : _verticalSafeArea = verticalSafeArea,
-       _verticalSafeAreaColor = verticalSafeAreaColor;
+    required this._verticalSafeArea,
+    this._verticalSafeAreaColor,
+  });
 
   final EdgeInsets _verticalSafeArea;
   final Color Function(BuildContext)? _verticalSafeAreaColor;

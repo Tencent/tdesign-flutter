@@ -1,6 +1,6 @@
 import 'dart:ui' show lerpDouble;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:meta/meta.dart';
 
 import '../../theme/t_token_double_lerp.dart';
@@ -133,9 +133,8 @@ class TTableThemeData extends ThemeExtension<TTableThemeData> {
 class _InterpolatedTTableThemeData extends TTableThemeData {
   _InterpolatedTTableThemeData(
     TTableThemeData data, {
-    TokenValueLerp<EdgeInsetsGeometry>? cellPaddingTransition,
-  }) : _cellPaddingTransition = cellPaddingTransition,
-       super(
+    this._cellPaddingTransition,
+  }) : super(
          rowHeight: data.rowHeight,
          headerHeight: data.headerHeight,
          width: data.width,

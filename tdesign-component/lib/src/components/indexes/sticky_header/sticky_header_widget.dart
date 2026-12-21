@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart' show Scaffold, AppBar, TabBar;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show Scaffold, AppBar, TabBar;
 
 import 'sticky_header_layout_builder.dart';
 import 'sticky_header_render.dart';

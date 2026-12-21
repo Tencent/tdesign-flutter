@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'dart:ui' show FontWeight;
 
 /// 字体宽高数据
 class Font {

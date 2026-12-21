@@ -1,0 +1,638 @@
+--- a/lib/src/about.dart
++++ b/lib/src/about.dart
+@@ -532,6 +532,7 @@
+             },
+           ),
+         ];
++      case TargetPlatform.ohos:
+       case TargetPlatform.android:
+       case TargetPlatform.fuchsia:
+       case TargetPlatform.linux:
+--- a/lib/src/action_buttons.dart
++++ b/lib/src/action_buttons.dart
+@@ -95,6 +95,7 @@
+     switch (defaultTargetPlatform) {
+       case TargetPlatform.android:
+         semanticsLabel = getAndroidSemanticsLabel(MaterialLocalizations.of(context));
++      case TargetPlatform.ohos:
+       case TargetPlatform.fuchsia:
+       case TargetPlatform.linux:
+       case TargetPlatform.windows:
+@@ -136,6 +137,7 @@
+           return Icons.arrow_back;
+         }
+         switch (Theme.of(context).platform) {
++          case TargetPlatform.ohos:
+           case TargetPlatform.android:
+           case TargetPlatform.fuchsia:
+           case TargetPlatform.linux:
+--- a/lib/src/adaptive_text_selection_toolbar.dart
++++ b/lib/src/adaptive_text_selection_toolbar.dart
+@@ -209,6 +209,7 @@
+       case TargetPlatform.iOS:
+       case TargetPlatform.macOS:
+         return CupertinoTextSelectionToolbarButton.getButtonLabel(context, buttonItem);
++      case TargetPlatform.ohos:
+       case TargetPlatform.android:
+       case TargetPlatform.fuchsia:
+       case TargetPlatform.linux:
+@@ -264,6 +265,7 @@
+         return buttonItems.map((ContextMenuButtonItem buttonItem) {
+           return CupertinoTextSelectionToolbarButton.buttonItem(buttonItem: buttonItem);
+         });
++      case TargetPlatform.ohos:
+       case TargetPlatform.fuchsia:
+       case TargetPlatform.android:
+         final buttons = <Widget>[];
+@@ -318,6 +320,7 @@
+               : anchors.secondaryAnchor!,
+           children: resultChildren,
+         );
++      case TargetPlatform.ohos:
+       case TargetPlatform.android:
+         return TextSelectionToolbar(
+           anchorAbove: anchors.primaryAnchor,
+--- a/lib/src/app.dart
++++ b/lib/src/app.dart
+@@ -810,6 +810,7 @@
+           case TargetPlatform.windows:
+             assert(details.controller != null);
+             return Scrollbar(controller: details.controller, child: child);
++          case TargetPlatform.ohos:
+           case TargetPlatform.android:
+           case TargetPlatform.fuchsia:
+           case TargetPlatform.iOS:
+@@ -831,6 +832,7 @@
+       case TargetPlatform.macOS:
+       case TargetPlatform.windows:
+         return child;
++      case TargetPlatform.ohos:
+       case TargetPlatform.android:
+         switch (indicator) {
+           case AndroidOverscrollIndicator.stretch:
+--- a/lib/src/app_bar.dart
++++ b/lib/src/app_bar.dart
+@@ -808,7 +808,7 @@
+     bool platformCenter() {
+       return switch (theme.platform) {
+         TargetPlatform.iOS || TargetPlatform.macOS => actions == null || actions!.length < 2,
+-        TargetPlatform.android ||
++        TargetPlatform.ohos || TargetPlatform.android ||
+         TargetPlatform.fuchsia ||
+         TargetPlatform.linux ||
+         TargetPlatform.windows => false,
+@@ -1096,7 +1096,7 @@
+       if (!widget.excludeHeaderSemantics) {
+         title = Semantics(
+           namesRoute: switch (defaultTargetPlatform) {
+-            TargetPlatform.android ||
++            TargetPlatform.ohos || TargetPlatform.android ||
+             TargetPlatform.fuchsia ||
+             TargetPlatform.linux ||
+             TargetPlatform.windows => true,
+--- a/lib/src/bottom_sheet.dart
++++ b/lib/src/bottom_sheet.dart
+@@ -751,7 +751,7 @@
+ 
+   String _getRouteLabel(MaterialLocalizations localizations) => switch (defaultTargetPlatform) {
+     TargetPlatform.iOS || TargetPlatform.macOS => '',
+-    TargetPlatform.android ||
++    TargetPlatform.ohos || TargetPlatform.android ||
+     TargetPlatform.fuchsia ||
+     TargetPlatform.linux ||
+     TargetPlatform.windows => localizations.dialogLabel,
+--- a/lib/src/calendar_date_picker.dart
++++ b/lib/src/calendar_date_picker.dart
+@@ -330,6 +330,7 @@
+ 
+   void _vibrate() {
+     switch (Theme.of(context).platform) {
++      case TargetPlatform.ohos:
+       case TargetPlatform.android:
+       case TargetPlatform.fuchsia:
+       case TargetPlatform.linux:
+@@ -405,6 +406,7 @@
+             '${_localizations.selectedDateLabel} ${widget.calendarDelegate.formatFullDate(_selectedDate!, _localizations)}$semanticLabelSuffix',
+             _textDirection,
+           ).catchError(_reportAnnouncementError);
++        case TargetPlatform.ohos:
+         case TargetPlatform.android:
+         case TargetPlatform.iOS:
+         case TargetPlatform.fuchsia:
+--- a/lib/src/checkbox.dart
++++ b/lib/src/checkbox.dart
+@@ -511,6 +511,7 @@
+       case _CheckboxType.adaptive:
+         final ThemeData theme = Theme.of(context);
+         switch (theme.platform) {
++          case TargetPlatform.ohos:
+           case TargetPlatform.android:
+           case TargetPlatform.fuchsia:
+           case TargetPlatform.linux:
+--- a/lib/src/date_picker.dart
++++ b/lib/src/date_picker.dart
+@@ -2129,6 +2129,7 @@
+       case TargetPlatform.android:
+       case TargetPlatform.fuchsia:
+         HapticFeedback.vibrate();
++      case TargetPlatform.ohos:
+       case TargetPlatform.iOS:
+       case TargetPlatform.linux:
+       case TargetPlatform.macOS:
+--- a/lib/src/dialog.dart
++++ b/lib/src/dialog.dart
+@@ -790,7 +790,7 @@
+ 
+     final String? label = switch (defaultTargetPlatform) {
+       TargetPlatform.iOS || TargetPlatform.macOS => semanticLabel,
+-      TargetPlatform.android ||
++      TargetPlatform.ohos || TargetPlatform.android ||
+       TargetPlatform.fuchsia ||
+       TargetPlatform.linux ||
+       TargetPlatform.windows => semanticLabel ?? MaterialLocalizations.of(context).alertDialogLabel,
+@@ -1020,6 +1020,7 @@
+   Widget build(BuildContext context) {
+     final ThemeData theme = Theme.of(context);
+     switch (theme.platform) {
++      case TargetPlatform.ohos:
+       case TargetPlatform.android:
+       case TargetPlatform.fuchsia:
+       case TargetPlatform.linux:
+@@ -1271,6 +1272,7 @@
+       case TargetPlatform.macOS:
+       case TargetPlatform.iOS:
+         break;
++      case TargetPlatform.ohos:
+       case TargetPlatform.android:
+       case TargetPlatform.fuchsia:
+       case TargetPlatform.linux:
+@@ -1724,6 +1726,7 @@
+ }) {
+   final ThemeData theme = Theme.of(context);
+   switch (theme.platform) {
++    case TargetPlatform.ohos:
+     case TargetPlatform.android:
+     case TargetPlatform.fuchsia:
+     case TargetPlatform.linux:
+--- a/lib/src/drawer.dart
++++ b/lib/src/drawer.dart
+@@ -274,7 +274,7 @@
+         ? semanticLabel ?? MaterialLocalizations.of(context).drawerLabel
+         : switch (defaultTargetPlatform) {
+             TargetPlatform.iOS || TargetPlatform.macOS => semanticLabel,
+-            TargetPlatform.android ||
++            TargetPlatform.ohos || TargetPlatform.android ||
+             TargetPlatform.fuchsia ||
+             TargetPlatform.linux ||
+             TargetPlatform.windows =>
+@@ -704,7 +704,7 @@
+ 
+   Widget _buildDrawer(BuildContext context) {
+     final bool isDesktop = switch (Theme.of(context).platform) {
+-      TargetPlatform.android || TargetPlatform.iOS || TargetPlatform.fuchsia => false,
++      TargetPlatform.ohos || TargetPlatform.android || TargetPlatform.iOS || TargetPlatform.fuchsia => false,
+       TargetPlatform.macOS || TargetPlatform.linux || TargetPlatform.windows => true,
+     };
+ 
+@@ -741,7 +741,7 @@
+     } else {
+       final bool platformHasBackButton = switch (defaultTargetPlatform) {
+         TargetPlatform.android => true,
+-        TargetPlatform.iOS ||
++        TargetPlatform.ohos || TargetPlatform.iOS ||
+         TargetPlatform.macOS ||
+         TargetPlatform.fuchsia ||
+         TargetPlatform.linux ||
+--- a/lib/src/dropdown_menu.dart
++++ b/lib/src/dropdown_menu.dart
+@@ -907,7 +907,7 @@
+     return widget.focusNode?.canRequestFocus ??
+         widget.requestFocusOnTap ??
+         switch (Theme.of(context).platform) {
+-          TargetPlatform.iOS || TargetPlatform.android || TargetPlatform.fuchsia => false,
++          TargetPlatform.ohos || TargetPlatform.iOS || TargetPlatform.android || TargetPlatform.fuchsia => false,
+           TargetPlatform.macOS || TargetPlatform.linux || TargetPlatform.windows => true,
+         };
+   }
+--- a/lib/src/flexible_space_bar.dart
++++ b/lib/src/flexible_space_bar.dart
+@@ -197,7 +197,7 @@
+   bool _getEffectiveCenterTitle(ThemeData theme) {
+     return widget.centerTitle ??
+         switch (theme.platform) {
+-          TargetPlatform.android ||
++          TargetPlatform.ohos || TargetPlatform.android ||
+           TargetPlatform.fuchsia ||
+           TargetPlatform.linux ||
+           TargetPlatform.windows => false,
+@@ -304,6 +304,7 @@
+             case TargetPlatform.iOS:
+             case TargetPlatform.macOS:
+               title = widget.title;
++            case TargetPlatform.ohos:
+             case TargetPlatform.android:
+             case TargetPlatform.fuchsia:
+             case TargetPlatform.linux:
+--- a/lib/src/icons.dart
++++ b/lib/src/icons.dart
+@@ -19,6 +19,7 @@
+ 
+   static bool _isCupertino() {
+     switch (defaultTargetPlatform) {
++      case TargetPlatform.ohos:
+       case TargetPlatform.android:
+       case TargetPlatform.fuchsia:
+       case TargetPlatform.linux:
+--- a/lib/src/magnifier.dart
++++ b/lib/src/magnifier.dart
+@@ -52,6 +52,7 @@
+           switch (defaultTargetPlatform) {
+             case TargetPlatform.iOS:
+               return CupertinoTextMagnifier(controller: controller, magnifierInfo: magnifierInfo);
++            case TargetPlatform.ohos:
+             case TargetPlatform.android:
+               return TextMagnifier(controller: controller, magnifierInfo: magnifierInfo);
+             case TargetPlatform.fuchsia:
+--- a/lib/src/menu_anchor.dart
++++ b/lib/src/menu_anchor.dart
+@@ -2737,6 +2737,7 @@
+         modifier == LogicalKeyboardKey.metaLeft ||
+         modifier == LogicalKeyboardKey.metaRight) {
+       switch (defaultTargetPlatform) {
++        case TargetPlatform.ohos:
+         case TargetPlatform.android:
+         case TargetPlatform.fuchsia:
+         case TargetPlatform.linux:
+@@ -2752,6 +2753,7 @@
+         modifier == LogicalKeyboardKey.altLeft ||
+         modifier == LogicalKeyboardKey.altRight) {
+       switch (defaultTargetPlatform) {
++        case TargetPlatform.ohos:
+         case TargetPlatform.android:
+         case TargetPlatform.fuchsia:
+         case TargetPlatform.linux:
+@@ -2771,6 +2773,7 @@
+       // keyboards. For all but macOS (which has standardized on "⌃", it seems),
+       // we just return the local translation of "Ctrl".
+       switch (defaultTargetPlatform) {
++        case TargetPlatform.ohos:
+         case TargetPlatform.android:
+         case TargetPlatform.fuchsia:
+         case TargetPlatform.linux:
+@@ -2785,6 +2788,7 @@
+         modifier == LogicalKeyboardKey.shiftLeft ||
+         modifier == LogicalKeyboardKey.shiftRight) {
+       switch (defaultTargetPlatform) {
++        case TargetPlatform.ohos:
+         case TargetPlatform.android:
+         case TargetPlatform.fuchsia:
+         case TargetPlatform.linux:
+@@ -4079,6 +4083,7 @@
+     case TargetPlatform.iOS:
+     case TargetPlatform.macOS:
+       return true;
++    case TargetPlatform.ohos:
+     case TargetPlatform.android:
+     case TargetPlatform.fuchsia:
+     case TargetPlatform.linux:
+--- a/lib/src/page.dart
++++ b/lib/src/page.dart
+@@ -120,7 +120,7 @@
+     return pageTransitionsTheme.builders[platform] ??
+         switch (platform) {
+           TargetPlatform.iOS || TargetPlatform.macOS => const CupertinoPageTransitionsBuilder(),
+-          TargetPlatform.android ||
++          TargetPlatform.ohos || TargetPlatform.android ||
+           TargetPlatform.fuchsia ||
+           TargetPlatform.windows ||
+           TargetPlatform.linux => const ZoomPageTransitionsBuilder(),
+--- a/lib/src/page_transitions_theme.dart
++++ b/lib/src/page_transitions_theme.dart
+@@ -1068,7 +1068,7 @@
+         widget.builders[platform] ??
+         switch (platform) {
+           TargetPlatform.iOS => const CupertinoPageTransitionsBuilder(),
+-          TargetPlatform.android ||
++          TargetPlatform.ohos || TargetPlatform.android ||
+           TargetPlatform.fuchsia ||
+           TargetPlatform.windows ||
+           TargetPlatform.macOS ||
+--- a/lib/src/popup_menu.dart
++++ b/lib/src/popup_menu.dart
+@@ -1208,6 +1208,7 @@
+     case TargetPlatform.iOS:
+     case TargetPlatform.macOS:
+       break;
++    case TargetPlatform.ohos:
+     case TargetPlatform.android:
+     case TargetPlatform.fuchsia:
+     case TargetPlatform.linux:
+--- a/lib/src/progress_indicator.dart
++++ b/lib/src/progress_indicator.dart
+@@ -1250,6 +1250,7 @@
+               case TargetPlatform.iOS:
+               case TargetPlatform.macOS:
+                 return _buildCupertinoIndicator(context);
++              case TargetPlatform.ohos:
+               case TargetPlatform.android:
+               case TargetPlatform.fuchsia:
+               case TargetPlatform.linux:
+--- a/lib/src/radio.dart
++++ b/lib/src/radio.dart
+@@ -491,6 +491,7 @@
+       case _RadioType.adaptive:
+         final ThemeData theme = Theme.of(context);
+         switch (theme.platform) {
++          case TargetPlatform.ohos:
+           case TargetPlatform.android:
+           case TargetPlatform.fuchsia:
+           case TargetPlatform.linux:
+--- a/lib/src/range_slider.dart
++++ b/lib/src/range_slider.dart
+@@ -1384,6 +1384,7 @@
+       case TargetPlatform.iOS:
+         // Matches iOS implementation of material slider.
+         return 0.1;
++      case TargetPlatform.ohos:
+       case TargetPlatform.android:
+       case TargetPlatform.fuchsia:
+       case TargetPlatform.linux:
+--- a/lib/src/refresh_indicator.dart
++++ b/lib/src/refresh_indicator.dart
+@@ -742,6 +742,7 @@
+                           case _IndicatorType.adaptive:
+                             final ThemeData theme = Theme.of(context);
+                             switch (theme.platform) {
++                              case TargetPlatform.ohos:
+                               case TargetPlatform.android:
+                               case TargetPlatform.fuchsia:
+                               case TargetPlatform.linux:
+--- a/lib/src/reorderable_list.dart
++++ b/lib/src/reorderable_list.dart
+@@ -471,6 +471,7 @@
+               );
+           }
+ 
++        case TargetPlatform.ohos:
+         case TargetPlatform.iOS:
+         case TargetPlatform.android:
+         case TargetPlatform.fuchsia:
+--- a/lib/src/scaffold.dart
++++ b/lib/src/scaffold.dart
+@@ -3377,7 +3377,7 @@
+     );
+ 
+     final Widget? statusBar = switch (themeData.platform) {
+-      TargetPlatform.iOS ||
++      TargetPlatform.ohos || TargetPlatform.iOS ||
+       TargetPlatform.macOS => widget.primary ? _HitTestableAtOrigin(_statusBarKey) : null,
+       TargetPlatform.android ||
+       TargetPlatform.fuchsia ||
+--- a/lib/src/scrollbar.dart
++++ b/lib/src/scrollbar.dart
+@@ -357,6 +357,7 @@
+     switch (theme.platform) {
+       case TargetPlatform.android:
+         _useAndroidScrollbar = true;
++      case TargetPlatform.ohos:
+       case TargetPlatform.iOS:
+       case TargetPlatform.linux:
+       case TargetPlatform.fuchsia:
+--- a/lib/src/search.dart
++++ b/lib/src/search.dart
+@@ -621,6 +621,7 @@
+       case TargetPlatform.iOS:
+       case TargetPlatform.macOS:
+         routeName = '';
++      case TargetPlatform.ohos:
+       case TargetPlatform.android:
+       case TargetPlatform.fuchsia:
+       case TargetPlatform.linux:
+--- a/lib/src/search_anchor.dart
++++ b/lib/src/search_anchor.dart
+@@ -660,7 +660,7 @@
+   bool getShowFullScreenView() {
+     return widget.isFullScreen ??
+         switch (Theme.of(context).platform) {
+-          TargetPlatform.iOS || TargetPlatform.android || TargetPlatform.fuchsia => true,
++          TargetPlatform.ohos || TargetPlatform.iOS || TargetPlatform.android || TargetPlatform.fuchsia => true,
+           TargetPlatform.macOS || TargetPlatform.linux || TargetPlatform.windows => false,
+         };
+   }
+--- a/lib/src/selectable_text.dart
++++ b/lib/src/selectable_text.dart
+@@ -633,6 +633,7 @@
+           _editableText?.bringIntoView(selection.base);
+         }
+         return;
++      case TargetPlatform.ohos:
+       case TargetPlatform.android:
+       case TargetPlatform.fuchsia:
+       case TargetPlatform.linux:
+@@ -729,6 +730,7 @@
+         cursorRadius ??= const Radius.circular(2.0);
+         cursorOffset = Offset(iOSHorizontalOffset / MediaQuery.devicePixelRatioOf(context), 0);
+ 
++      case TargetPlatform.ohos:
+       case TargetPlatform.android:
+       case TargetPlatform.fuchsia:
+         forcePressEnabled = false;
+--- a/lib/src/selection_area.dart
++++ b/lib/src/selection_area.dart
+@@ -138,7 +138,7 @@
+     final TextSelectionControls controls =
+         widget.selectionControls ??
+         switch (Theme.of(context).platform) {
+-          TargetPlatform.android || TargetPlatform.fuchsia => materialTextSelectionHandleControls,
++          TargetPlatform.ohos || TargetPlatform.android || TargetPlatform.fuchsia => materialTextSelectionHandleControls,
+           TargetPlatform.linux || TargetPlatform.windows => desktopTextSelectionHandleControls,
+           TargetPlatform.iOS => cupertinoTextSelectionHandleControls,
+           TargetPlatform.macOS => cupertinoDesktopTextSelectionHandleControls,
+--- a/lib/src/slider.dart
++++ b/lib/src/slider.dart
+@@ -782,6 +782,7 @@
+         {
+           final ThemeData theme = Theme.of(context);
+           switch (theme.platform) {
++            case TargetPlatform.ohos:
+             case TargetPlatform.android:
+             case TargetPlatform.fuchsia:
+             case TargetPlatform.linux:
+@@ -911,6 +912,7 @@
+ 
+     VoidCallback? handleDidGainAccessibilityFocus;
+     switch (theme.platform) {
++      case TargetPlatform.ohos:
+       case TargetPlatform.android:
+       case TargetPlatform.fuchsia:
+       case TargetPlatform.iOS:
+@@ -1475,6 +1477,7 @@
+       case TargetPlatform.macOS:
+         // Matches iOS implementation of material slider.
+         return 0.1;
++      case TargetPlatform.ohos:
+       case TargetPlatform.android:
+       case TargetPlatform.fuchsia:
+       case TargetPlatform.linux:
+--- a/lib/src/switch.dart
++++ b/lib/src/switch.dart
+@@ -600,6 +600,7 @@
+         effectiveActiveThumbColor = activeColor;
+       case _SwitchType.adaptive:
+         switch (Theme.of(context).platform) {
++          case TargetPlatform.ohos:
+           case TargetPlatform.android:
+           case TargetPlatform.fuchsia:
+           case TargetPlatform.linux:
+@@ -734,6 +735,7 @@
+         switch (widget.switchType) {
+           case _SwitchType.adaptive:
+             switch (Theme.of(context).platform) {
++              case TargetPlatform.ohos:
+               case TargetPlatform.android:
+               case TargetPlatform.fuchsia:
+               case TargetPlatform.linux:
+@@ -808,6 +810,7 @@
+     switch (widget.switchType) {
+       case _SwitchType.adaptive:
+         switch (Theme.of(context).platform) {
++          case TargetPlatform.ohos:
+           case TargetPlatform.android:
+           case TargetPlatform.fuchsia:
+           case TargetPlatform.linux:
+@@ -908,6 +911,7 @@
+             theme.getAdaptation<SwitchThemeData>() ?? const _SwitchThemeAdaptation();
+         switchTheme = switchAdaptation.adapt(theme, switchTheme);
+         switch (theme.platform) {
++          case TargetPlatform.ohos:
+           case TargetPlatform.android:
+           case TargetPlatform.fuchsia:
+           case TargetPlatform.linux:
+@@ -1875,6 +1879,7 @@
+   @override
+   SwitchThemeData adapt(ThemeData theme, SwitchThemeData defaultValue) {
+     switch (theme.platform) {
++      case TargetPlatform.ohos:
+       case TargetPlatform.android:
+       case TargetPlatform.fuchsia:
+       case TargetPlatform.linux:
+--- a/lib/src/text_field.dart
++++ b/lib/src/text_field.dart
+@@ -977,6 +977,7 @@
+         return CupertinoSpellCheckSuggestionsToolbar.editableText(
+           editableTextState: editableTextState,
+         );
++      case TargetPlatform.ohos:
+       case TargetPlatform.android:
+       case TargetPlatform.fuchsia:
+       case TargetPlatform.linux:
+@@ -1464,6 +1465,7 @@
+     }
+ 
+     switch (Theme.of(context).platform) {
++      case TargetPlatform.ohos:
+       case TargetPlatform.iOS:
+       case TargetPlatform.macOS:
+       case TargetPlatform.linux:
+@@ -1476,6 +1478,7 @@
+     }
+ 
+     switch (Theme.of(context).platform) {
++      case TargetPlatform.ohos:
+       case TargetPlatform.iOS:
+       case TargetPlatform.fuchsia:
+       case TargetPlatform.android:
+@@ -1606,6 +1609,7 @@
+         spellCheckConfiguration = CupertinoTextField.inferIOSSpellCheckConfiguration(
+           widget.spellCheckConfiguration,
+         );
++      case TargetPlatform.ohos:
+       case TargetPlatform.android:
+       case TargetPlatform.fuchsia:
+       case TargetPlatform.linux:
+@@ -1665,6 +1669,7 @@
+           _effectiveFocusNode.unfocus();
+         };
+ 
++      case TargetPlatform.ohos:
+       case TargetPlatform.android:
+       case TargetPlatform.fuchsia:
+         forcePressEnabled = false;
+--- a/lib/src/theme_data.dart
++++ b/lib/src/theme_data.dart
+@@ -479,6 +479,7 @@
+     inputDecorationTheme ??= const InputDecorationThemeData();
+     platform ??= defaultTargetPlatform;
+     switch (platform) {
++      case TargetPlatform.ohos:
+       case TargetPlatform.android:
+       case TargetPlatform.fuchsia:
+       case TargetPlatform.iOS:
+@@ -3408,7 +3409,7 @@
+   ///   adaptive based on [defaultTargetPlatform].
+   static VisualDensity defaultDensityForPlatform(TargetPlatform platform) {
+     return switch (platform) {
+-      TargetPlatform.android || TargetPlatform.iOS || TargetPlatform.fuchsia => standard,
++      TargetPlatform.ohos || TargetPlatform.android || TargetPlatform.iOS || TargetPlatform.fuchsia => standard,
+       TargetPlatform.linux || TargetPlatform.macOS || TargetPlatform.windows => compact,
+     };
+   }
+--- a/lib/src/time_picker.dart
++++ b/lib/src/time_picker.dart
+@@ -2962,6 +2962,7 @@
+ 
+   void _vibrate() {
+     switch (Theme.of(context).platform) {
++      case TargetPlatform.ohos:
+       case TargetPlatform.android:
+       case TargetPlatform.fuchsia:
+       case TargetPlatform.linux:
+--- a/lib/src/tooltip.dart
++++ b/lib/src/tooltip.dart
+@@ -492,7 +492,7 @@
+   double _getDefaultTooltipHeight() {
+     return switch (Theme.of(context).platform) {
+       TargetPlatform.macOS || TargetPlatform.linux || TargetPlatform.windows => 24.0,
+-      TargetPlatform.android || TargetPlatform.fuchsia || TargetPlatform.iOS => 32.0,
++      TargetPlatform.ohos || TargetPlatform.android || TargetPlatform.fuchsia || TargetPlatform.iOS => 32.0,
+     };
+   }
+ 
+@@ -501,7 +501,7 @@
+       TargetPlatform.macOS ||
+       TargetPlatform.linux ||
+       TargetPlatform.windows => const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+-      TargetPlatform.android ||
++      TargetPlatform.ohos || TargetPlatform.android ||
+       TargetPlatform.fuchsia ||
+       TargetPlatform.iOS => const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
+     };
+@@ -510,7 +510,7 @@
+   static double _getDefaultFontSize(TargetPlatform platform) {
+     return switch (platform) {
+       TargetPlatform.macOS || TargetPlatform.linux || TargetPlatform.windows => 12.0,
+-      TargetPlatform.android || TargetPlatform.fuchsia || TargetPlatform.iOS => 14.0,
++      TargetPlatform.ohos || TargetPlatform.android || TargetPlatform.fuchsia || TargetPlatform.iOS => 14.0,
+     };
+   }
+ 
+--- a/lib/src/typography.dart
++++ b/lib/src/typography.dart
+@@ -317,7 +317,7 @@
+             TargetPlatform.android || TargetPlatform.fuchsia => mountainView,
+             TargetPlatform.windows => redmond,
+             TargetPlatform.macOS => redwoodCity,
+-            TargetPlatform.linux => helsinki,
++            TargetPlatform.ohos || TargetPlatform.linux => helsinki,
+           },
+     );
+ 
+@@ -350,7 +350,7 @@
+       TargetPlatform.fuchsia => (black ?? blackMountainView, white ?? whiteMountainView),
+       TargetPlatform.windows => (black ?? blackRedmond, white ?? whiteRedmond),
+       TargetPlatform.macOS => (black ?? blackRedwoodCity, white ?? whiteRedwoodCity),
+-      TargetPlatform.linux => (black ?? blackHelsinki, white ?? whiteHelsinki),
++      TargetPlatform.ohos || TargetPlatform.linux => (black ?? blackHelsinki, white ?? whiteHelsinki),
+       null => (black!, white!),
+     };
+     return Typography._(blackResolved, whiteResolved, englishLike, dense, tall);

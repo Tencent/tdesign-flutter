@@ -1,6 +1,6 @@
 import 'dart:ui' show lerpDouble;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:meta/meta.dart';
 
 import '../../theme/t_token_double_lerp.dart';
@@ -295,15 +295,11 @@ class TDrawerThemeData extends ThemeExtension<TDrawerThemeData> {
 class _InterpolatedTDrawerThemeData extends TDrawerThemeData {
   _InterpolatedTDrawerThemeData(
     TDrawerThemeData data, {
-    TokenDoubleLerp? itemIconSizeLerp,
-    TokenValueLerp<EdgeInsetsGeometry>? titlePaddingTransition,
-    TokenValueLerp<EdgeInsetsGeometry>? itemPaddingTransition,
-    TokenValueLerp<double>? itemIconGapTransition,
-  }) : _titlePaddingTransition = titlePaddingTransition,
-       _itemPaddingTransition = itemPaddingTransition,
-       _itemIconGapTransition = itemIconGapTransition,
-       _itemIconSizeLerp = itemIconSizeLerp,
-       super(
+    this._itemIconSizeLerp,
+    this._titlePaddingTransition,
+    this._itemPaddingTransition,
+    this._itemIconGapTransition,
+  }) : super(
          width: data.width,
          backgroundColor: data.backgroundColor,
          titleStyle: data.titleStyle,

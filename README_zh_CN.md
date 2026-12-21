@@ -47,9 +47,9 @@
 
 从 0.2.7 升级时，请先阅读 [1.0 迁移指南](./tdesign-site/site/docs/migration-0.2.7-to-1.0.md)。1.0 包含不兼容的接口与默认行为变化，不能只替换组件前缀。
 
-要求 Flutter ≥ 3.32.0、Dart ≥ 3.8.0。
+要求 Flutter ≥ 3.47.0、Dart ≥ 3.13.0。
 
-在 `pubspec.yaml` 中添加 `tdesign_flutter: ^1.1.0`，运行 `flutter pub get`。完整接入步骤见[快速开始](./tdesign-site/site/docs/getting-started.md)。
+在 `pubspec.yaml` 中添加 `tdesign_flutter: ^1.2.0`，运行 `flutter pub get`。完整接入步骤见[快速开始](./tdesign-site/site/docs/getting-started.md)。
 
 ### 最小导入
 

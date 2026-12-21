@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:tdesign_flutter/tdesign_flutter.dart';
 
 import '../config.dart';
 import '../documentation_quick_start.dart';

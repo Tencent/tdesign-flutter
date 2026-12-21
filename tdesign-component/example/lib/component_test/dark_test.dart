@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:tdesign_flutter/tdesign_flutter.dart';
@@ -21,7 +20,7 @@ Future<void> main() async {
   /// 默认浅色主题,dark为深色主题
   themeData =
       TThemeData.fromJson('red', themeJsonString, darkName: 'redDark') ??
-          TThemeData.defaultData();
+      TThemeData.defaultData();
 
   runApp(const App());
 }
@@ -51,27 +50,15 @@ class App extends StatelessWidget {
             title: '深色模式切换测试',
 
             /// 默认浅色模式
-            theme: TThemeBuilder.light(themeData).copyWith(
-              /// 根据自己的需求用 TD 颜色覆盖 Material/Cupertino 的颜色
-              cupertinoOverrideTheme: const CupertinoThemeData().copyWith(
-                barBackgroundColor:
-                    themeData.bgColorContainer.withValues(alpha: 0.5),
-              ),
-
-              /// ... 更多重载主题
-            ),
+            theme: TThemeBuilder.light(themeData),
 
             /// 深色模式
-            darkTheme: TThemeBuilder.dark(themeData).copyWith(
-              cupertinoOverrideTheme: const CupertinoThemeData().copyWith(
-                barBackgroundColor:
-                    themeData.dark?.grayColor13.withValues(alpha: 0.5),
-              ),
-
-              /// ... 更多重载主题
-            ),
+            darkTheme: TThemeBuilder.dark(themeData),
             themeMode: themeModeProvider.themeMode,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              ...GlobalMaterialLocalizations.delegates,
+            ],
             home: const ThemeModeSettingsPage(),
           );
         },
@@ -112,9 +99,7 @@ class _ThemeModeSettingsPageState extends State<ThemeModeSettingsPage> {
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('深色主题切换'),
-      ),
+      appBar: AppBar(title: const Text('深色主题切换')),
       body: Padding(
         padding: const EdgeInsets.symmetric(vertical: 24),
         child: Column(

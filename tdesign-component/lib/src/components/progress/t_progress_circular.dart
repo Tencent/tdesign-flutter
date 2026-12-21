@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 私有组件类，用于展示环形进度条
 class TProgressCircular extends StatelessWidget {
@@ -12,12 +12,12 @@ class TProgressCircular extends StatelessWidget {
 
   const TProgressCircular({
     super.key,
-    required double value,
+    required this._value,
     required this.strokeWidth,
     required this.backgroundColor,
     required this.valueColor,
     required this.circleRadius,
-  }) : _value = value;
+  });
 
   double get value => _value.clamp(0.0, 1.0);
 

@@ -20,23 +20,16 @@ flutterExample: custom-theme
 
 右侧预览展示 JSON 配色、局部标签样式和明暗切换。点击“默认主题 / 业务主题”可比较配色，点击模式按钮可切换整页外观。资源文件加载按下方步骤接入。[查看预览源码](https://github.com/Tencent/tdesign-flutter/blob/develop/tdesign-component/example/lib/documentation_theme_demo.dart)。
 
-## Material 导入兼容性
+<a id="material-导入兼容性"></a>
+<a id="material-theme-1-2-0"></a>
 
-本节适用于 TDesign Flutter 1.0.0 至 1.1.2。以 `pubspec.lock` 中解析到的 `tdesign_flutter` 版本为准。
+## Material 导入与主题迁移
 
-这些版本声明的 SDK 约束为 Flutter ≥ 3.32.0、Dart ≥ 3.8.0 且 < 4.0.0。它们依赖 SDK 内置的 `package:flutter/material.dart`，因此无法在移除了该入口的 SDK 上编译。
+TDesign Flutter 1.2.0 的 `TThemeBuilder.light()` 和 `TThemeBuilder.dark()` 返回独立 `material_ui` 的 `ThemeData`。应用入口、主题配置和显式传入的 `ButtonStyle` 使用同一套 Material 类型。 [依赖与导入方式](./getting-started.md#material-import-1-2-0)
 
-Flutter 3.47 引入独立的 `material_ui` 包，Flutter 3.50 正式弃用 SDK 内置入口，仍随 SDK 提供该文件。 [Flutter 迁移指南](https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui)
+从 1.0.0 至 1.1.2 升级时，通过 TDesign 主入口取得的 `MaterialApp`、`ThemeMode` 和 `ThemeData` 会一起切到独立 Material。文件如果还使用 SDK 内置 Material 的导入，请去掉旧导入，使用 TDesign 入口提供的类型。
 
-`TThemeBuilder.light()` 和 `TThemeBuilder.dark()` 返回 SDK 内置的 `ThemeData`。本页示例通过以下 TD 入口使用同一套 SDK 内置的 `MaterialApp` 和 `ThemeMode`。
-
-```dart
-import 'package:tdesign_flutter/tdesign_flutter.dart';
-```
-
-已有代码也可直接从 `package:flutter/material.dart` 导入这些 SDK 类型。两个入口提供的是同一套类型，使用 TD 入口时一条导入即可。
-
-如果 `app.dart` 也导入了 `package:material_ui/material_ui.dart`，同时引用两套库都提供的 `MaterialApp` 会报 `ambiguous_import`。要把这一版本范围内 `TThemeBuilder` 的返回值传给应用入口，从 `app.dart` 移除独立包的导入，使用 TD 提供的 SDK 内置 `MaterialApp`。如果应用入口必须使用独立包的 `MaterialApp`，它的 `theme` 和 `darkTheme` 需要独立包的 `ThemeData`。加导入前缀或用 `hide` 只会消除同名歧义，两套主题类型仍无法互换。 [Flutter 类型兼容说明](https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui#bridge-capabilities-and-limitations)
+旧的 `package:flutter/material.dart` 与独立包定义了各自的 `ThemeData`。同时无前缀导入时还可能出现同名歧义。加前缀或用 `hide` 可以解决名称歧义，主题值仍需和接收它的 `MaterialApp` 来自同一个库。 [Flutter 类型兼容说明](https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui#bridge-capabilities-and-limitations)
 
 ## JSON 配置
 
@@ -90,7 +83,7 @@ flutter:
     - assets/custom_theme.json
 ```
 
-在 `lib/main.dart` 导入以下两个入口，并加入资源加载与启动函数：
+在 `lib/main.dart` 添加以下导入，再加入资源加载与启动函数。
 
 ```dart
 import 'package:flutter/services.dart';
@@ -144,9 +137,8 @@ Future<void> runThemeApp() async {
 ```dart
 Widget documentationLocalTheme(BuildContext context, Widget child) {
   return Theme(
-    data: Theme.of(
-      context,
-    ).mergeExtension(const TTagThemeData(squareBorderRadius: 6)),
+    data: Theme.of(context)
+        .mergeExtension(const TTagThemeData(squareBorderRadius: 6)),
     child: child,
   );
 }
