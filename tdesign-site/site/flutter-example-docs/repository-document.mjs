@@ -1,16 +1,13 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { guideLinks, migrationSource } from '../../../scripts/documentation.mjs';
+import { guideLinks, migrationSource, packageLinks } from '../../../scripts/documentation.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 
 /** Display the canonical contribution guide without maintaining a site copy. */
 export function adaptRepositoryDocument(source, file) {
   if (path.resolve(file) !== path.join(root, 'CONTRIBUTING.md')) return source;
-  const content = source.replace(/^# (?:CONTRIBUTING|贡献指南)\s*\n/, '').replace(
-    /\]\((\.\.?\/[^)]+)\)/g,
-    (_, target) => `](https://github.com/Tencent/tdesign-flutter/blob/develop/${target.replace(/^\.\//, '')})`,
-  );
+  const content = packageLinks(source.replace(/^# (?:CONTRIBUTING|贡献指南)\s*\n/, ''));
   return `---\ntitle: 贡献指南\ndescription: TDesign Flutter 开发与贡献规范。\nspline: explain\n---\n\n${content}`;
 }
 
