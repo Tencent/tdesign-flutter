@@ -6,13 +6,20 @@ title: TDesign Flutter 1.2.0 导入与升级
 
 本文适用于 TDesign Flutter 1.2.0。最低支持 Flutter 3.47.0 和 Dart 3.13.0。使用更早版本的 Flutter 时，可以继续使用 TDesign Flutter 1.1.2。
 
-## 单依赖、单导入
+**破坏性变更**：1.0.0 至 1.1.2 的 TDesign 主入口转导出 Flutter SDK 内置的 Material。1.2.0 移除该转导出，改为在组件内部依赖独立的 `material_ui` 和 `cupertino_ui`，主入口不转导出这两个包。原先只导入 TDesign 的代码可能需要补充导入，包括只用到 `Widget`、`BuildContext` 或 `Text` 的文件。
 
-在应用的 `pubspec.yaml` 中声明 `tdesign_flutter: ^1.2.0`，然后运行 `flutter pub get`。
+## 新项目接入
 
-TDesign 主入口转导出官方独立的 `material_ui`。应用使用此入口即可访问 `MaterialApp`、`Scaffold`、`ThemeData` 和 TDesign 组件。TDesign 在包内声明 `material_ui` 和 `cupertino_ui` 依赖，其中 `cupertino_ui` 仅供组件内部使用，主入口不转导出。
+应用同时使用 TDesign 和 Material 时，在项目根目录执行以下命令：
+
+```bash
+flutter pub add tdesign_flutter material_ui
+```
+
+在使用两套组件的文件中分别导入两个包。以下示例使用 `material_ui` 提供的 `MaterialApp` 和 `Scaffold`，并通过 TDesign 的 `TThemeBuilder` 设置明暗主题。
 
 ```dart
+import 'package:material_ui/material_ui.dart';
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 
 void main() {
@@ -36,22 +43,59 @@ void main() {
 }
 ```
 
-## 从 1.1.2 升级
+## 从 1.0.0 至 1.1.2 升级
 
-- 原先只导入 `tdesign_flutter.dart` 的文件继续使用同一个入口。
-- 显式导入旧 SDK `package:flutter/material.dart` 的文件，改用 TDesign 入口取得 Material API。应用入口、主题、按钮样式和 Material 本地化委托需要来自同一套 Material。
-- `TThemeBuilder.light()` 和 `TThemeBuilder.dark()` 返回独立 Material 的 `ThemeData`。传入 TDesign 组件的 `ButtonStyle` 也要使用同一套类型。给旧类型加导入前缀或 `hide` 可以解决名称歧义，类型归属仍然不同。
+### 1. 更新应用依赖
 
-## 维护约定
+如果应用直接使用 Material API，在 `pubspec.yaml` 的 `dependencies` 中同时声明两个包。以下约束适用于本文的 1.2.0 示例，保留项目中已有的 Flutter SDK 和其他依赖。
 
-### 为什么保留单导入
+```yaml
+dependencies:
+  tdesign_flutter: ^1.2.0
+  material_ui: ^1.14.0
+```
 
-1.1.2 的快速开始已经把单导入作为默认接入方式。沿用这个入口，原先只导入 TDesign 的应用可以继续从同一个库取得 `MaterialApp` 和 TDesign 组件，并将 `TThemeBuilder` 生成的主题直接交给应用。文档、Demo 和模板统一使用这套写法。
+修改后运行 `flutter pub get`。如果应用只用 TDesign 和 Flutter 基础组件，无需额外声明 `material_ui`。只有应用直接使用独立 Cupertino API 时，才需要自行声明并导入 `cupertino_ui`。
 
-转导出也让 Material 的公开名称进入 TDesign 入口。上游增删符号或调整公开类型时，需要一起检查应用的导入、主题和样式。新增 TDesign API 时，能用自身类型或 Flutter 基础类型表达的契约，优先使用这些类型，避免扩大对 Material 类型的依赖。
+### 2. 按文件调整导入
 
-### 如何升级 `material_ui`
+| 旧代码 | 迁移方式 |
+| --- | --- |
+| 只导入 TDesign，同时使用 `MaterialApp`、`Scaffold` 或 `ThemeData` | 保留 TDesign 导入，增加 `import 'package:material_ui/material_ui.dart';` |
+| 同时导入 TDesign 和 `package:flutter/material.dart` | 将旧 SDK Material 导入替换为 `package:material_ui/material_ui.dart` |
+| 已经导入独立的 `material_ui` 和 TDesign | 保留两条导入，检查依赖约束是否兼容 |
+| 除 TDesign 外只用到 `Widget`、`BuildContext`、`Text` 等基础类型 | 增加 `import 'package:flutter/widgets.dart';` |
+| 原先通过 TDesign 取得 Material API，文件中没有使用 TDesign API | 将 TDesign 导入替换为独立 Material 导入 |
 
-- Pub 根据应用和各依赖包的版本约束解析出一个共用的 `material_ui` 版本。如果约束没有交集，依赖解析会失败。
-- 将依赖下限设为 TDesign 实际需要且已验证的最低版本。只有开始使用更高版本的 API，或最低版本无法维持既有行为时，才提高下限。
-- 在最低支持的 Flutter 上，分别用依赖下限和最新可解析版本验证。用只依赖、只导入 TDesign 的下游应用检查 `MaterialApp`、`TThemeBuilder`、`ButtonStyle` 和本地化弹层，再检查明暗主题、开关、文本选择以及现有视觉基线。
+例如，原先只导入 TDesign 的页面如果使用了 `Scaffold`，只需补充一条导入：
+
+```diff
++import 'package:material_ui/material_ui.dart';
+ import 'package:tdesign_flutter/tdesign_flutter.dart';
+```
+
+### 3. 检查主题和组件类型
+
+`TThemeBuilder.light()` 和 `TThemeBuilder.dark()` 返回独立 Material 的 `ThemeData`。请检查应用入口、主题、传给 TDesign 的 `ButtonStyle` 和 Material 本地化委托，确保来自同一套 Material。导入前缀或 `hide` 可以消除同名歧义，但无法让两套库中不同的类型互换。
+
+运行 `flutter analyze`，根据提示补齐缺失的导入并清理冗余导入。再运行 `flutter test`，重点检查明暗主题、按钮样式和本地化弹层。
+
+## Material 版本兼容
+
+[Pub 添加依赖](https://dart.dev/tools/pub/cmd/pub-add)时会结合当前 SDK 和其他依赖选择兼容的稳定版本。新项目同时添加两个包时，无需预先指定 Material 版本。要使用特定的 TDesign 版本，请显式声明约束，并在 `pubspec.lock` 中确认实际解析结果。
+
+应用和 TDesign 共用一个 `material_ui` 版本。假设选中的 TDesign 版本要求 `material_ui: ^1.14.0`，即 `>=1.14.0 <2.0.0`，则有以下情况（版本号仅作示例）：
+
+| 应用对 `material_ui` 的约束 | 解析结果 |
+| --- | --- |
+| 新项目同时添加两个包，未指定版本 | 即使已有 2.x，选中上述 TDesign 版本时也只能使用满足约束的 1.x |
+| `^1.16.0` | 可选范围为 `>=1.16.0 <2.0.0`，还需满足 SDK 和其他依赖的约束 |
+| `^2.14.0` | 与上述 TDesign 版本的约束没有交集，无法同时使用 |
+
+如果已有项目要求 Material 2.x，请选择明确支持 2.x 的 TDesign 版本。若暂无兼容版本，可在确认业务代码兼容后改用 1.x，或暂缓升级。删除一条 `import` 无法解决依赖冲突，也不建议用 `dependency_overrides` 强行跨主版本。
+
+## 维护取舍
+
+分别导入后，Material 新增的公开名称不会自动进入 TDesign 主入口。代价是旧项目需要逐个调整依赖转导出的文件，直接使用 Material 的应用也需要维护自己的版本约束。TDesign 仍然依赖 Material，公开 API 中的 `ThemeData`、`ButtonStyle` 等类型仍需跟随上游检查兼容性。
+
+维护 `material_ui` 时，将依赖下限设为实际需要且已验证的最低版本。在最低支持的 Flutter 上，分别用最低版本和最新可解析版本验证双导入示例、主题、按钮样式、本地化弹层及视觉基线。上游发布新主版本后，先验证新旧版本的 API 和行为兼容性，再决定是否放宽版本范围。
