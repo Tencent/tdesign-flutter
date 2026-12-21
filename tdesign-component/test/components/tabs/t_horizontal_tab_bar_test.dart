@@ -977,4 +977,29 @@ void main() {
       await tester.pumpAndSettle();
     });
   });
+
+  group('THorizontalTabBar dispose', () {
+    testWidgets('可滚动标签栏卸载后释放内部 ScrollController', (tester) async {
+      final c = TabController(length: 3, vsync: const TestVSync());
+      addTearDown(c.dispose);
+      await tester.pumpWidget(
+        wrapBar(
+          THorizontalTabBar(
+            isScrollable: true,
+            controller: c,
+            tabs: buildTabs(3),
+          ),
+        ),
+      );
+      final scrollView = tester.widget<SingleChildScrollView>(
+        find.byType(SingleChildScrollView),
+      );
+      final scrollController = scrollView.controller!;
+      await tester.pumpWidget(wrapBar(const SizedBox()));
+      expect(
+        () => scrollController.addListener(() {}),
+        throwsFlutterError,
+      );
+    });
+  });
 }
