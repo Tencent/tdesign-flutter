@@ -1178,6 +1178,35 @@ void main() {
       expect(secondCol.last.value, 59);
     });
 
+    test('time-only second：秒列仅在时、分均与边界相同时收紧，且不比较日期', () {
+      final cols = DateTimePickerMode(timeMode: TimeMode.second).columns;
+      final start = DateTime(2000, 1, 1, 9, 30, 20);
+      final end = DateTime(2000, 1, 1, 18, 45);
+
+      (int, int) secondRange(DateTime current) {
+        final bounds = columnBounds(
+          DateTimeColumn.second,
+          current: current,
+          start: start,
+          end: end,
+          yearAnchor: 2000,
+          columns: cols,
+        );
+        return (bounds.min, bounds.max);
+      }
+
+      // 与 start 同小时但分钟更晚：09:45:00 不早于 start，秒不应被收紧
+      expect(secondRange(DateTime(2000, 1, 1, 9, 45)), (0, 59));
+      // 与 end 同小时但分钟更早：18:15:59 不晚于 end，秒不应被收紧
+      expect(secondRange(DateTime(2000, 1, 1, 18, 15)), (0, 59));
+      // 时、分均与边界相同才收紧
+      expect(secondRange(DateTime(2000, 1, 1, 9, 30)), (20, 59));
+      expect(secondRange(DateTime(2000, 1, 1, 18, 45)), (0, 0));
+      // 纯时间模式只比较时钟分量，current 的日期不影响结果
+      expect(secondRange(DateTime(2026, 12, 22, 9, 30)), (20, 59));
+      expect(secondRange(DateTime(2026, 12, 22, 18, 45)), (0, 0));
+    });
+
     test('coerceRawValues：长度不足时按实际 raw 长度返回', () {
       expect(
         DateTimePickerSnapshot.coerceRawValues([2026], expectedLength: 3),

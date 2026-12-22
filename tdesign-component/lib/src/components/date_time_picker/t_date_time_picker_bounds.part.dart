@@ -107,8 +107,16 @@ _IntRange _timeOnlyColumnBounds(
       (end != null && current.hour == end.hour) ? end.minute : 59,
     ),
     DateTimeColumn.second => _IntRange(
-      (start != null && _isSameHour(current, start)) ? start.second : 0,
-      (end != null && _isSameHour(current, end)) ? end.second : 59,
+      (start != null &&
+              current.hour == start.hour &&
+              current.minute == start.minute)
+          ? start.second
+          : 0,
+      (end != null &&
+              current.hour == end.hour &&
+              current.minute == end.minute)
+          ? end.second
+          : 59,
     ),
     _ => const _IntRange(0, 0),
   };
