@@ -34,6 +34,35 @@ bool _isTimeOnlyColumns(List<DateTimeColumn> columns) =>
     !columns.contains(DateTimeColumn.month) &&
     !columns.contains(DateTimeColumn.day);
 
+/// 按列结构把 [dt] 钳制到 `[start, end]` 闭区间。
+///
+/// 纯时间模式（无日期列）下只有 时:分:秒 有意义：`start`/`end` 缺省补齐的日期与 `value`
+/// 携带的日期可能不同，按完整 [DateTime] 比较会把时钟合法的选中值错误地钳到边界。
+/// 因此只比较时钟分量，钳制时保留 [dt] 自身的日期。
+DateTime _clampForColumns(
+  List<DateTimeColumn> columns,
+  DateTime dt, {
+  DateTime? start,
+  DateTime? end,
+}) {
+  if (!_isTimeOnlyColumns(columns)) {
+    return DateTimePickerSnapshot.clampDateTime(dt, start: start, end: end);
+  }
+  int secondsOfDay(DateTime d) => d.hour * 3600 + d.minute * 60 + d.second;
+  final seconds = secondsOfDay(dt);
+  if (start != null && seconds < secondsOfDay(start)) {
+    return _withClock(dt, start);
+  }
+  if (end != null && seconds > secondsOfDay(end)) {
+    return _withClock(dt, end);
+  }
+  return dt;
+}
+
+/// 保留 [dt] 的年月日，时分秒取自 [clock]。
+DateTime _withClock(DateTime dt, DateTime clock) =>
+    DateTime(dt.year, dt.month, dt.day, clock.hour, clock.minute, clock.second);
+
 /// 在 `[start, end]` 与当前选中上下文下，计算单列的 min/max（闭区间）。
 // ignore: library_private_types_in_public_api
 _IntRange columnBounds(
@@ -112,9 +141,7 @@ _IntRange _timeOnlyColumnBounds(
               current.minute == start.minute)
           ? start.second
           : 0,
-      (end != null &&
-              current.hour == end.hour &&
-              current.minute == end.minute)
+      (end != null && current.hour == end.hour && current.minute == end.minute)
           ? end.second
           : 59,
     ),
@@ -178,11 +205,7 @@ DateTime normalizePickerDateTime(
   required int yearAnchor,
 }) {
   final safeEnd = _safeEnd(start, end);
-  var result = DateTimePickerSnapshot.clampDateTime(
-    dt,
-    start: start,
-    end: safeEnd,
-  );
+  var result = _clampForColumns(columns, dt, start: start, end: safeEnd);
 
   var y = result.year;
   var m = result.month;
@@ -226,9 +249,5 @@ DateTime normalizePickerDateTime(
     d = maxDay;
   }
   result = DateTime(y, m, d, h, mi, s);
-  return DateTimePickerSnapshot.clampDateTime(
-    result,
-    start: start,
-    end: safeEnd,
-  );
+  return _clampForColumns(columns, result, start: start, end: safeEnd);
 }

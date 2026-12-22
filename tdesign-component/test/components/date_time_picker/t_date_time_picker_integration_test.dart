@@ -1207,6 +1207,64 @@ void main() {
       expect(secondRange(DateTime(2026, 12, 22, 18, 45)), (0, 0));
     });
 
+    test('time-only：initial 只按时钟分量钳制，并保留 value 自身的日期', () {
+      final cols = DateTimePickerMode(timeMode: TimeMode.second).columns;
+      // start / end 未传日期，按缺省补齐为 2000-01-01
+      final start = DateTime(2000, 1, 1, 9, 30, 20);
+      final end = DateTime(2000, 1, 1, 18, 45);
+
+      DateTime currentOf(DateTime initial) => DateTimePickerSnapshot.initial(
+        columns: cols,
+        initial: initial,
+        start: start,
+        end: end,
+      ).current;
+
+      // 时钟在范围内：不应因为日期晚于 end 而被钳到 end
+      expect(currentOf(DateTime(2026, 12, 22, 12)), DateTime(2026, 12, 22, 12));
+      // 时钟早于 start / 晚于 end：按边界的时钟钳制，日期仍取 value
+      expect(
+        currentOf(DateTime(2026, 12, 22, 8)),
+        DateTime(2026, 12, 22, 9, 30, 20),
+      );
+      expect(
+        currentOf(DateTime(2026, 12, 22, 20)),
+        DateTime(2026, 12, 22, 18, 45),
+      );
+    });
+
+    test('time-only：父级回传带日期的受控值时，与滚轮选择归一化为同一 current', () {
+      final cols = DateTimePickerMode(timeMode: TimeMode.second).columns;
+      final start = DateTime(2000, 1, 1, 9, 30, 20);
+      final end = DateTime(2000, 1, 1, 18, 45);
+      final s0 = DateTimePickerSnapshot.initial(
+        columns: cols,
+        initial: DateTime(2026, 12, 22, 12),
+        start: start,
+        end: end,
+      );
+      final selected = s0.applySelection(
+        rawValues: const [10, 45, 0],
+        start: start,
+        end: end,
+      );
+      // 父级把回调的时分秒合并回自己的日期后回传
+      final accepted = DateTimePickerSnapshot.initial(
+        columns: cols,
+        initial: DateTime(
+          2026,
+          12,
+          22,
+          selected.values[0],
+          selected.values[1],
+          selected.values[2],
+        ),
+        start: start,
+        end: end,
+      );
+      expect(accepted.current, selected.current);
+    });
+
     test('coerceRawValues：长度不足时按实际 raw 长度返回', () {
       expect(
         DateTimePickerSnapshot.coerceRawValues([2026], expectedLength: 3),
