@@ -1178,6 +1178,93 @@ void main() {
       expect(secondCol.last.value, 59);
     });
 
+    test('time-only second：秒列仅在时、分均与边界相同时收紧，且不比较日期', () {
+      final cols = DateTimePickerMode(timeMode: TimeMode.second).columns;
+      final start = DateTime(2000, 1, 1, 9, 30, 20);
+      final end = DateTime(2000, 1, 1, 18, 45);
+
+      (int, int) secondRange(DateTime current) {
+        final bounds = columnBounds(
+          DateTimeColumn.second,
+          current: current,
+          start: start,
+          end: end,
+          yearAnchor: 2000,
+          columns: cols,
+        );
+        return (bounds.min, bounds.max);
+      }
+
+      // 与 start 同小时但分钟更晚：09:45:00 不早于 start，秒不应被收紧
+      expect(secondRange(DateTime(2000, 1, 1, 9, 45)), (0, 59));
+      // 与 end 同小时但分钟更早：18:15:59 不晚于 end，秒不应被收紧
+      expect(secondRange(DateTime(2000, 1, 1, 18, 15)), (0, 59));
+      // 时、分均与边界相同才收紧
+      expect(secondRange(DateTime(2000, 1, 1, 9, 30)), (20, 59));
+      expect(secondRange(DateTime(2000, 1, 1, 18, 45)), (0, 0));
+      // 纯时间模式只比较时钟分量，current 的日期不影响结果
+      expect(secondRange(DateTime(2026, 12, 22, 9, 30)), (20, 59));
+      expect(secondRange(DateTime(2026, 12, 22, 18, 45)), (0, 0));
+    });
+
+    test('time-only：initial 只按时钟分量钳制，并保留 value 自身的日期', () {
+      final cols = DateTimePickerMode(timeMode: TimeMode.second).columns;
+      // start / end 未传日期，按缺省补齐为 2000-01-01
+      final start = DateTime(2000, 1, 1, 9, 30, 20);
+      final end = DateTime(2000, 1, 1, 18, 45);
+
+      DateTime currentOf(DateTime initial) => DateTimePickerSnapshot.initial(
+        columns: cols,
+        initial: initial,
+        start: start,
+        end: end,
+      ).current;
+
+      // 时钟在范围内：不应因为日期晚于 end 而被钳到 end
+      expect(currentOf(DateTime(2026, 12, 22, 12)), DateTime(2026, 12, 22, 12));
+      // 时钟早于 start / 晚于 end：按边界的时钟钳制，日期仍取 value
+      expect(
+        currentOf(DateTime(2026, 12, 22, 8)),
+        DateTime(2026, 12, 22, 9, 30, 20),
+      );
+      expect(
+        currentOf(DateTime(2026, 12, 22, 20)),
+        DateTime(2026, 12, 22, 18, 45),
+      );
+    });
+
+    test('time-only：父级回传带日期的受控值时，与滚轮选择归一化为同一 current', () {
+      final cols = DateTimePickerMode(timeMode: TimeMode.second).columns;
+      final start = DateTime(2000, 1, 1, 9, 30, 20);
+      final end = DateTime(2000, 1, 1, 18, 45);
+      final s0 = DateTimePickerSnapshot.initial(
+        columns: cols,
+        initial: DateTime(2026, 12, 22, 12),
+        start: start,
+        end: end,
+      );
+      final selected = s0.applySelection(
+        rawValues: const [10, 45, 0],
+        start: start,
+        end: end,
+      );
+      // 父级把回调的时分秒合并回自己的日期后回传
+      final accepted = DateTimePickerSnapshot.initial(
+        columns: cols,
+        initial: DateTime(
+          2026,
+          12,
+          22,
+          selected.values[0],
+          selected.values[1],
+          selected.values[2],
+        ),
+        start: start,
+        end: end,
+      );
+      expect(accepted.current, selected.current);
+    });
+
     test('coerceRawValues：长度不足时按实际 raw 长度返回', () {
       expect(
         DateTimePickerSnapshot.coerceRawValues([2026], expectedLength: 3),
