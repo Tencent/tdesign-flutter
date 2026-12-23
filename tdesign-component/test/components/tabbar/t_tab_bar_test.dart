@@ -731,6 +731,64 @@ void main() {
       expect(await topBorder(TTabBarStyle.capsule), isNull);
     });
 
+    testWidgets(
+      'expansion panel can defer popup until selected tab is tapped again',
+      (tester) async {
+        var value = 0;
+        var changedValue = 0;
+        final selectedValues = <String>[];
+        await tester.pumpWidget(
+          wrapWithTheme(
+            StatefulBuilder(
+              builder: (context, setState) => TTabBar(
+                type: TTabBarType.doubleLayer,
+                value: value,
+                navigationTabs: [
+                  const TTabBarItemConfig(tabText: '普通'),
+                  TTabBarItemConfig(
+                    tabText: '更多',
+                    popUpButtonConfig: TTabBarPopUpBtnConfig(
+                      expandOnTap: false,
+                      items: const [
+                        TTabBarMenuItem(value: '选项A'),
+                        TTabBarMenuItem(value: '选项B'),
+                      ],
+                      onSelected: selectedValues.add,
+                    ),
+                  ),
+                ],
+                onChanged: (index) {
+                  changedValue = index;
+                  setState(() => value = index);
+                },
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('更多'));
+        await tester.pumpAndSettle();
+        expect(changedValue, 1);
+        expect(value, 1);
+        expect(selectedValues, ['选项A']);
+        expect(find.byType(TTabBarMenuItem), findsNothing);
+
+        await tester.tap(find.text('更多'));
+        await tester.pumpAndSettle();
+        expect(find.byType(TTabBarMenuItem), findsNWidgets(2));
+        await tester.tap(find.text('选项B'));
+        await tester.pumpAndSettle();
+        expect(selectedValues, ['选项A', '选项B']);
+        expect(find.byType(TTabBarMenuItem), findsNothing);
+
+        await tester.tap(find.text('普通'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('更多'));
+        await tester.pumpAndSettle();
+        expect(selectedValues, ['选项A', '选项B', '选项B']);
+        expect(find.byType(TTabBarMenuItem), findsNothing);
+      },
+    );
+
     testWidgets('expansion panel popup opens and reports selected value', (
       tester,
     ) async {
