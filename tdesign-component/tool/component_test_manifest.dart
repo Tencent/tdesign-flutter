@@ -163,6 +163,7 @@ const componentTestManifests = <ComponentTestManifest>[
     coverageTargets: ['lib/src/components/button/'],
     componentTests: [
       'test/components/button/t_button_label_layout_test.dart',
+      'test/components/button/t_button_brand_contrast_test.dart',
       'test/components/text/t_text_label_frame_test.dart',
       'test/components/button/t_button_test.dart',
       'test/components/button/t_button_text_layout_test.dart',
