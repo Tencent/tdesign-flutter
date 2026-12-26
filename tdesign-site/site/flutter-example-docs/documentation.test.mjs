@@ -61,10 +61,13 @@ test('check mode detects stale copies and missing sources without writing files'
 });
 
 test('site contribution page reads canonical rules and resolves repository links', () => {
-  const source = '# CONTRIBUTING\n\n[spec](./specs/README.md)';
+  const source = '# CONTRIBUTING\n\n[spec](specs/README.md#标准目录) [site](tdesign-site/README.md) [demo](./tdesign-component/demo_tool/README.md)';
   const rendered = adaptRepositoryDocument(source, path.join(root, 'CONTRIBUTING.md'));
   assert.match(rendered, /^---\ntitle: 贡献指南/);
-  assert.match(rendered, /blob\/develop\/specs\/README.md/);
+  const repo = 'https://github.com/Tencent/tdesign-flutter/blob/develop/';
+  assert.ok(rendered.includes(`[spec](${repo}specs/README.md#标准目录)`));
+  assert.ok(rendered.includes(`[site](${repo}tdesign-site/README.md)`));
+  assert.ok(rendered.includes(`[demo](${repo}tdesign-component/demo_tool/README.md)`));
   assert.doesNotMatch(rendered, /^# CONTRIBUTING/m);
   assert.equal(adaptRepositoryDocument(source, path.join(root, 'README.md')), source);
 });
