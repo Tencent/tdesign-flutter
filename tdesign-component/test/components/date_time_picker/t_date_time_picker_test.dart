@@ -338,6 +338,60 @@ void main() {
     expect(semantics, findsOneWidget);
   });
 
+  testWidgets('纯时间模式 value 带日期时按时间显示，接受选择后滚轮不回弹', (tester) async {
+    var picked = DateTime(2026, 12, 22, 12);
+    await tester.pumpWidget(
+      wrap(
+        StatefulBuilder(
+          builder: (context, setState) => TDateTimePicker(
+            value: TDateTimePickerValue(
+              year: picked.year,
+              month: picked.month,
+              day: picked.day,
+              hour: picked.hour,
+              minute: picked.minute,
+              second: picked.second,
+            ),
+            mode: DateTimePickerMode(timeMode: TimeMode.second),
+            start: const TDateTimePickerValue(hour: 9, minute: 30, second: 20),
+            end: const TDateTimePickerValue(hour: 18, minute: 45),
+            onChanged: (next) => setState(() {
+              // 业务侧把回调的时分秒合并回自己的日期
+              picked = DateTime(
+                picked.year,
+                picked.month,
+                picked.day,
+                next.hour!,
+                next.minute!,
+                next.second!,
+              );
+            }),
+          ),
+        ),
+      ),
+    );
+    var wheel = tester.widget<DateTimePickerWheel>(
+      find.byType(DateTimePickerWheel),
+    );
+    // 打开时显示 value 的时间，而不是被钳到 end
+    expect(wheel.snapshot.current, DateTime(2026, 12, 22, 12));
+
+    await tester.drag(
+      find.byType(ListWheelScrollView).first,
+      const Offset(0, -40),
+    );
+    await tester.pumpAndSettle();
+    expect(picked.hour, isNot(12));
+    // 父级接受并回传带日期的值后，滚轮停留在所选时间
+    wheel = tester.widget<DateTimePickerWheel>(
+      find.byType(DateTimePickerWheel),
+    );
+    expect(
+      wheel.snapshot.current,
+      DateTime(2026, 12, 22, picked.hour, picked.minute, picked.second),
+    );
+  });
+
   testWidgets('更新分支覆盖 no-op、受控值分歧和范围重建', (tester) async {
     String? Function(DateTimeColumn column, int value) renderLabel(
       String tag,

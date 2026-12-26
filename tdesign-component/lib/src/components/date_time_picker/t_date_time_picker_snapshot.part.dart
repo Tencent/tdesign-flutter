@@ -38,8 +38,12 @@ class DateTimePickerSnapshot {
     );
     final safeEnd = _safeEnd(start, end);
     final seed = initial ?? DateTime.now(); // coverage:ignore-line
-    final preClamp =
-        DateTimePickerSnapshot.clampDateTime(seed, start: start, end: safeEnd);
+    final preClamp = _clampForColumns(
+      columns,
+      seed,
+      start: start,
+      end: safeEnd,
+    );
     final yearAnchor = preClamp.year;
     final normalized = normalizePickerDateTime(
       preClamp,
