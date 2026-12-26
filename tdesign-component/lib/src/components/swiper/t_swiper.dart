@@ -307,7 +307,7 @@ class _TSwiperState extends State<TSwiper> with WidgetsBindingObserver {
   late int _index;
   bool _dragging = false;
   bool _animating = false;
-  bool _tickerEnabled = true;
+  bool _tickerEnabled = false;
   bool _appActive = true;
   int _operationEpoch = 0;
 
@@ -355,8 +355,11 @@ class _TSwiperState extends State<TSwiper> with WidgetsBindingObserver {
     super.didChangeDependencies();
     // Flutter 3.32 尚未提供 TickerMode.valuesOf。
     // ignore: deprecated_member_use
-    _tickerEnabled = TickerMode.of(context);
-    _syncAutoplay();
+    final tickerEnabled = TickerMode.of(context);
+    if (_tickerEnabled != tickerEnabled) {
+      _tickerEnabled = tickerEnabled;
+      _syncAutoplay();
+    }
   }
 
   @override
@@ -418,7 +421,11 @@ class _TSwiperState extends State<TSwiper> with WidgetsBindingObserver {
       }
     }
     _itemCount = itemCount;
-    _syncAutoplay();
+    // 父组件重建但自动播放配置未变时保留当前计时，避免反复重新等待。
+    if (oldWidget.autoplay != widget.autoplay ||
+        oldWidget.autoplayInterval != widget.autoplayInterval) {
+      _syncAutoplay();
+    }
   }
 
   void _replacePageController() {
@@ -427,6 +434,7 @@ class _TSwiperState extends State<TSwiper> with WidgetsBindingObserver {
     _dragging = false;
     _pageController.dispose();
     _pageController = _createPageController();
+    _syncAutoplay();
   }
 
   void _notifyChangedAfterFrame() {
