@@ -45,6 +45,7 @@ class ExampleCodeViewer {
     final selected = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
+      barrierColor: Theme.of(context).bottomSheetTheme.modalBarrierColor ?? Colors.black54,
       builder: (sheetContext) => SafeArea(
         child: SizedBox(
           height: MediaQuery.sizeOf(sheetContext).height * 0.7,
@@ -103,17 +104,20 @@ class ExampleCodeViewer {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      barrierColor: Theme.of(context).bottomSheetTheme.modalBarrierColor ?? Colors.black54,
       backgroundColor: context.tTheme.bgColorSecondaryContainer,
       builder: (_) => SafeArea(
         child: SizedBox(
           height: height,
           child: code.trim().isEmpty
               ? const Center(child: TText('暂无演示代码'))
-              : Markdown(
-                  padding: const EdgeInsets.all(16),
-                  selectable: true,
-                  syntaxHighlighter: DartSyntaxHighlighter(style),
-                  data: '```dart\n$code\n```',
+              : MaterialUiCompatibilityBridge(
+                  child: Markdown(
+                    padding: const EdgeInsets.all(16),
+                    selectable: true,
+                    syntaxHighlighter: DartSyntaxHighlighter(style),
+                    data: '```dart\n$code\n```',
+                  ),
                 ),
         ),
       ),

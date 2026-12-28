@@ -47,15 +47,17 @@ class _ApiWidgetState extends State<ApiWidget> {
         if (snapshot.connectionState == ConnectionState.done) {
           return Container(
             margin: const EdgeInsets.only(bottom: 64),
-            child: Markdown(
-              padding: EdgeInsets.zero,
-              physics: const NeverScrollableScrollPhysics(),
-              shrinkWrap: true,
-              selectable: true,
-              data: snapshot.data ?? '',
-              extensionSet: md.ExtensionSet(
-                md.ExtensionSet.gitHubWeb.blockSyntaxes,
-                [md.EmojiSyntax(), ...md.ExtensionSet.gitHubWeb.inlineSyntaxes],
+            child: MaterialUiCompatibilityBridge(
+              child: Markdown(
+                padding: EdgeInsets.zero,
+                physics: const NeverScrollableScrollPhysics(),
+                shrinkWrap: true,
+                selectable: true,
+                data: snapshot.data ?? '',
+                extensionSet: md.ExtensionSet(
+                  md.ExtensionSet.gitHubWeb.blockSyntaxes,
+                  [md.EmojiSyntax(), ...md.ExtensionSet.gitHubWeb.inlineSyntaxes],
+                ),
               ),
             ),
           );

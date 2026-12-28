@@ -97,6 +97,41 @@ void main() {
     });
   }
 
+  testWidgets('深色代码面板沿用应用卡片色和原有遮罩', (tester) async {
+    final theme = TThemeBuilder.dark(TThemeData.defaultData());
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () =>
+                ExampleCodeViewer.showCodeString(context, 'void main() {}'),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    final blocks = tester.widgetList<Container>(
+      find.descendant(
+        of: find.byType(Markdown),
+        matching: find.byType(Container),
+      ),
+    );
+    expect(
+      blocks
+          .map((block) => block.decoration)
+          .whereType<BoxDecoration>()
+          .map((box) => box.color),
+      contains(theme.cardTheme.color ?? theme.cardColor),
+    );
+    expect(
+      ModalRoute.of(tester.element(find.byType(Markdown)))!.barrierColor,
+      Colors.black54,
+    );
+  });
+
   testWidgets('缺失分组与代码资源明确提示而不抛出异常', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
