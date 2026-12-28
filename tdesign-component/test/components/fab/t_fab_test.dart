@@ -200,6 +200,82 @@ void main() {
     });
   });
 
+  group('TFab 长按', () {
+    testWidgets('默认动作层长按触发 onLongPress，不触发点击', (tester) async {
+      var tapped = false;
+      var longPressed = false;
+      await tester.pumpWidget(
+        wrapWithTheme(
+          TFab(
+            onPressed: () => tapped = true,
+            onLongPress: () => longPressed = true,
+          ),
+        ),
+      );
+      await tester.longPress(find.byType(TButton));
+      expect(longPressed, isTrue);
+      expect(tapped, isFalse);
+    });
+
+    testWidgets('child 模式长按触发 onLongPress', (tester) async {
+      var longPressed = false;
+      await tester.pumpWidget(
+        wrapWithTheme(
+          TFab(
+            onPressed: () {},
+            onLongPress: () => longPressed = true,
+            child: Container(width: 56, height: 56, color: Colors.red),
+          ),
+        ),
+      );
+      await tester.longPress(fabTapOnlyTarget());
+      expect(longPressed, isTrue);
+    });
+
+    for (final childMode in [false, true]) {
+      testWidgets('拖拽模式长按触发 onLongPress 且不移动 child=$childMode', (tester) async {
+        var tapped = false;
+        var longPressed = false;
+        await tester.pumpWidget(
+          wrapWithTheme(
+            TFab(
+              draggable: TFabDragAxis.all,
+              onPressed: () => tapped = true,
+              onLongPress: () => longPressed = true,
+              child: childMode
+                  ? Container(width: 56, height: 56, color: Colors.red)
+                  : null,
+            ),
+          ),
+        );
+        final before = tester.getTopLeft(fabDragTarget());
+        await tester.longPress(fabDragTarget());
+        await tester.pumpAndSettle();
+        expect(longPressed, isTrue);
+        expect(tapped, isFalse);
+        expect(tester.getTopLeft(fabDragTarget()), before);
+      });
+    }
+
+    for (final childMode in [false, true]) {
+      testWidgets('onPressed 为 null 时长按不触发 child=$childMode', (tester) async {
+        var longPressed = false;
+        await tester.pumpWidget(
+          wrapWithTheme(
+            TFab(
+              onLongPress: () => longPressed = true,
+              child: childMode
+                  ? Container(width: 56, height: 56, color: Colors.grey)
+                  : null,
+            ),
+          ),
+        );
+        await tester.longPress(find.byType(TFab), warnIfMissed: false);
+        expect(longPressed, isFalse);
+      });
+    }
+  });
+
   group('TFab 定位层', () {
     testWidgets('默认 right=16 bottom=32', (tester) async {
       await tester.pumpWidget(wrapWithTheme(const TFab()));

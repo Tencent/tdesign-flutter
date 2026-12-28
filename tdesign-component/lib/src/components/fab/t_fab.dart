@@ -22,6 +22,7 @@ class TFab extends StatelessWidget {
     this.icon,
     this.child,
     this.onPressed,
+    this.onLongPress,
     this.tooltip,
     this.semanticLabel,
     this.right,
@@ -51,6 +52,11 @@ class TFab extends StatelessWidget {
 
   /// 点击回调，null 时禁用
   final VoidCallback? onPressed;
+
+  /// 长按回调；[onPressed] 为 null（禁用）时不触发。
+  ///
+  /// 拖拽模式下按住不动达到长按时长即触发，本次手势不再拖拽；先移动则按拖拽处理。
+  final VoidCallback? onLongPress;
 
   /// 纯图标 Fab 的 tooltip 提示
   final String? tooltip;
@@ -127,6 +133,7 @@ class TFab extends StatelessWidget {
         text: text,
         icon: icon,
         onPressed: onPressed,
+        onLongPress: onLongPress,
         context: context,
       );
     }
@@ -153,6 +160,7 @@ class TFab extends StatelessWidget {
       child: actionChild,
       dragTapSlop: dragTapSlop,
       onPressed: onPressed,
+      onLongPress: onLongPress,
       wrapFixedTap: isChildMode,
       onDragStart: onDragStart,
       onDragEnd: onDragEnd,

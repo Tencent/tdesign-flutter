@@ -60,6 +60,7 @@ class TFabResolve {
     required Widget? icon,
     required VoidCallback? onPressed,
     required BuildContext context,
+    VoidCallback? onLongPress,
   }) {
     final hasText = text != null && text.isNotEmpty;
     final effectiveIcon =
@@ -75,6 +76,7 @@ class TFabResolve {
       colorPreset: TFabDefaults.defaultColorPreset,
       shape: effectiveShape,
       onPressed: onPressed,
+      onLongPress: onLongPress,
       child: hasText
           ? Builder(
               builder: (context) => TTextStyled(

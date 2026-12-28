@@ -16,6 +16,7 @@
 | magnet | TFabMagnet? | - | 拖拽结束吸附方向；null 表示不吸附 | 否 |
 | onDragEnd | TFabDragCallback? | - | 拖拽结束回调 | 否 |
 | onDragStart | TFabDragCallback? | - | 拖拽开始回调 | 否 |
+| onLongPress | VoidCallback? | - | 长按回调；`onPressed` 为 null（禁用）时不触发。 拖拽模式下按住不动达到长按时长即触发，本次手势不再拖拽；先移动则按拖拽处理。 | 否 |
 | onPressed | VoidCallback? | - | 点击回调，null 时禁用 | 否 |
 | right | double? | - | 距父级 Stack 内容区右侧偏移（默认 16） | 否 |
 | semanticLabel | String? | - | 读屏标签 | 否 |
