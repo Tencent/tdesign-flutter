@@ -14,7 +14,8 @@ permissions:
 jobs:
   hap:
     name: Build / Ohos / HAP
-    runs-on: ubuntu-latest
+    # OH-Flutter 3.47.9 未发布包含 Abi.ohos* 的 Linux x64 Dart SDK。
+    runs-on: macos-15
     timeout-minutes: 45
     defaults:
       run:
