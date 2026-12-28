@@ -1,4 +1,5 @@
 // These consumers deliberately implement only the v1.0.0 public interface.
+import 'package:material_ui/material_ui.dart';
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 
 class LegacyDrawerTheme implements TDrawerThemeData {

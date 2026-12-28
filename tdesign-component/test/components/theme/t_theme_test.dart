@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 
 /// TTheme 基础设施纯逻辑覆盖（context 扩展 / TStyleResolver /

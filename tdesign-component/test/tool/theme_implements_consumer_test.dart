@@ -53,6 +53,7 @@ void main() {
     'internal resolution bridges are not exported by the public package',
     () async {
       final result = await analyze(
+        "import 'package:flutter/widgets.dart';\n"
         "import 'package:tdesign_flutter/tdesign_flutter.dart';\n"
         'void use(TDrawerThemeData drawer, TTabBarThemeData tab) {\n'
         ' drawer.resolveTitlePadding(EdgeInsets.zero);\n'

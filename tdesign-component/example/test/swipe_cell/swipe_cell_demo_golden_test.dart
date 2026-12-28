@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tdesign_flutter/tdesign_flutter.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../demo_page_test_utils.dart';
 import 'swipe_cell_demo_test_spec.dart';

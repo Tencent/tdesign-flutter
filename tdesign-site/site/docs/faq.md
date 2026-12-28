@@ -37,6 +37,7 @@ TD内置外观使用全局Token、组件Theme及公开实例配置。Material的
 `TToast.showFail` 默认横向排列图标和文案，最大宽度为 185 逻辑像素，文案默认显示一行。用 `TToastThemeData.maxWidth` 调整整个 Toast 的宽度上限，用 `maxLines` 设置文案最多显示的行数。下面的按钮使用局部主题，并从该主题下方取得显示 Toast 所需的 `context`。
 
 ```dart
+import 'package:material_ui/material_ui.dart';
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 
 Widget buildErrorToastButton(BuildContext context) {

@@ -1,4 +1,5 @@
 // documentation:quick-start:start
+import 'package:material_ui/material_ui.dart';
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 
 void main() => runApp(const MaterialApp(home: CounterPage()));

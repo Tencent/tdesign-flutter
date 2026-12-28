@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use, deprecated_member_use_from_same_package
 
+import 'package:material_ui/material_ui.dart';
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 
 class ConsumerTabConfig implements TTabBarItemConfig {

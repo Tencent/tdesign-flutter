@@ -27,7 +27,7 @@ flutterExample: custom-theme
 
 TDesign Flutter 1.2.0 的 `TThemeBuilder.light()` 和 `TThemeBuilder.dark()` 返回独立 `material_ui` 的 `ThemeData`。应用入口、主题配置和显式传入的 `ButtonStyle` 使用同一套 Material 类型。 [依赖与导入方式](./getting-started.md#material-import-1-2-0)
 
-从 1.0.0 至 1.1.2 升级时，通过 TDesign 主入口取得的 `MaterialApp`、`ThemeMode` 和 `ThemeData` 会一起切到独立 Material。文件如果还使用 SDK 内置 Material 的导入，请去掉旧导入，使用 TDesign 入口提供的类型。
+1.0.0 至 1.1.2 的主入口转导出 SDK 内置的 Material，`TThemeBuilder` 返回 SDK 的 `ThemeData`。升级到 1.2.0 后，请在使用 `MaterialApp`、`ThemeMode` 或 `ThemeData` 的文件中直接导入 `package:material_ui/material_ui.dart`，替换原有的 SDK Material 导入。
 
 旧的 `package:flutter/material.dart` 与独立包定义了各自的 `ThemeData`。同时无前缀导入时还可能出现同名歧义。加前缀或用 `hide` 可以解决名称歧义，主题值仍需和接收它的 `MaterialApp` 来自同一个库。 [Flutter 类型兼容说明](https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui#bridge-capabilities-and-limitations)
 
@@ -87,6 +87,7 @@ flutter:
 
 ```dart
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 ```
 
@@ -268,6 +269,7 @@ flutter:
 
 ```dart
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:material_ui/material_ui.dart';
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 
 Future<void> main() async {

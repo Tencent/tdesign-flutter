@@ -1,6 +1,6 @@
 import 'package:flutter_markdown/flutter_markdown.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:string_scanner/string_scanner.dart';
-import 'package:tdesign_flutter/tdesign_flutter.dart';
 
 // ignore_for_file: unnecessary_raw_strings
 class SyntaxHighlighterStyle {

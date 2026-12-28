@@ -22,7 +22,7 @@ flutter build hap --no-pub --debug --no-codesign --target-platform ohos-arm64
 
 ## 在自己的应用中使用
 
-应用仍然只需声明并导入 `tdesign_flutter` 即可使用 TDesign 和 Material API。使用该 OH-Flutter SDK 构建时，从 TDesign Flutter 源码目录运行准备脚本，并传入应用根目录。
+同时使用 TDesign 和 Material 的应用需分别声明并导入 `tdesign_flutter` 和 `material_ui`。使用该 OH-Flutter SDK 构建时，从 TDesign Flutter 源码目录运行准备脚本，并传入应用根目录。
 
 ```bash
 python3 .github/ohos/prepare_dependencies.py /path/to/your_app

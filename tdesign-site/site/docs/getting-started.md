@@ -28,6 +28,7 @@ TDesign Flutter 1.2.0 要求 Flutter ≥ 3.47.0、Dart ≥ 3.13.0 且 < 4.0.0。
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.14.0
   tdesign_flutter: ^1.2.0
 ```
 
@@ -37,9 +38,9 @@ dependencies:
 
 ### 导入组件
 
-TDesign Flutter 1.2.0 在主入口转导出独立的 `material_ui`。只需添加 `tdesign_flutter`，应用即可通过同一个入口使用 Material 和 TDesign 组件。TDesign 组件所用的 Cupertino 功能由包内部提供。
+从 1.2.0 起，TDesign 主入口不再转导出 Material。使用 Material 的应用分别导入 `material_ui` 和 `tdesign_flutter`。仅使用 TDesign 和 Flutter 基础组件时，可按需导入 `package:flutter/widgets.dart`，无需直接声明 `material_ui`。
 
-从 1.1.2 或更早的 1.x 版本升级时，原先只导入 TDesign 的代码可以继续使用这一条导入。文件如果还直接导入 SDK 内置的 `flutter/material.dart`，应删除重复导入，并确保应用入口与主题使用同一套 Material 类型。 [主题迁移说明](./custom-theme.md#material-theme-1-2-0)
+1.0.0 至 1.1.2 的主入口转导出 SDK 内置的 Material。升级时请按 [1.2.0 迁移指南](./migration-1.2.0.md) 补齐或替换导入，并检查[主题类型](./custom-theme.md#material-theme-1-2-0)。
 
 ### 运行第一个应用
 
@@ -47,6 +48,7 @@ TDesign Flutter 1.2.0 在主入口转导出独立的 `material_ui`。只需添�
 
 <!-- documentation-example:quick-start:start -->
 ```dart
+import 'package:material_ui/material_ui.dart';
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 
 void main() => runApp(const MaterialApp(home: CounterPage()));

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show debugPrintSynchronously;
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 // The example forwards package logs to its own log printer.
 // ignore: implementation_imports

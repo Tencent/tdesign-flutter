@@ -51,15 +51,16 @@ Upgrading from 0.2.7? Read the [1.0 migration guide (Chinese)](https://tdesign.t
 
 Requires Flutter ≥ 3.47.0 and Dart ≥ 3.13.0.
 
-Add `tdesign_flutter: ^1.2.0` to `pubspec.yaml` and run `flutter pub get`. See [Getting started](https://tdesign.tencent.com/flutter/getting-started) for the complete setup.
+Run `flutter pub add tdesign_flutter material_ui`. See [Getting started](https://tdesign.tencent.com/flutter/getting-started) for the complete setup.
 
 ### Minimal Import
 
 ```dart
+import 'package:material_ui/material_ui.dart';
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 ```
 
-The TDesign entry point re-exports Flutter Material widgets, so the same import provides `MaterialApp`, `Scaffold`, `Text`, and TDesign components.
+Starting with 1.2.0, import Material directly. See the [migration guide (Chinese)](https://tdesign.tencent.com/flutter/migration-1.2.0) for existing apps.
 
 ### Minimal Usage
 

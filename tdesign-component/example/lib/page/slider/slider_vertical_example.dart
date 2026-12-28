@@ -1,5 +1,6 @@
 // 示例的纵向刻度需要与滑块共享轨道几何。
 // ignore_for_file: implementation_imports
+import 'package:material_ui/material_ui.dart';
 import 'package:tdesign_flutter/src/components/slider/t_slider_geometry.dart';
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 import '../../annotation/example_code.dart';
