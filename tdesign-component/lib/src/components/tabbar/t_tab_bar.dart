@@ -353,6 +353,7 @@ class _TTabBarState extends State<TTabBar> with SingleTickerProviderStateMixin {
   int _selectedIndex = 0;
   late AnimationController _animationController;
   Animation<double>? _animation;
+  final Map<int, String> _popUpSelections = <int, String>{};
 
   /// P1 ThemeExtension 回退后的有效值
   late double _effectiveBarHeight;
@@ -602,6 +603,20 @@ class _TTabBarState extends State<TTabBar> with SingleTickerProviderStateMixin {
     }
     widget.navigationTabs[index].onTap?.call();
     onChanged(index);
+    final popUpButtonConfig = widget.navigationTabs[index].popUpButtonConfig;
+    if (popUpButtonConfig != null &&
+        !popUpButtonConfig.expandOnTap &&
+        popUpButtonConfig.items.isNotEmpty) {
+      final lastSelected = _popUpSelections[index];
+      final hasLastSelected =
+          lastSelected != null &&
+          popUpButtonConfig.items.any((item) => item.value == lastSelected);
+      final selectedValue = hasLastSelected
+          ? lastSelected
+          : popUpButtonConfig.items.first.value;
+      _popUpSelections[index] = selectedValue;
+      popUpButtonConfig.onSelected(selectedValue);
+    }
   }
 
   /// 动画切换到指定索引
@@ -767,6 +782,10 @@ class _TTabBarState extends State<TTabBar> with SingleTickerProviderStateMixin {
         onTap: () {
           _onTap(index);
         },
+        onPopUpSelected: (value) {
+          _popUpSelections[index] = value;
+          tabItemConfig.popUpButtonConfig?.onSelected(value);
+        },
         onLongPress: () {
           tabItemConfig.onLongPress?.call();
         },
@@ -805,6 +824,7 @@ class _TTabBarItemWithBadge extends StatelessWidget {
     required this.itemHeight,
     required this.itemWidth,
     required this.onTap,
+    required this.onPopUpSelected,
     required this.selectedBgColor,
     required this.unselectedBgColor,
     required this.iconTextLayout,
@@ -836,6 +856,9 @@ class _TTabBarItemWithBadge extends StatelessWidget {
 
   /// 点击事件
   final GestureTapCallback onTap;
+
+  /// 二级菜单项选中回调
+  final ValueChanged<String> onPopUpSelected;
 
   /// 选中时背景颜色
   final Color? selectedBgColor;
@@ -1094,8 +1117,9 @@ class _TTabBarItemWithBadge extends StatelessWidget {
   void handleTap(BuildContext context) {
     onTap.call();
 
-    var popUpButtonConfig = itemConfig.popUpButtonConfig;
-    if (popUpButtonConfig != null) {
+    final popUpButtonConfig = itemConfig.popUpButtonConfig;
+    if (popUpButtonConfig != null &&
+        (popUpButtonConfig.expandOnTap || isSelected)) {
       final navigator = Navigator.of(context);
       final capturedThemes = InheritedTheme.capture(
         from: context,
@@ -1115,9 +1139,7 @@ class _TTabBarItemWithBadge extends StatelessWidget {
               btnContext: context,
               config: popUpButtonConfig.popUpDialogConfig,
               items: popUpButtonConfig.items,
-              onClickMenu: (value) {
-                popUpButtonConfig.onSelected(value);
-              },
+              onClickMenu: onPopUpSelected,
             ),
           ),
         ),
@@ -1135,6 +1157,7 @@ class TTabBarPopUpBtnConfig {
     @Deprecated('Use onSelected instead. Deprecated in 1.1.0; remove in 2.0.0.')
     ValueChanged<String>? onChanged,
     ValueChanged<String>? onSelected,
+    this.expandOnTap = true,
     this.popUpDialogConfig,
   }) : _onSelected = onSelected,
        _onChanged =
@@ -1158,6 +1181,12 @@ class TTabBarPopUpBtnConfig {
 
   /// 选项list
   final List<TTabBarMenuItem> items;
+
+  /// 点击未选中的标签项时是否立即展开二级菜单，默认 true。
+  ///
+  /// 设为 false 时，首次点击只切换标签并触发 [onSelected]（上次选择的菜单项；
+  /// 没有则第一项），再次点击当前已选中的标签才会展开二级菜单。
+  final bool expandOnTap;
 
   /// 选择菜单项时同步触发，包含重复选择；不改变主标签值。
   /// 自动关闭菜单前通知。
