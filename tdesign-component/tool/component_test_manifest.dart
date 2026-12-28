@@ -51,6 +51,12 @@ const sharedExampleTests = [
   'test/demo_page_test_utils_test.dart',
 ];
 
+// Share the Theme Demo process without adding a separate Flutter startup.
+const demoInfrastructureGoldens = [
+  'test/infrastructure/code_viewer/example_code_viewer_golden_test.dart',
+  'test/infrastructure/guides/documentation_golden_test.dart',
+];
+
 const componentTestManifests = <ComponentTestManifest>[
   ComponentTestManifest(
     name: 'avatar',
@@ -484,11 +490,6 @@ const componentTestManifests = <ComponentTestManifest>[
     ],
     exampleTests: ['test/fab/fab_page_test.dart'],
     visualTests: [
-      VisualTestManifest(
-        name: 'Demo code viewer',
-        workingDirectory: 'example',
-        testFiles: ['test/example_code_viewer_golden_test.dart'],
-      ),
       VisualTestManifest(
         name: 'Fab Demo',
         workingDirectory: 'example',
@@ -1153,9 +1154,12 @@ const componentTestManifests = <ComponentTestManifest>[
         kind: VisualTestKind.component,
       ),
       VisualTestManifest(
-        name: 'Theme Demo',
+        name: 'Theme Demo and Demo infrastructure',
         workingDirectory: 'example',
-        testFiles: ['test/theme/theme_demo_test.dart'],
+        testFiles: [
+          'test/theme/theme_demo_test.dart',
+          ...demoInfrastructureGoldens,
+        ],
       ),
     ],
   ),

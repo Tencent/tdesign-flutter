@@ -10,8 +10,8 @@ import 'package:tdesign_flutter_example/base/example_code_viewer.dart';
 import 'package:tdesign_flutter_example/page/fab/fab_page.dart';
 import 'package:tdesign_flutter_example/provider/theme_mode_provider.dart';
 
-import 'demo_page_test_utils.dart';
-import 'support/review_golden.dart';
+import '../../demo_page_test_utils.dart';
+import '../../support/review_golden.dart';
 
 // 固定展示文本和行数，真实资源的选择与内容由 example_code_viewer_test.dart 验证。
 const _panelCode = r'''import 'package:tdesign_flutter/tdesign_flutter.dart';
