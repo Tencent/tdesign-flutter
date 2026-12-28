@@ -500,10 +500,11 @@ class TRadioGroup<T> extends StatelessWidget {
     required this.value,
 
     /// 单选框数据项。
-    required List<TRadioOption<T>> this._options,
+    required List<TRadioOption<T>> options,
     this.onChanged,
 
-    this._direction = Axis.vertical,
+    /// 排列方向，默认纵向。
+    Axis direction = Axis.vertical,
 
     /// 每行列数，默认 1，必须大于 0。
     ///
@@ -519,24 +520,44 @@ class TRadioGroup<T> extends StatelessWidget {
     /// 为空时仅 [TRadioVariant.block] 默认显示；非 block 结构不能设为 true。
     bool? showDivider,
 
-    this._contentDirection = TContentDirection.right,
+    /// 控件与文案排列方向，默认文案在指示器右侧。
+    TContentDirection contentDirection = TContentDirection.right,
 
-    this._size = TRadioSize.medium,
+    /// 单选框尺寸，默认 [TRadioSize.medium]。
+    TRadioSize size = TRadioSize.medium,
 
-    this._iconType = TRadioIconType.fill,
+    /// 内置指示器样式，默认 [TRadioIconType.fill]。
+    TRadioIconType iconType = TRadioIconType.fill,
 
-    this._titleMaxLines = 3,
+    /// 主标题最大行数，默认 3 行。
+    int titleMaxLines = 3,
 
-    this._subTitleMaxLines = 5,
+    /// 副标题最大行数，默认 5 行。
+    int subTitleMaxLines = 5,
   }) : assert(columns > 0),
        assert(
          variant == TRadioVariant.block || showDivider != true,
          'showDivider can only be enabled for TRadioVariant.block.',
        ),
        child = const SizedBox.shrink(),
+       // API 文档生成器需要显式的公开参数名和类型，不能从 this._field 推断。
+       // ignore: prefer_initializing_formals
+       _options = options,
+       // ignore: prefer_initializing_formals
+       _direction = direction,
        _columns = columns,
        _variant = variant,
-       _showDivider = showDivider;
+       _showDivider = showDivider,
+       // ignore: prefer_initializing_formals
+       _contentDirection = contentDirection,
+       // ignore: prefer_initializing_formals
+       _size = size,
+       // ignore: prefer_initializing_formals
+       _iconType = iconType,
+       // ignore: prefer_initializing_formals
+       _titleMaxLines = titleMaxLines,
+       // ignore: prefer_initializing_formals
+       _subTitleMaxLines = subTitleMaxLines;
 
   /// 受控选中值。
   final T? value;
