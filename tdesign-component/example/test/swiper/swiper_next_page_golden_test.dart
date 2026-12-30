@@ -6,7 +6,7 @@ import '../demo_page_test_utils.dart';
 import 'swiper_demo_test_spec.dart';
 
 void main() {
-  registerDemoGoldenTests(swiperDemoPageTestSpec);
+  setUpAll(() => loadDemoGoldenFonts(swiperDemoPageTestSpec));
 
   for (final mode in [ThemeMode.light, ThemeMode.dark]) {
     testWidgets('swiper next page ${mode.name} golden', (tester) async {

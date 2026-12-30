@@ -31,6 +31,28 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+    testWidgets('drawer item press and cancel ${mode.name}', (tester) async {
+      await pumpDemoPageAtPhoneViewport(tester, drawerDemoPageTestSpec, mode);
+      await openDrawer(tester, '基础抽屉');
+      final item = find.text('菜单一');
+      final row = find
+          .ancestor(of: item, matching: find.byType(Container))
+          .first;
+      Color? background() => tester.widget<Container>(row).color;
+      final idle = background();
+      final pressed = tester.element(item).tTheme.bgColorSecondaryContainer;
+      final gesture = await tester.startGesture(tester.getCenter(item));
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(background(), pressed);
+      expect(pressed, isNot(idle));
+      await gesture.cancel();
+      await tester.pump();
+      expect(background(), idle);
+      await disposeDemoPage(tester);
+    }, tags: 'demo');
+  }
+
   testWidgets('公开 Demo 展示 Figma 的七个入口', (tester) async {
     await pumpFullDemoPage(tester, drawerDemoPageTestSpec, ThemeMode.light);
 

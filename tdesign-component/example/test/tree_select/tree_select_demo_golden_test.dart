@@ -13,18 +13,23 @@ void main() {
       await pumpFullDemoPage(tester, treeSelectDemoPageTestSpec, mode);
       final tree = find.byKey(const ValueKey('tree-select-single'));
       await tester.tap(find.descendant(of: tree, matching: find.text('云浮市')));
-      await tester.pump();
+      Future<void> checkState() async {
+        expect(tester.widget<TTreeSelect>(tree).value.single, [
+          'guangdong',
+          'yunfu',
+        ]);
+        await expectLater(
+          find.byKey(const ValueKey('tree_select-demo-page')),
+          matchesGoldenFile(
+            'goldens/tree_select_changed_${mode.name}.png',
+          ),
+        );
+      }
 
-      expect(tester.widget<TTreeSelect>(tree).value.single, [
-        'guangdong',
-        'yunfu',
-      ]);
-      await expectLater(
-        find.byKey(const ValueKey('tree_select-demo-page')),
-        matchesGoldenFile(
-          'goldens/tree_select_changed_${mode.name}.png',
-        ),
-      );
+      await tester.pump();
+      await checkState();
+      await tester.pumpAndSettle();
+      await checkState();
       await disposeDemoPage(tester);
     }, tags: 'golden');
   }

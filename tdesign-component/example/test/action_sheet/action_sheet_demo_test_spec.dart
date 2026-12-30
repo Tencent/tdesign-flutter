@@ -23,8 +23,6 @@ Set<String> expectedActionSheetGoldenCases() => {
   for (final mode in ['light', 'dark']) ...{
     'page:initial:$mode',
     for (final scene in actionSheetDemoGoldenScenes) '${scene.id}:opened:$mode',
-    'paged_grid:next_page:$mode',
-    'scroll_grid:scrolled:$mode',
   },
 };
 

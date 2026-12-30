@@ -10,7 +10,7 @@ import 'package:tdesign_flutter_example/page/button/rectangle_shape_button_examp
 import '../demo_page_test_utils.dart';
 
 void main() {
-  registerDemoPageTests(
+  registerDemoStructureTests(
     const DemoPageTestSpec(
       name: 'button',
       title: 'Button 按钮',

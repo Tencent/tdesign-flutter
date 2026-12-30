@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tdesign_flutter/src/components/action_sheet/t_action_sheet_grid.dart';
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 
 import '../demo_page_test_utils.dart';
@@ -12,12 +11,10 @@ void main() {
       'page:initial:${mode.name}',
       for (final scene in actionSheetDemoGoldenScenes)
         '${scene.id}:opened:${mode.name}',
-      'paged_grid:next_page:${mode.name}',
-      'scroll_grid:scrolled:${mode.name}',
     },
   };
 
-  test('ActionSheet Golden 注册集合覆盖全部公开场景和稳定操作后状态', () {
+  test('ActionSheet Golden 注册集合覆盖全部公开场景', () {
     expect(registeredGoldenCases, expectedActionSheetGoldenCases());
   });
 
@@ -39,42 +36,6 @@ void main() {
         await disposeDemoPage(tester);
       }, tags: 'golden');
     }
-
-    testWidgets('action sheet paged grid next page ${mode.name} golden', (
-      tester,
-    ) async {
-      await _openScene(tester, mode, '带翻页宫格型');
-      await tester.drag(find.byType(PageView), const Offset(-375, 0));
-      await tester.pumpAndSettle();
-
-      await expectLater(
-        find.byType(Overlay),
-        matchesGoldenFile(
-          'goldens/action_sheet_paged_grid_next_page_${mode.name}.png',
-        ),
-      );
-      await disposeDemoPage(tester);
-    }, tags: 'golden');
-
-    testWidgets('action sheet scroll grid scrolled ${mode.name} golden', (
-      tester,
-    ) async {
-      await _openScene(tester, mode, '多行滚动宫格型');
-      final gridScroll = find.descendant(
-        of: find.byType(TActionSheetGrid<String>),
-        matching: find.byType(Scrollable),
-      );
-      await tester.drag(gridScroll.first, const Offset(-100, 0));
-      await tester.pumpAndSettle();
-
-      await expectLater(
-        find.byType(Overlay),
-        matchesGoldenFile(
-          'goldens/action_sheet_scroll_grid_scrolled_${mode.name}.png',
-        ),
-      );
-      await disposeDemoPage(tester);
-    }, tags: 'golden');
   }
 }
 

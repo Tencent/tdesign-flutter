@@ -18,10 +18,8 @@ void main() {
     ('footer', '带底部插槽'),
   ];
   final registeredGoldenCases = {
-    for (final mode in [ThemeMode.light, ThemeMode.dark]) ...{
+    for (final mode in [ThemeMode.light, ThemeMode.dark])
       'drawer:page:${mode.name}',
-      'basic:pressed:${mode.name}',
-    },
     for (final entry in goldenCases)
       for (final mode in [ThemeMode.light, ThemeMode.dark])
         '${entry.$1}:opened:${mode.name}',
@@ -32,23 +30,6 @@ void main() {
   });
 
   for (final mode in [ThemeMode.light, ThemeMode.dark]) {
-    testWidgets('drawer basic ${mode.name} pressed golden', (tester) async {
-      await pumpDemoPageAtPhoneViewport(tester, drawerDemoPageTestSpec, mode);
-      await tester.tap(find.widgetWithText(TButton, '基础抽屉'));
-      await tester.pumpAndSettle();
-
-      final gesture = await tester.startGesture(
-        tester.getCenter(find.text('菜单一')),
-      );
-      await tester.pump();
-      await expectLater(
-        find.byType(Overlay),
-        matchesGoldenFile('goldens/drawer_basic_pressed_${mode.name}.png'),
-      );
-      await gesture.up();
-      await disposeDemoPage(tester);
-    }, tags: 'golden');
-
     for (final entry in goldenCases) {
       testWidgets('drawer ${entry.$1} ${mode.name} opened golden', (
         tester,

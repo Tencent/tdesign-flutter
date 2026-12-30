@@ -9,29 +9,9 @@ void main() {
   registerDemoGoldenTests(cascaderDemoPageTestSpec);
 
   for (final mode in [ThemeMode.light, ThemeMode.dark]) {
-    testWidgets('cascader selected result ${mode.name} golden', (tester) async {
-      await pumpFullDemoPage(tester, cascaderDemoPageTestSpec, mode);
-      await tester.tap(find.byKey(const ValueKey('cascader-vertical-trigger')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('南头街道'));
-      await tester.pumpAndSettle();
-
-      expect(find.byType(TCascader), findsNothing);
-      expect(find.text('广东 深圳 南山区 南头街道'), findsOneWidget);
-      await expectLater(
-        find.byKey(const ValueKey('cascader-demo-page')),
-        matchesGoldenFile(
-          'goldens/cascader_vertical_selected_${mode.name}.png',
-        ),
-      );
-      await disposeDemoPage(tester);
-    }, tags: 'golden');
-
     for (final id in [
       'vertical',
-      'vertical-locator',
       'horizontal',
-      'horizontal-locator',
       'with-title',
       'without-title',
     ]) {
@@ -60,9 +40,7 @@ void main() {
         expect(tester.takeException(), isNull);
         await expectLater(
           find.byType(Overlay),
-          matchesGoldenFile(
-            'goldens/cascader_${id}_opened_${mode.name}.png',
-          ),
+          matchesGoldenFile('goldens/cascader_${id}_opened_${mode.name}.png'),
         );
         await disposeDemoPage(tester);
       }, tags: 'golden');

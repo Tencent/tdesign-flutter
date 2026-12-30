@@ -46,7 +46,7 @@ void main() {
       expect(action, findsAtLeastNWidgets(1));
       if (scenario.actionLabel case final label?) {
         expect(
-          find.descendant(of: action, matching: find.text(label)),
+          find.descendant(of: action, matching: find.text(label)).hitTestable(),
           findsOneWidget,
         );
       }

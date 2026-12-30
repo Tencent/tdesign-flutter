@@ -73,20 +73,22 @@ void main() {
   ) async {
     await pumpFullDemoPage(tester, cascaderDemoPageTestSpec, ThemeMode.light);
 
-    await tester.tap(
-      find.byKey(const ValueKey('cascader-vertical-locator-trigger')),
-    );
-    await tester.pumpAndSettle();
-    expect(tester.widget<TCascader>(find.byType(TCascader)).subtitles, const [
-      '一级选项标题',
-      '二级选项标题',
-      '三级选项标题',
-      '四级选项标题',
-    ]);
-    expect(find.text('四级选项标题'), findsOneWidget);
-    expect(find.text('标题文字'), findsOneWidget);
-    await tester.tap(find.byIcon(TIcons.close));
-    await tester.pumpAndSettle();
+    for (final (id, variant) in const [
+      ('vertical', TCascaderVariant.step),
+      ('horizontal', TCascaderVariant.tab),
+    ]) {
+      await tester.tap(find.byKey(ValueKey('cascader-$id-locator-trigger')));
+      await tester.pumpAndSettle();
+      final panel = tester.widget<TCascader>(find.byType(TCascader));
+      expect(panel.variant, variant);
+      expect(panel.subtitles, const ['一级选项标题', '二级选项标题', '三级选项标题', '四级选项标题']);
+      if (variant == TCascaderVariant.step) {
+        expect(find.text('四级选项标题'), findsOneWidget);
+      }
+      expect(find.text('标题文字'), findsOneWidget);
+      await tester.tap(find.byIcon(TIcons.close));
+      await tester.pumpAndSettle();
+    }
 
     await tester.tap(
       find.byKey(const ValueKey('cascader-without-title-trigger')),

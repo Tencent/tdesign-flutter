@@ -250,6 +250,13 @@ void main() {
         tester.element(dialogFinder),
       ).extension<TDialogThemeData>();
       expect(dialogTheme?.contentPadding, EdgeInsets.zero, reason: label);
+      expect(
+        find.text('对话框标题'),
+        label == '图片置顶-无标题' || label == '图片置顶-纯图片'
+            ? findsNothing
+            : findsOneWidget,
+        reason: label,
+      );
       final dialogRect = tester.getRect(dialogFinder);
       final imageRect = tester.getRect(
         find.byKey(const ValueKey('dialog-image')),
@@ -372,6 +379,9 @@ void main() {
       final confirm = tester.widget<TButton>(
         find.widgetWithText(TButton, '确定'),
       );
+      final dialog = tester.widget<TDialog>(find.byType(TDialog));
+      expect(dialog.title != null, label == '确认类-纯标题', reason: label);
+      expect(dialog.content != null, label == '确认类-无标题', reason: label);
       expect(confirm.variant, TButtonVariant.fill, reason: label);
       expect(confirm.colorPreset, TButtonColorPreset.primary, reason: label);
       await closeCurrentDialog(tester);

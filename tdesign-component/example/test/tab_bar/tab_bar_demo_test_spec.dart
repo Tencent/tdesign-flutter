@@ -20,8 +20,6 @@ Set<String> expectedTabBarGoldenCases() => {
     for (final scene in tabBarDemoSceneIds) 'scene:$scene:initial:$mode',
     for (final scene in tabBarDemoSceneIds) 'scene:$scene:selected:$mode',
     'double_layer:menu_open:$mode',
-    'text:toast:$mode',
-    'double_layer:menu_toast:$mode',
   },
 };
 

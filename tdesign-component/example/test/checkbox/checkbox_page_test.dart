@@ -51,4 +51,42 @@ void main() {
       await disposeDemoPage(tester);
     }, tags: 'golden');
   }
+
+  testWidgets('禁用列表只在两项之间显示分割线', (tester) async {
+    await pumpFullDemoPage(tester, spec, ThemeMode.light);
+    final disabled = tester
+        .widgetList<TCheckbox>(find.byType(TCheckbox))
+        .where(
+          (checkbox) =>
+              checkbox.title == '选项禁用-已选' || checkbox.title == '选项禁用-默认',
+        )
+        .toList();
+
+    expect(disabled, hasLength(2));
+    expect(disabled[0].showDivider, isTrue);
+    expect(disabled[1].showDivider, isFalse);
+    await disposeDemoPage(tester);
+  }, tags: 'demo');
+
+  for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+    testWidgets('checkbox selected ${mode.name} golden', (tester) async {
+      await pumpFullDemoPage(tester, spec, mode);
+      final unchecked = find.byWidgetPredicate(
+        (widget) =>
+            widget is TCheckbox &&
+            widget.value == false &&
+            widget.onChanged != null,
+      );
+      expect(unchecked, findsWidgets);
+      final uncheckedCount = unchecked.evaluate().length;
+      await tester.tap(unchecked.first);
+      await tester.pumpAndSettle();
+      expect(unchecked, findsNWidgets(uncheckedCount - 1));
+      await expectLater(
+        find.byKey(const ValueKey('checkbox-demo-page')),
+        matchesGoldenFile('goldens/checkbox_selected_${mode.name}.png'),
+      );
+      await disposeDemoPage(tester);
+    }, tags: 'golden');
+  }
 }
