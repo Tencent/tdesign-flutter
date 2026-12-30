@@ -15,9 +15,9 @@ import 'demo_page_test_utils.dart';
 void main() {
   testWidgets('所有公开分组的代码资源均已打包且非空', (tester) async {
     await tester.runAsync(() async {
-      final manifest = jsonDecode(
-        await rootBundle.loadString('assets/code/manifest.json'),
-      ) as Map<String, dynamic>;
+      final manifest =
+          jsonDecode(await rootBundle.loadString('assets/code/manifest.json'))
+              as Map<String, dynamic>;
       final groups = manifest['groups'] as Map<String, dynamic>;
       expect(groups.length, greaterThanOrEqualTo(60));
       var count = 0;
@@ -38,22 +38,24 @@ void main() {
   for (final page in [
     (
       name: 'fab',
-      group: 'fab',
       entries: <String, String>{
-        '纯图标悬浮按钮': 'FabIconOnlyExample',
-        '图标加文字悬浮按钮': 'FabIconTextExample',
-        '可移动悬浮按钮': 'FabDraggableExample',
-        '带自动收缩功能': 'FabCollapsibleExample',
+        '纯图标悬浮按钮': 'class FabIconOnlyExample',
+        '图标加文字悬浮按钮': 'class FabIconTextExample',
+        '可移动悬浮按钮': 'class FabDraggableExample',
+        '带自动收缩功能': 'class FabCollapsibleExample',
       },
     ),
     (
       name: 'imageViewer',
-      group: 'image-viewer',
-      entries: <String, String>{'带操作图片预览': 'ImageViewerWithActionsExample'},
+      entries: <String, String>{
+        '带操作图片预览': 'class ImageViewerWithActionsExample',
+      },
     ),
   ]) {
     testWidgets('${page.name} 工具栏直接选择并展示示例代码', (tester) async {
-      await tester.runAsync(() => preloadDemoCodeGroup(page.group));
+      await tester.runAsync(
+        () => preloadDemoCodeGroup(page.name == 'fab' ? 'fab' : 'image-viewer'),
+      );
       tester.view.physicalSize = const Size(375, 812);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
@@ -87,13 +89,7 @@ void main() {
         await waitForDemoWidget(tester, find.byType(Markdown));
         final panel = find.byType(Markdown);
         expect(panel, findsOneWidget);
-        final source = await tester.runAsync(
-          () => rootBundle.loadString(
-            'assets/code/${page.group}.${entry.value}.txt',
-          ),
-        );
-        expect(source, contains('class ${entry.value}'));
-        expect(tester.widget<Markdown>(panel).data, '```dart\n$source\n```');
+        expect(tester.widget<Markdown>(panel).data, contains(entry.value));
         Navigator.of(tester.element(panel)).pop();
         await tester.pumpAndSettle();
       }

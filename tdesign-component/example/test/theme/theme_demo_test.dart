@@ -1,10 +1,15 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 import 'package:tdesign_flutter_example/base/example_route.dart';
 import 'package:tdesign_flutter_example/base/example_widget.dart';
 import 'package:tdesign_flutter_example/documentation_examples.dart';
+import 'package:tdesign_flutter_example/documentation_quick_start.dart';
 import 'package:tdesign_flutter_example/documentation_theme_demo.dart';
 import 'package:tdesign_flutter_example/page/theme/theme_function_color_example.dart';
 import 'package:tdesign_flutter_example/page/theme/theme_other_color_example.dart';
@@ -13,7 +18,6 @@ import 'package:tdesign_flutter_example/page/theme/theme_text_color_example.dart
 import 'package:tdesign_flutter_example/util/web_theme_message.dart';
 
 import '../demo_page_test_utils.dart';
-import '../infrastructure/guides/guide_fixture.dart';
 
 void main() {
   const spec = DemoPageTestSpec(
@@ -25,7 +29,134 @@ void main() {
   );
   registerDemoPageTests(spec);
 
-  setUpAll(loadGuideFonts);
+  setUpAll(() async {
+    final flutterBin = File(
+      Platform.resolvedExecutable,
+    ).parent.parent.parent.parent.parent;
+    await (FontLoader('monospace')..addFont(
+          File(
+            '${flutterBin.path}/cache/artifacts/material_fonts/Roboto-Regular.ttf',
+          ).readAsBytes().then(ByteData.sublistView),
+        ))
+        .load();
+    // 指南内部 MaterialApp 使用默认字体栈；为其中文 fallback 加载测试字体。
+    await (FontLoader('Microsoft YaHei')..addFont(
+          File(
+            'test/fonts/TDesignGoldenCJK-Regular.otf',
+          ).readAsBytes().then(ByteData.sublistView),
+        ))
+        .load();
+  });
+
+  const guideSpec = DemoPageTestSpec(
+    name: 'custom-theme',
+    title: '自定义主题',
+    page: DocumentationThemeGuidePage(themeAdapter: _guideGoldenTheme),
+    expectedTexts: ['JSON 配置', '组件局部样式', '明暗模式'],
+    goldenDirectory: 'theme',
+  );
+  for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+    testWidgets('custom theme guide ${mode.name} whole page golden', (
+      tester,
+    ) async {
+      await pumpFullDemoPage(tester, guideSpec, mode);
+      await _expectGuideGolden(tester, 'custom_theme_initial_${mode.name}.png');
+      await disposeDemoPage(tester);
+    }, tags: 'golden');
+  }
+  for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+    testWidgets('custom theme guide default ${mode.name} switch golden', (
+      tester,
+    ) async {
+      await pumpFullDemoPage(tester, guideSpec, mode);
+      await tester.tap(find.text('默认主题'));
+      await tester.pumpAndSettle();
+      await _expectGuideGolden(tester, 'custom_theme_default_${mode.name}.png');
+      await disposeDemoPage(tester);
+    }, tags: 'golden');
+  }
+  for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+    for (final clicked in [false, true]) {
+      testWidgets(
+        'quick start preview ${mode.name} ${clicked ? 'clicked' : 'initial'} golden',
+        (tester) async {
+          tester.view.physicalSize = const Size(375, 600);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.resetPhysicalSize);
+          addTearDown(tester.view.resetDevicePixelRatio);
+          await tester.runAsync(() => loadDemoGoldenFonts(guideSpec));
+          final tokens = TThemeData.defaultData();
+          await tester.pumpWidget(
+            RepaintBoundary(
+              key: const ValueKey('quick-start-preview'),
+              child: MaterialApp(
+                theme: _guideGoldenTheme(
+                  mode == ThemeMode.dark
+                      ? TThemeBuilder.dark(tokens)
+                      : TThemeBuilder.light(tokens),
+                ),
+                home: const CounterPage(),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          if (clicked) {
+            await tester.tap(find.text('点击次数：0'));
+            await tester.pumpAndSettle();
+          }
+          await _expectGuideGolden(
+            tester,
+            'quick_start_${mode.name}_${clicked ? 'clicked' : 'initial'}.png',
+            boundaryKey: 'quick-start-preview',
+          );
+        },
+        tags: 'golden',
+      );
+    }
+  }
+  for (final followSystem in [false, true]) {
+    for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+      testWidgets(
+        'custom theme guide ${followSystem ? 'system' : 'manual'} ${mode.name} switch golden',
+        (tester) async {
+          final isDark = mode == ThemeMode.dark;
+          tester.platformDispatcher.platformBrightnessTestValue = isDark
+              ? Brightness.dark
+              : Brightness.light;
+          addTearDown(
+            tester.platformDispatcher.clearPlatformBrightnessTestValue,
+          );
+          await pumpFullDemoPage(
+            tester,
+            guideSpec,
+            isDark ? ThemeMode.light : ThemeMode.dark,
+          );
+          await tester.tap(
+            find.text(
+              followSystem
+                  ? '跟随系统'
+                  : isDark
+                  ? '深色'
+                  : '浅色',
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(find.text('当前外观：${isDark ? '深色' : '浅色'}'), findsNWidgets(2));
+          expect(
+            find.text('brandColor：#${isDark ? '56C08D' : '16875D'}'),
+            findsNWidgets(2),
+          );
+          expect(find.textContaining('单元测试'), findsNothing);
+          await _expectGuideGolden(
+            tester,
+            'custom_theme_${followSystem ? 'system' : 'manual'}_${mode.name}.png',
+          );
+          await disposeDemoPage(tester);
+        },
+        tags: 'golden',
+      );
+    }
+  }
 
   testWidgets('Theme Demo lists the current palette keys', (tester) async {
     await pumpFullDemoPage(tester, spec, ThemeMode.light);
@@ -644,5 +775,48 @@ void main() {
       expect(find.text('深色\ngreenDark'), findsOneWidget);
       await disposeDemoPage(tester);
     },
+  );
+}
+
+Future<void> _expectGuideGolden(
+  WidgetTester tester,
+  String name, {
+  String boundaryKey = 'custom-theme-demo-page',
+}) async {
+  final target = find.byKey(ValueKey(boundaryKey));
+  final golden = File('test/theme/goldens/$name');
+  if (!golden.existsSync()) {
+    // 首次 Linux 验收保留实际图供核对，缺失基线仍然报错，不自动批准。
+    await tester.runAsync(() async {
+      final boundary = tester.renderObject<RenderRepaintBoundary>(target);
+      final image = await boundary.toImage();
+      try {
+        final data = await image.toByteData(format: ui.ImageByteFormat.png);
+        final actual = File(
+          'test/theme/failures/${name.replaceAll('.png', '')}_actual.png',
+        );
+        await actual.parent.create(recursive: true);
+        await actual.writeAsBytes(
+          data!.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+        );
+      } finally {
+        image.dispose();
+      }
+    });
+  }
+  await expectLater(target, matchesGoldenFile('goldens/$name'));
+}
+
+ThemeData _guideGoldenTheme(ThemeData theme) {
+  const fallback = ['Roboto', 'TDesign Golden CJK'];
+  return theme.copyWith(
+    textTheme: theme.textTheme.apply(
+      fontFamily: 'Roboto',
+      fontFamilyFallback: fallback,
+    ),
+    primaryTextTheme: theme.primaryTextTheme.apply(
+      fontFamily: 'Roboto',
+      fontFamilyFallback: fallback,
+    ),
   );
 }
