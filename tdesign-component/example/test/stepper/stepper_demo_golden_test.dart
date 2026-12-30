@@ -14,15 +14,20 @@ void main() {
       await tester.tap(
         find.descendant(of: stepper, matching: find.bySemanticsLabel('增加')),
       );
-      await tester.pump();
+      Future<void> checkState() async {
+        expect(tester.widget<TStepper>(stepper).value, 4);
+        await expectLater(
+          find.byKey(const ValueKey('stepper-demo-page')),
+          matchesGoldenFile(
+            'goldens/stepper_incremented_${mode.name}.png',
+          ),
+        );
+      }
 
-      expect(tester.widget<TStepper>(stepper).value, 4);
-      await expectLater(
-        find.byKey(const ValueKey('stepper-demo-page')),
-        matchesGoldenFile(
-          'goldens/stepper_incremented_${mode.name}.png',
-        ),
-      );
+      await tester.pump();
+      await checkState();
+      await tester.pumpAndSettle();
+      await checkState();
       await disposeDemoPage(tester);
     }, tags: 'golden');
   }

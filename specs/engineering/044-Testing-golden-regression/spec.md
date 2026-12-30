@@ -30,6 +30,8 @@ Golden 覆盖和执行归属分散会使图片存在却未被 CI 运行，重复
 9. `example/test/**/*_golden_test.dart` 与 `test/components/**/*_golden_test.dart` 必须被视觉调度器反向登记；禁止保留“文件和 PNG 存在、CI 从未执行”的孤立测试。
 10. 多个组件共同使用的组件 Golden 可以共享同一测试文件，但调度器只执行一次；每个消费组件仍保留可审计的归属。
 
+同一 Demo 的初始页面每种主题只登记一次。功能回归与视觉回归共用文件时，功能任务排除 `golden`，视觉任务只执行 `golden`。同一次操作需要检查首帧和稳定帧时，复用页面和手势，保留两个时点的断言。
+
 ### Demo 基础设施
 
 - 组件的页面快照仍放在 `example/test/<组件>/goldens/`。代码预览与文档指南放在 `example/test/infrastructure/<场景>/goldens/`，复用 Theme Demo 的 Flutter 进程和原有分组。
