@@ -32,6 +32,8 @@ Golden 覆盖和执行归属分散会使图片存在却未被 CI 运行，重复
 
 同一 Demo 的初始页面每种主题只登记一次。功能回归与视觉回归共用文件时，功能任务排除 `golden`，视觉任务只执行 `golden`。同一次操作需要检查首帧和稳定帧时，复用页面和手势，保留两个时点的断言。
 
+保留浅深色整页和具有独立视觉差异的弹层、布局、配色与交互状态。遇到相同图片，先确认手势和取帧时机。相同外观下的回填、复制、关闭和滚动边界由 Widget Test 验证，在 `demo_golden_coverage.dart` 记录对应场景。保持 Demo 源码和逐像素比较规则不变。
+
 ### Demo 基础设施
 
 - 组件的页面快照仍放在 `example/test/<组件>/goldens/`。代码预览与文档指南放在 `example/test/infrastructure/<场景>/goldens/`，复用 Theme Demo 的 Flutter 进程和原有分组。

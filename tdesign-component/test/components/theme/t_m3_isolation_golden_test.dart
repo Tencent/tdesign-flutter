@@ -1064,15 +1064,15 @@ void messagePickerBoundaryGoldens() {
           find.byKey(const Key('picker-boundary')),
           matchesGoldenFile('goldens/picker_custom_scroll_initial_$suffix.png'),
         );
-        await tester.drag(
-          find.byKey(const Key('picker-custom-scroll')),
-          const Offset(-40, 0),
+        final scroll = find.byKey(const Key('picker-custom-scroll'));
+        final star = find.descendant(
+          of: scroll,
+          matching: find.byIcon(Icons.star),
         );
+        final initialRect = tester.getRect(star);
+        await tester.drag(scroll, const Offset(-40, 0));
         await tester.pumpAndSettle();
-        await expectLater(
-          find.byKey(const Key('picker-boundary')),
-          matchesGoldenFile('goldens/picker_custom_scroll_dragged_$suffix.png'),
-        );
+        expect(tester.getRect(star), initialRect);
         expect(nested.offset, 0);
         await tester.pumpWidget(const SizedBox());
       }, tags: 'golden');

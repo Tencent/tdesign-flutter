@@ -72,48 +72,31 @@ void main() {
       );
     }
   }
-  for (final followSystem in [false, true]) {
-    for (final mode in [ThemeMode.light, ThemeMode.dark]) {
-      testWidgets(
-        'custom theme guide ${followSystem ? 'system' : 'manual'} ${mode.name} switch golden',
-        (tester) async {
-          final isDark = mode == ThemeMode.dark;
-          tester.platformDispatcher.platformBrightnessTestValue = isDark
-              ? Brightness.dark
-              : Brightness.light;
-          addTearDown(
-            tester.platformDispatcher.clearPlatformBrightnessTestValue,
-          );
-          await pumpFullDemoPage(
-            tester,
-            guideSpec,
-            isDark ? ThemeMode.light : ThemeMode.dark,
-          );
-          await tester.tap(
-            find.text(
-              followSystem
-                  ? '跟随系统'
-                  : isDark
-                  ? '深色'
-                  : '浅色',
-            ),
-          );
-          await tester.pumpAndSettle();
-          expect(find.text('当前外观：${isDark ? '深色' : '浅色'}'), findsNWidgets(2));
-          expect(
-            find.text('brandColor：#${isDark ? '56C08D' : '16875D'}'),
-            findsNWidgets(2),
-          );
-          expect(find.textContaining('单元测试'), findsNothing);
-          await _expectGuideGolden(
-            tester,
-            'custom_theme_${followSystem ? 'system' : 'manual'}_${mode.name}.png',
-          );
-          await disposeDemoPage(tester);
-        },
-        tags: 'golden',
+  for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+    testWidgets('custom theme guide system ${mode.name} switch golden', (
+      tester,
+    ) async {
+      final isDark = mode == ThemeMode.dark;
+      tester.platformDispatcher.platformBrightnessTestValue = isDark
+          ? Brightness.dark
+          : Brightness.light;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      await pumpFullDemoPage(
+        tester,
+        guideSpec,
+        isDark ? ThemeMode.light : ThemeMode.dark,
       );
-    }
+      await tester.tap(find.text('跟随系统'));
+      await tester.pumpAndSettle();
+      expect(find.text('当前外观：${isDark ? '深色' : '浅色'}'), findsNWidgets(2));
+      expect(
+        find.text('brandColor：#${isDark ? '56C08D' : '16875D'}'),
+        findsNWidgets(2),
+      );
+      expect(find.textContaining('单元测试'), findsNothing);
+      await _expectGuideGolden(tester, 'custom_theme_system_${mode.name}.png');
+      await disposeDemoPage(tester);
+    }, tags: 'golden');
   }
 }
 

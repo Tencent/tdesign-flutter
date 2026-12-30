@@ -42,9 +42,9 @@ const demoGoldenCoverage = <DemoGoldenCoverage>[
   ),
   DemoGoldenCoverage(
     component: 'action_sheet',
-    kind: DemoGoldenCoverageKind.exhaustive,
+    kind: DemoGoldenCoverageKind.exhaustiveWithFunctionalBoundary,
     states: ['initial', 'all opened list and grid variants'],
-    rationale: '每个公开触发器均通过真实点击保存打开态。',
+    rationale: '保留全部打开态，Widget Test 验证翻页指示器和滚动边界。',
   ),
   DemoGoldenCoverage(
     component: 'badge',
@@ -72,9 +72,9 @@ const demoGoldenCoverage = <DemoGoldenCoverage>[
   ),
   DemoGoldenCoverage(
     component: 'cascader',
-    kind: DemoGoldenCoverageKind.exhaustive,
-    states: ['initial', 'all popup variants', 'linked selection'],
-    rationale: '公开弹层与联动选择均有操作后快照。',
+    kind: DemoGoldenCoverageKind.exhaustiveWithFunctionalBoundary,
+    states: ['initial', 'step and tab', 'with and without title'],
+    rationale: '定位入口复用对应布局，Widget Test 验证两种入口的面板配置与选择回填。',
   ),
   DemoGoldenCoverage(
     component: 'picker',
@@ -90,9 +90,9 @@ const demoGoldenCoverage = <DemoGoldenCoverage>[
   ),
   DemoGoldenCoverage(
     component: 'date_time_picker',
-    kind: DemoGoldenCoverageKind.exhaustive,
+    kind: DemoGoldenCoverageKind.exhaustiveWithFunctionalBoundary,
     states: ['initial', 'all opened variants'],
-    rationale: '日期时间的全部公开触发器均保存打开态。',
+    rationale: '保留全部打开态，Widget Test 验证月份选择与确认回填。',
   ),
   DemoGoldenCoverage(
     component: 'calendar',
@@ -108,9 +108,13 @@ const demoGoldenCoverage = <DemoGoldenCoverage>[
   ),
   DemoGoldenCoverage(
     component: 'popover',
-    kind: DemoGoldenCoverageKind.exhaustive,
-    states: ['initial', 'all opened variants', 'custom option selected'],
-    rationale: '公开方位、内容和选择反馈逐场景覆盖。',
+    kind: DemoGoldenCoverageKind.exhaustiveWithFunctionalBoundary,
+    states: [
+      'initial',
+      'content and color variants',
+      'four primary directions',
+    ],
+    rationale: '保留内容、配色和四个主方向，Widget Test 验证八个角的方位与对齐、选项反馈及关闭。',
   ),
   DemoGoldenCoverage(
     component: 'checkbox',
@@ -161,9 +165,9 @@ const demoGoldenCoverage = <DemoGoldenCoverage>[
   ),
   DemoGoldenCoverage(
     component: 'drawer',
-    kind: DemoGoldenCoverageKind.exhaustive,
-    states: ['initial', 'all opened variants', 'item pressed'],
-    rationale: '打开态和保持 pointer-down 的按压态均已覆盖。',
+    kind: DemoGoldenCoverageKind.exhaustiveWithFunctionalBoundary,
+    states: ['initial', 'all opened variants'],
+    rationale: '保留全部打开态，Widget Test 验证浅深色下按压与取消后的背景色。',
   ),
   DemoGoldenCoverage(
     component: 'fab',
@@ -262,9 +266,9 @@ const demoGoldenCoverage = <DemoGoldenCoverage>[
   ),
   DemoGoldenCoverage(
     component: 'icon',
-    kind: DemoGoldenCoverageKind.exhaustiveWithEquivalence,
-    states: ['initial', 'copy feedback'],
-    rationale: '真实点击目录项后固定复制反馈，搜索过滤由功能测试覆盖。',
+    kind: DemoGoldenCoverageKind.exhaustiveWithFunctionalBoundary,
+    states: ['initial'],
+    rationale: '整页保留图标目录，Widget Test 验证剪贴板内容、复制提示与搜索过滤。',
   ),
   DemoGoldenCoverage(
     component: 'link',
@@ -381,17 +385,16 @@ const demoGoldenCoverage = <DemoGoldenCoverage>[
       'light and dark token pages',
       'Material 2 and 3 isolation',
       'custom theme guide initial light and dark',
-      'custom theme guide manual light and dark selection',
       'custom theme guide system light and dark selection',
     ],
     rationale:
-        '色板与Material隔离保留原场景；自定义主题指南整页覆盖JSON、局部样式和数值对照，真实操作保存手动与系统浅深色，包含从相反模式切换后的结果。系统外观变化与320dp边界另由功能测试验证。',
+        '色板与Material隔离保留原场景；自定义主题指南整页覆盖JSON、局部样式和数值对照，保留跟随系统切换后的浅深色，手动切换复用初始外观，由功能测试验证切换结果、系统外观变化与320dp边界。',
   ),
   DemoGoldenCoverage(
     component: 'toast',
-    kind: DemoGoldenCoverageKind.exhaustive,
-    states: ['initial', 'all public toast variants opened'],
-    rationale: '除关闭操作复用初始态外，每个公开触发器均保存 Overlay；关闭由真实点击断言恢复。',
+    kind: DemoGoldenCoverageKind.exhaustiveWithFunctionalBoundary,
+    states: ['initial', 'distinct toast layouts and presets'],
+    rationale: '手动提示复用纯文本样式，Widget Test 验证持续显示与手动关闭。',
   ),
   DemoGoldenCoverage(
     component: 'swipe_cell',
