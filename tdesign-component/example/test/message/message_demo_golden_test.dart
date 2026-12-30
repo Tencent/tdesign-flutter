@@ -9,6 +9,9 @@ void main() {
 
   for (final mode in [ThemeMode.light, ThemeMode.dark]) {
     for (final demoCase in messageDemoCases) {
+      if (demoCase.name == 'function') {
+        continue;
+      }
       testWidgets('message ${demoCase.name} ${mode.name} opened golden', (
         tester,
       ) async {

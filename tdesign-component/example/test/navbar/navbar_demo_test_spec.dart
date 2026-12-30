@@ -59,10 +59,6 @@ Set<String> expectedNavBarGoldenCases() => {
   for (final mode in ['light', 'dark']) ...{
     'navbar:page:$mode',
     'search:entered:$mode',
-    'toast:close:$mode',
-    'toast:home:$mode',
-    'toast:more:$mode',
-    'toast:back:$mode',
   },
 };
 

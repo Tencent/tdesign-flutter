@@ -16,7 +16,6 @@ void main() {
       'minute',
       'date-time',
       'week',
-      'title',
       'without-title',
     ]) {
       testWidgets('date_time_picker $id ${mode.name} opened golden', (

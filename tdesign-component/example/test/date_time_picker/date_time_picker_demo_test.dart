@@ -187,6 +187,27 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(
+      find.byKey(const ValueKey('date-time-picker-title-trigger')),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<TDateTimePicker>(find.byType(TDateTimePicker))
+          .mode
+          .dateMode,
+      DateMode.date,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(TPopupHeader),
+        matching: find.text('选择时间'),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('取消'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(
       find.byKey(const ValueKey('date-time-picker-week-trigger')),
     );
     await tester.pumpAndSettle();

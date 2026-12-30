@@ -91,8 +91,8 @@ const demoGoldenCoverage = <DemoGoldenCoverage>[
   DemoGoldenCoverage(
     component: 'date_time_picker',
     kind: DemoGoldenCoverageKind.exhaustiveWithFunctionalBoundary,
-    states: ['initial', 'all opened variants'],
-    rationale: '保留全部打开态，Widget Test 验证月份选择与确认回填。',
+    states: ['initial', 'date and time modes', 'weekday', 'without title'],
+    rationale: '带标题入口复用日期面板，Widget Test 验证标题、模式和确认回填。',
   ),
   DemoGoldenCoverage(
     component: 'calendar',
@@ -153,9 +153,14 @@ const demoGoldenCoverage = <DemoGoldenCoverage>[
   ),
   DemoGoldenCoverage(
     component: 'dialog',
-    kind: DemoGoldenCoverageKind.exhaustive,
-    states: ['initial', 'all opened variants'],
-    rationale: '每个公开对话框触发器均保存打开态。',
+    kind: DemoGoldenCoverageKind.exhaustiveWithFunctionalBoundary,
+    states: [
+      'initial',
+      'title and body variants',
+      'image positions',
+      'input and actions',
+    ],
+    rationale: '保留标题与正文组合、图片位置和按钮布局，Widget Test 验证确认框内容、图片间距和命令回调。',
   ),
   DemoGoldenCoverage(
     component: 'dropdown_menu',
@@ -218,15 +223,15 @@ const demoGoldenCoverage = <DemoGoldenCoverage>[
   ),
   DemoGoldenCoverage(
     component: 'tab_bar',
-    kind: DemoGoldenCoverageKind.exhaustive,
-    states: ['initial', 'all selections', 'menu opened', 'menu selected'],
-    rationale: '公开选择和双层菜单路径均覆盖。',
+    kind: DemoGoldenCoverageKind.exhaustiveWithFunctionalBoundary,
+    states: ['initial', 'all selections', 'menu opened'],
+    rationale: '保留全部选中态和菜单展开态，Widget Test 验证点击反馈和菜单选择后关闭。',
   ),
   DemoGoldenCoverage(
     component: 'navbar',
-    kind: DemoGoldenCoverageKind.exhaustiveWithEquivalence,
-    states: ['initial', 'search entered', 'action feedback'],
-    rationale: '输入与左右动作反馈均覆盖，共享 Toast 样式不重复截图每个按钮。',
+    kind: DemoGoldenCoverageKind.exhaustiveWithFunctionalBoundary,
+    states: ['initial', 'search entered'],
+    rationale: '整页与输入态覆盖导航栏，Widget Test 验证全部操作的提示文案。',
   ),
   DemoGoldenCoverage(
     component: 'tabs',
@@ -284,15 +289,15 @@ const demoGoldenCoverage = <DemoGoldenCoverage>[
   ),
   DemoGoldenCoverage(
     component: 'message',
-    kind: DemoGoldenCoverageKind.exhaustive,
-    states: ['initial', 'all opened variants', 'action feedback'],
-    rationale: '公开消息和操作反馈逐场景覆盖。',
+    kind: DemoGoldenCoverageKind.exhaustiveWithFunctionalBoundary,
+    states: ['initial', 'distinct layouts and presets'],
+    rationale: '函数调用复用已有消息外观，Widget Test 验证实际消息内容和生命周期。',
   ),
   DemoGoldenCoverage(
     component: 'notice_bar',
-    kind: DemoGoldenCoverageKind.exhaustive,
-    states: ['initial', 'closed', 'entrance action', 'scrolled'],
-    rationale: '关闭、入口和滚动后的稳定状态均覆盖。',
+    kind: DemoGoldenCoverageKind.exhaustiveWithFunctionalBoundary,
+    states: ['initial', 'scrolled'],
+    rationale: '保留公告滚动后的视觉状态，关闭和入口按钮仅显示提示，由 Widget Test 验证。',
   ),
   DemoGoldenCoverage(
     component: 'popup',
@@ -398,8 +403,8 @@ const demoGoldenCoverage = <DemoGoldenCoverage>[
   ),
   DemoGoldenCoverage(
     component: 'swipe_cell',
-    kind: DemoGoldenCoverageKind.exhaustive,
-    states: ['initial', 'all public action layouts opened'],
-    rationale: '每种起始方向和操作内容均保存滑开后的稳定状态。',
+    kind: DemoGoldenCoverageKind.exhaustiveWithFunctionalBoundary,
+    states: ['initial', 'start and end actions', 'multiple actions and icons'],
+    rationale: '双向滑动复用单向操作布局，Widget Test 验证左右滑动后对应操作可点击。',
   ),
 ];
