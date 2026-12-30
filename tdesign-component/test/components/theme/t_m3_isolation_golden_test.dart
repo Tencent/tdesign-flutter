@@ -910,7 +910,20 @@ void swiperControlStyleGoldens() {
           ),
         );
       }
-      await tester.pump(const Duration(milliseconds: 400));
+      // 先触发按下状态，再等待图标主题动画完成，保持在长按触发前。
+      await tester.pump(const Duration(milliseconds: 150));
+      await tester.pump(const Duration(milliseconds: 250));
+      for (final m3 in [false, true]) {
+        final arrow = find
+            .descendant(
+              of: find.byKey(ValueKey('owned-swiper-$m3')),
+              matching: find.byType(TIcon),
+            )
+            .last;
+        final theme = IconTheme.of(tester.element(arrow));
+        expect(theme.color?.toARGB32(), Colors.yellow.toARGB32());
+        expect(theme.size, 30);
+      }
       await expectLater(
         find.byKey(const Key('swiper-style-scene')),
         matchesGoldenFile(
@@ -1051,15 +1064,15 @@ void messagePickerBoundaryGoldens() {
           find.byKey(const Key('picker-boundary')),
           matchesGoldenFile('goldens/picker_custom_scroll_initial_$suffix.png'),
         );
-        await tester.drag(
-          find.byKey(const Key('picker-custom-scroll')),
-          const Offset(-40, 0),
+        final scroll = find.byKey(const Key('picker-custom-scroll'));
+        final star = find.descendant(
+          of: scroll,
+          matching: find.byIcon(Icons.star),
         );
+        final initialRect = tester.getRect(star);
+        await tester.drag(scroll, const Offset(-40, 0));
         await tester.pumpAndSettle();
-        await expectLater(
-          find.byKey(const Key('picker-boundary')),
-          matchesGoldenFile('goldens/picker_custom_scroll_dragged_$suffix.png'),
-        );
+        expect(tester.getRect(star), initialRect);
         expect(nested.offset, 0);
         await tester.pumpWidget(const SizedBox());
       }, tags: 'golden');

@@ -211,9 +211,20 @@ void main() {
   });
 
   test('Demo and component Golden suites have explicit ownership', () {
+    final functionalFiles = {
+      ...sharedExampleTests,
+      for (final component in componentTestManifests) ...component.exampleTests,
+    };
     for (final suite in visualTestSuites) {
       switch (suite.kind) {
         case VisualTestKind.demo:
+          if (suite.testFiles.any(functionalFiles.contains)) {
+            expect(
+              suite.arguments,
+              containsAllInOrder(['--tags', 'golden']),
+              reason: '${suite.name} must not repeat functional tests',
+            );
+          }
           expect(
             suite.workingDirectory,
             'example',
