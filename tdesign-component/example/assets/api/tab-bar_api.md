@@ -57,6 +57,7 @@
 
 | 名称 | 类型 | 默认值 | 说明 | 必传 |
 | --- | --- | --- | --- | --- |
+| expandOnTap | bool | true | 点击未选中的标签项时是否立即展开二级菜单，默认 true。 设为 false 时，首次点击只切换标签并触发 `onSelected`（上次选择的菜单项； 没有则第一项），再次点击当前已选中的标签才会展开二级菜单。 | 否 |
 | items | List&lt;TTabBarMenuItem&gt; | - | 选项list | 是 |
 | onChanged | ValueChanged&lt;String&gt;? | - | 已废弃，此为兼容入口。请使用 `onSelected`；将在 2.0.0 删除。 | 否 |
 | onSelected | ValueChanged&lt;String&gt;? | - | 选择菜单项时同步触发，包含重复选择；不改变主标签值。 自动关闭菜单前通知。 须提供本参数或旧参数 `onChanged`，同时提供时本参数优先。 | 否 |
