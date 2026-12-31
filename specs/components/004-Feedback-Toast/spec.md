@@ -103,3 +103,12 @@ showText / showLoading 的 customWidget 文案槽整个子树接入与各自内�
 ### 后续默认行数计划
 
 计划从 1.2.0 起将图文 Toast 默认最大行数由 1 行调整为 3 行；布局、字号缩放与迁移评审在该 minor 交付前完成。本 patch 默认仍为 1 行，不新增 API。需保持单行的应用可提前显式设置 `maxLines: 1`。
+
+<a id="record-1286-max-width"></a>
+
+## 实例最大宽度（#1286）
+
+- `TToast.showText` / `showIconText` / `showSuccess` / `showWarning` / `showFail` / `showLoading` / `showLoadingWithoutText` 新增可选参数 `double? maxWidth`。
+- 宽度优先级：实例参数 `maxWidth` > `TToastThemeData.maxWidth` > 原有内置回退宽度；不传时行为不变。
+- 已有 `constraints`、位置、行数、时长、遮罩等参数语义保持不变。
+- 验收：实例 `maxWidth` 可覆盖默认与主题配置的宽度，消息内容按新宽度换行且不超出约束。

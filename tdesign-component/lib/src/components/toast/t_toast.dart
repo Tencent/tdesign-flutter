@@ -161,6 +161,9 @@ class TToast {
     /// Toast 文案样式。
     TextStyle? textStyle,
 
+    /// Toast 最大宽度；未设置时读取 [TToastThemeData.maxWidth]。
+    double? maxWidth,
+
     /// 指定实例 ID；不传时共用固定匿名 ID toast_anonymous，后一次展示替换前一次。
     String? toastId,
   }) {
@@ -173,6 +176,7 @@ class TToast {
         customWidget: customWidget,
         config: TToastThemeData(
           backgroundColor: backgroundColor,
+          maxWidth: maxWidth,
           textStyle: textStyle,
         ),
       ),
@@ -226,6 +230,9 @@ class TToast {
     /// 图标颜色。
     Color? iconColor,
 
+    /// Toast 最大宽度；未设置时读取 [TToastThemeData.maxWidth]。
+    double? maxWidth,
+
     /// 指定实例 ID；不传时共用固定匿名 ID toast_anonymous，后一次展示替换前一次。
     String? toastId,
   }) {
@@ -238,6 +245,7 @@ class TToast {
         maxLines: maxLines,
         config: TToastThemeData(
           backgroundColor: backgroundColor,
+          maxWidth: maxWidth,
           textStyle: textStyle,
           iconSize: iconSize,
           iconColor: iconColor,
@@ -290,6 +298,9 @@ class TToast {
     /// 图标颜色。
     Color? iconColor,
 
+    /// Toast 最大宽度；未设置时读取 [TToastThemeData.maxWidth]。
+    double? maxWidth,
+
     /// 指定实例 ID；不传时共用固定匿名 ID toast_anonymous，后一次展示替换前一次。
     String? toastId,
   }) {
@@ -303,6 +314,7 @@ class TToast {
       placement: placement,
       backgroundColor: backgroundColor,
       maxLines: maxLines,
+      maxWidth: maxWidth,
       textStyle: textStyle,
       iconSize: iconSize,
       iconColor: iconColor,
@@ -348,6 +360,9 @@ class TToast {
     /// 图标颜色。
     Color? iconColor,
 
+    /// Toast 最大宽度；未设置时读取 [TToastThemeData.maxWidth]。
+    double? maxWidth,
+
     /// 指定实例 ID；不传时共用固定匿名 ID toast_anonymous，后一次展示替换前一次。
     String? toastId,
   }) {
@@ -361,6 +376,7 @@ class TToast {
       placement: placement,
       backgroundColor: backgroundColor,
       maxLines: maxLines,
+      maxWidth: maxWidth,
       textStyle: textStyle,
       iconSize: iconSize,
       iconColor: iconColor,
@@ -406,6 +422,9 @@ class TToast {
     /// 图标颜色。
     Color? iconColor,
 
+    /// Toast 最大宽度；未设置时读取 [TToastThemeData.maxWidth]。
+    double? maxWidth,
+
     /// 指定实例 ID；不传时共用固定匿名 ID toast_anonymous，后一次展示替换前一次。
     String? toastId,
   }) {
@@ -419,6 +438,7 @@ class TToast {
       placement: placement,
       backgroundColor: backgroundColor,
       maxLines: maxLines,
+      maxWidth: maxWidth,
       textStyle: textStyle,
       iconSize: iconSize,
       iconColor: iconColor,
@@ -464,6 +484,9 @@ class TToast {
     /// 加载图标颜色。
     Color? iconColor,
 
+    /// Toast 最大宽度；未设置时读取 [TToastThemeData.maxWidth]。
+    double? maxWidth,
+
     /// 指定实例 ID；不传时共用固定匿名 ID toast_anonymous，后一次展示替换前一次。
     String? toastId,
   }) {
@@ -474,6 +497,7 @@ class TToast {
         customWidget: customWidget,
         config: TToastThemeData(
           backgroundColor: backgroundColor,
+          maxWidth: maxWidth,
           textStyle: textStyle,
           iconSize: iconSize,
           iconColor: iconColor,
@@ -514,6 +538,9 @@ class TToast {
     /// 加载图标颜色。
     Color? iconColor,
 
+    /// Toast 最大宽度；未设置时读取 [TToastThemeData.maxWidth]。
+    double? maxWidth,
+
     /// 指定实例 ID；不传时共用固定匿名 ID toast_anonymous，后一次展示替换前一次。
     String? toastId,
   }) {
@@ -522,6 +549,7 @@ class TToast {
       _TToastLoadingWithoutText(
         config: TToastThemeData(
           backgroundColor: backgroundColor,
+          maxWidth: maxWidth,
           iconSize: iconSize,
           iconColor: iconColor,
         ),
