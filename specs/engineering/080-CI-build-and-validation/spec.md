@@ -2,9 +2,9 @@
 
 ## 鸿蒙示例调试包（#1277）
 
-GitHub CI 在 Linux x64 上复用 Demo 资源任务，使用固定版本的 HarmonyOS CLI 和 CPF Flutter OH 构建示例。工程声明编译 SDK `26.0.0`，HAP 目标为 `6.1.1(24)`。工作流上传一个 ARM64 Debug HAP。调试包使用无签名构建配置，发布签名由独立流程处理。
+GitHub CI 在 macOS ARM64 上复用 Demo 资源，使用 HarmonyOS CLI `26.0.0.821` 和 OH-Flutter `3.47.9-ohos-1.0.0` 构建示例。编译与目标 SDK 为 `26.0.0`，最低兼容版本采用 `@ohos/flutter_ohos` 要求的 `6.1.1(24)`。工作流上传一个 ARM64 Debug HAP。调试包使用无签名构建配置，发布签名由独立流程处理。
 
-验收要求是鸿蒙任务成功，且从 GitHub Actions 下载的归档包含一个完整的 ARM64 Debug HAP，包内清单的目标 API 为 24。
+验收要求是鸿蒙任务成功，且从 GitHub Actions 下载的归档包含一个完整的 ARM64 Debug HAP，包内 `pack.info` 的最低兼容 API 为 24，目标 API 为 26。
 
 PR 的 PREVIEW_BUILD 在资源准备后并行构建 Web、APK 和 HAP；develop push 的 CI / Validate 复用 HAP workflow。PREVIEW_PUBLISH 仅接收 PREVIEW_BUILD 的成功完成事件，读取同一次运行的元数据与三项产物，部署并校验 Web 后更新评论。Web 下载失败时由 download-artifact 中止发布，不额外查询其存在性。发布器从默认分支执行，不执行产物中的脚本。
 
@@ -16,7 +16,7 @@ PR 的相同 SDK APK 重复构建，平台矩阵反复生成资源，网站与 A
 
 ## 最终方案
 
-- 在 Flutter 3.32.0 集中生成 API、示例片段和构建信息，以工作流内 Artifact 传给各平台；不同 SDK 不共享依赖与编译目录。
+- 在 Flutter 3.47.0 集中生成 API、示例片段和构建信息，以工作流内 Artifact 传给各平台；不同 SDK 不共享依赖与编译目录。
 - PR 的最低版本 APK 同时用于兼容验证和下载，latest APK 仍由 test-build 验证；develop push 保留双版本 APK。Web 和 APK 在资源准备后并行。
 - APK 只执行普通 flutter build apk --release，保留 Flutter 默认依赖解析和原生插件准备，不增加独立 pub get、--no-pub 或双版本锁文件分支。
 - Gradle 保持 8.14，仅将 all 分发改成 bin；增加 Gradle 缓存并使用现有 JDK 17，NDK 跟随 SDK。Android 工程除此两处以外维持基线。
@@ -39,7 +39,7 @@ PR 的相同 SDK APK 重复构建，平台矩阵反复生成资源，网站与 A
 
 ## 功能回归任务并行拆分（本地后续优化）
 
-将双版本串行 test job 分为组件覆盖率、示例功能、工具与契约检查三类独立任务；测试类型与 Flutter 3.32.0/latest 组成独立 runner，组件再按下节分组，使用各自 checkout。所有原有测试命令、排除标签及逐组件覆盖率检查不变，不合并覆盖率文件，不拆分组件清单。保留原 test 检查名称作为汇总门禁，只有全部功能测试分支 success 才通过；失败、取消或跳过不得被汇总为通过。功能回归的完成时间由最长分支决定，不减少测试内容。
+将双版本串行 test job 分为组件覆盖率、示例功能、工具与契约检查三类独立任务；测试类型与 Flutter 3.47.0/latest 组成独立 runner，组件再按下节分组，使用各自 checkout。所有原有测试命令、排除标签及逐组件覆盖率检查不变，不合并覆盖率文件，不拆分组件清单。保留原 test 检查名称作为汇总门禁，只有全部功能测试分支 success 才通过；失败、取消或跳过不得被汇总为通过。功能回归的完成时间由最长分支决定，不减少测试内容。
 
 先在独立本地副本完成双版本验证，不升级工具链；后续按用户授权提交到 PR #1179，再测量远端并行耗时。
 
@@ -47,7 +47,7 @@ PR 的相同 SDK APK 重复构建，平台矩阵反复生成资源，网站与 A
 
 组件回归与 Golden 使用同一个固定函数：组件名 UTF-16 字符编码之和取模 2，再加 1，得到组号 1/2。组件名不变则归属不变，新增、移除其他组件或清单排序变化都不影响其组号。只维护现有 component_test_manifest.dart，不新增组件分组字段或耗时数据表。组内保留原清单顺序；不保证两组耗时均衡。
 
-组件与 Golden 入口增加 --shard=1/2，无参数保持完整执行。逐组件测试、独立覆盖率 >=95%、Golden 固定 Flutter 3.32.0 Linux 和精确比较不变。Golden 必须先全局按原 executionKey 去重，再按首个声明的组件归属分组；跨组不能重复执行共享套件。同一组件的非共享视觉套件保持在同一组。失败退出码及 CLI 参数校验保留。
+组件与 Golden 入口增加 --shard=1/2，无参数保持完整执行。逐组件测试、独立覆盖率 >=95%、Golden 固定 Flutter 3.47.0 Linux 和精确比较不变。Golden 必须先全局按原 executionKey 去重，再按首个声明的组件归属分组；跨组不能重复执行共享套件。同一组件的非共享视觉套件保持在同一组。失败退出码及 CLI 参数校验保留。
 
 CI 组件分支为两个 SDK 各两组；示例和工具不重复分组。Golden 两组独立 runner、独立 failure artifact；保留原视觉检查名称作为汇总门禁，任一失败/取消/跳过不能通过。原功能汇总门禁继续等待全部功能分支。先在独立本地副本完成验证；后续按用户授权推送到 PR #1179 并核实远端结果与耗时。不更新 Golden 基线、不升级工具链。
 

@@ -160,3 +160,5 @@ PR 拆分、重放、分支切换与重复推送记录已移除。影响最终�
 构建输入对应 Git tree `f0cbd80d9e3c1ed373d73efccbb44dd1df4f5409`。在 macOS ARM64 使用 OH-Flutter `3.47.9-ohos-1.0.0`（提交 `e5f752df3e25ec897da3c98a74bcced7c21b0bd3`）及 HarmonyOS API 26，重新从校验过的官方归档生成 Material 1.14.0 和 Cupertino 1.1.8 的应用本地覆盖。运行 `flutter build hap --no-pub --debug --no-codesign --target-platform ohos-arm64`，生成未签名 HAP，归档校验通过。
 
 `image_picker`、`shared_preferences` 和 `url_launcher` 的根依赖和 OHOS 实现与迁移前 HAP 使用相同的版本和 Git 提交，三个实现均出现在生成的插件注册文件中。HAP SHA-256 为 `291b05b7a5baf01e0b4dad6335b8d00d7e393cfee5647f349db60748347b7102`。本记录覆盖依赖解析、编译和打包，设备安装与插件业务操作另行验收。
+
+在 #1291 的 `83e1e1d` 本地修订上复核最低 API，使用相同的 OH-Flutter 稳定版、JDK 21 和 HarmonyOS CLI `26.0.0.821`。固定编译及目标 API 26，按上述命令构建。最低 API 12 在 `MergeProfile` 失败（00306004，`@ohos/flutter_ohos` 要求至少 24）。改为 `6.1.1(24)` 后生成未签名 ARM64 Debug HAP，`unzip -t` 通过，包内 `pack.info` 确认 `compatible=24`、`target=26`，三个插件均已注册。本次未在设备上运行。

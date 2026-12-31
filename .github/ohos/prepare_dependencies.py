@@ -17,14 +17,18 @@ PACKAGES = {
 }
 
 
-def prepare_package(cache, name, version, checksum, archive_directory):
+def package_path(cache, name, version):
     patch = HERE / f"{name}-{version}.patch"
     patch_id = hashlib.sha256(patch.read_bytes()).hexdigest()[:12]
-    destination = cache / f"{name}-{version}-{patch_id}"
-    if destination.is_dir():
-        return destination
+    return cache / f"{name}-{version}-{patch_id}"
 
-    with TemporaryDirectory(dir=cache) as temp:
+
+def prepare_package(destination, name, version, checksum, archive_directory):
+    patch = HERE / f"{name}-{version}.patch"
+    if destination.is_dir():
+        return
+
+    with TemporaryDirectory(dir=destination.parent) as temp:
         temp = Path(temp)
         print(f"Preparing {name} {version}", flush=True)
         archive_name = f"{name}-{version}.tar.gz"
@@ -55,7 +59,6 @@ def prepare_package(cache, name, version, checksum, archive_directory):
             check=True,
         )
         package.rename(destination)
-    return destination
 
 
 def main():
@@ -70,32 +73,57 @@ def main():
     overrides = app / "pubspec_overrides.yaml"
     if not (app / "pubspec.yaml").is_file():
         parser.error(f"No pubspec.yaml in {app}")
-    if overrides.is_file() and args.template is None:
-        if not overrides.read_text().startswith(GENERATED):
-            parser.error("Pass the existing overrides file using --template to preserve it")
-        if re.search(r"^  (?!material_ui:|cupertino_ui:)[\w-]+:", overrides.read_text(), re.M):
-            parser.error("Pass --template again to preserve the app's additional overrides")
+    if overrides.is_symlink():
+        parser.error("Refusing to replace a symlinked pubspec_overrides.yaml")
+    if args.template and args.template.resolve() == overrides:
+        parser.error("Back up pubspec_overrides.yaml and use the backup as --template")
 
-    template = args.template.read_text() if args.template else "dependency_overrides:\n"
-    headers = list(re.finditer(r"^dependency_overrides:[ \t]*$", template, re.M))
+    original = overrides.read_bytes() if overrides.exists() else None
+    backup = args.template.read_bytes() if args.template else None
+    template = backup.decode("utf-8").replace("\r\n", "\n") if backup is not None else "dependency_overrides:\n"
+    headers = list(re.finditer(r"^dependency_overrides:[ \t]*(?:#.*)?$", template, re.M))
     if len(headers) != 1:
         parser.error("The template must contain one block-style dependency_overrides mapping")
-    if re.search(r"^\s+(material_ui|cupertino_ui):", template, re.M):
+    offset = headers[0].end()
+    indent = "  "
+    for line in template[offset:].splitlines():
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        if not line.startswith(" "):
+            break
+        key = re.match(r"""^( +)(["']?)([\w-]+)\2\s*:""", line)
+        if not key:
+            parser.error("Use simple block-style dependency overrides")
+        indent = key[1]
+        break
+    if re.search(r"""^[ \t]+["']?(material_ui|cupertino_ui)["']?\s*:""", template, re.M):
         parser.error("Remove existing material_ui and cupertino_ui overrides from the template")
 
     cache = app / ".dart_tool" / "tdesign_ohos"
-    cache.mkdir(parents=True, exist_ok=True)
     packages = {
-        name: prepare_package(cache, name, version, checksum, args.archive_directory)
-        for name, (version, checksum) in PACKAGES.items()
+        name: package_path(cache, name, version)
+        for name, (version, _) in PACKAGES.items()
     }
     paths = "".join(
-        f"  {name}:\n    path: {path.relative_to(app).as_posix()}\n"
+        f"{indent}{name}:\n{indent}  path: {path.relative_to(app).as_posix()}\n"
         for name, path in packages.items()
     )
-    offset = headers[0].end()
     content = template[:offset] + "\n" + paths.rstrip("\n") + template[offset:]
-    overrides.write_text(GENERATED + content.rstrip() + "\n")
+    output = (GENERATED + content.rstrip("\n") + "\n").encode("utf-8")
+    # A generated header alone does not prove the file is still ours.
+    if original is not None and original not in (output, backup):
+        parser.error("Existing overrides differ. Back up the file and pass that copy as --template")
+    cache.mkdir(parents=True, exist_ok=True)
+    for name, (version, checksum) in PACKAGES.items():
+        prepare_package(packages[name], name, version, checksum, args.archive_directory)
+
+    if overrides.is_symlink() or (overrides.read_bytes() if overrides.exists() else None) != original:
+        parser.error("Overrides changed while preparing packages. Retry with the current file")
+    if original != output:
+        with TemporaryDirectory(dir=app) as temp:
+            pending = Path(temp) / overrides.name
+            pending.write_bytes(output)
+            pending.replace(overrides)
     print(f"Prepared {overrides}")
 
 
