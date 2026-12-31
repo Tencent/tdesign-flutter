@@ -78,7 +78,7 @@ class _CounterPageState extends State<CounterPage> {
 ```
 <!-- documentation-example:quick-start:end -->
 
-如果应用已有 `MaterialApp` 和页面，只复制按钮及其业务状态即可。`onPressed: null` 会禁用按钮；需要操作的按钮必须传入回调。
+如果应用已使用 `material_ui` 的 `MaterialApp` 和 `Scaffold`，可以直接复制按钮及其业务状态。使用 SDK 内置 Material 的应用请先[迁移应用入口和本地化委托](./migration-1.2.0.md#material-host)。`onPressed: null` 会禁用按钮；需要操作的按钮必须传入回调。
 
 <span id="自定义主题" aria-hidden="true"></span>
 

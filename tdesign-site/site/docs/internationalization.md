@@ -10,7 +10,7 @@ TDesign Flutter 通过 `TResourceDelegate` 提供组件内部文案，通过 `se
 
 ## 1. 生成应用本地化资源
 
-以下示例要求 Flutter ≥ 3.32.0。请在应用中创建以下文件：
+以下示例要求 Flutter ≥ 3.47.0、Dart ≥ 3.13.0 且 < 4.0.0。请在应用中创建以下文件：
 
 ```text
 lib/

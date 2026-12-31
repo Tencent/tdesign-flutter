@@ -1,12 +1,12 @@
 ---
 title: 常见问题
-description: TDesign Flutter 1.0 的接入、主题、状态管理和资源使用问题。
+description: TDesign Flutter 1.2.0 的接入、主题、状态管理和资源使用问题。
 spline: explain
 ---
 
 ## 使用哪个版本和 Flutter SDK？
 
-新项目可使用 `tdesign_flutter: ^1.1.0`。已有项目应根据依赖约束和锁文件确认实际版本。要求 Flutter ≥3.32.0、Dart ≥3.8.0。Android/iOS最低系统版本还取决于实际解析的Flutter和平台插件，应在目标宿主构建验证。完整步骤见[快速开始](./getting-started.md)。
+TDesign Flutter 1.2.0 要求 Flutter ≥ 3.47.0、Dart ≥ 3.13.0 且 < 4.0.0。新项目可使用 `tdesign_flutter: ^1.2.0`。使用 Material 的应用还需直接声明和导入 `material_ui`，详见[快速开始](./getting-started.md)。已有项目请按 [1.2.0 迁移指南](./migration-1.2.0.md) 检查应用入口、依赖约束和锁文件。Android 和 iOS 的最低系统版本取决于实际解析的 Flutter 和平台插件，请在目标宿主中验证。
 
 ## 从0.2.7升级，只替换TD前缀是否足够？
 

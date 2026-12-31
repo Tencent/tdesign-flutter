@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoThemeData;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -51,10 +52,20 @@ class App extends StatelessWidget {
             title: '深色模式切换测试',
 
             /// 默认浅色模式
-            theme: TThemeBuilder.light(themeData),
+            theme: TThemeBuilder.light(themeData).copyWith(
+              cupertinoOverrideTheme: const CupertinoThemeData().copyWith(
+                barBackgroundColor:
+                    themeData.bgColorContainer.withValues(alpha: 0.5),
+              ),
+            ),
 
             /// 深色模式
-            darkTheme: TThemeBuilder.dark(themeData),
+            darkTheme: TThemeBuilder.dark(themeData).copyWith(
+              cupertinoOverrideTheme: const CupertinoThemeData().copyWith(
+                barBackgroundColor:
+                    themeData.dark?.grayColor13.withValues(alpha: 0.5),
+              ),
+            ),
             themeMode: themeModeProvider.themeMode,
             localizationsDelegates: const [
               AppLocalizations.delegate,

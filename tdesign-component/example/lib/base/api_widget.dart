@@ -47,6 +47,7 @@ class _ApiWidgetState extends State<ApiWidget> {
         if (snapshot.connectionState == ConnectionState.done) {
           return Container(
             margin: const EdgeInsets.only(bottom: 64),
+            // Remove when flutter_markdown uses the independent Material library.
             child: MaterialUiCompatibilityBridge(
               child: Markdown(
                 padding: EdgeInsets.zero,

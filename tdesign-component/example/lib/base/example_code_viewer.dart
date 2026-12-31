@@ -111,6 +111,7 @@ class ExampleCodeViewer {
           height: height,
           child: code.trim().isEmpty
               ? const Center(child: TText('暂无演示代码'))
+              // Remove when flutter_markdown uses the independent Material library.
               : MaterialUiCompatibilityBridge(
                   child: Markdown(
                     padding: const EdgeInsets.all(16),
