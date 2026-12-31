@@ -388,6 +388,98 @@ void main() {
       expect(controller.index, 1);
     });
 
+    testWidgets('父组件频繁重建时仍按 interval 切换', (tester) async {
+      final controller = TSwiperController();
+      addTearDown(controller.dispose);
+      late StateSetter update;
+      await tester.pumpWidget(
+        app(
+          StatefulBuilder(
+            builder: (context, setState) {
+              update = setState;
+              return TSwiper(
+                controller: controller,
+                autoplay: true,
+                autoplayInterval: const Duration(seconds: 3),
+                pagination: TSwiperPaginationVariant.none,
+                children: pages,
+              );
+            },
+          ),
+        ),
+      );
+
+      for (var second = 0; second < 2; second++) {
+        await tester.pump(const Duration(seconds: 1));
+        update(() {});
+        await tester.pump();
+      }
+      expect(controller.index, 0);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(controller.index, 1);
+    });
+
+    testWidgets('主题频繁重建时仍按 interval 切换', (tester) async {
+      final controller = TSwiperController();
+      addTearDown(controller.dispose);
+      Future<void> pumpApp() => tester.pumpWidget(
+        app(
+          TSwiper(
+            controller: controller,
+            autoplay: true,
+            autoplayInterval: const Duration(seconds: 3),
+            pagination: TSwiperPaginationVariant.none,
+            children: pages,
+          ),
+        ),
+      );
+
+      await pumpApp();
+      for (var second = 0; second < 2; second++) {
+        await tester.pump(const Duration(seconds: 1));
+        await pumpApp();
+      }
+      expect(controller.index, 0);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(controller.index, 1);
+    });
+
+    testWidgets('更新 interval 后按新间隔重新等待', (tester) async {
+      final controller = TSwiperController();
+      addTearDown(controller.dispose);
+      var interval = const Duration(seconds: 1);
+      late StateSetter update;
+      await tester.pumpWidget(
+        app(
+          StatefulBuilder(
+            builder: (context, setState) {
+              update = setState;
+              return TSwiper(
+                controller: controller,
+                autoplay: true,
+                autoplayInterval: interval,
+                pagination: TSwiperPaginationVariant.none,
+                children: pages,
+              );
+            },
+          ),
+        ),
+      );
+
+      await tester.pump(const Duration(milliseconds: 500));
+      update(() => interval = const Duration(seconds: 3));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 2));
+      expect(controller.index, 0);
+      update(() {});
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(controller.index, 1);
+    });
+
     testWidgets('TickerMode 关闭和应用非 resumed 时暂停', (tester) async {
       final controller = TSwiperController();
       addTearDown(controller.dispose);

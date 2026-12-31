@@ -26,7 +26,7 @@
 
 1. `animationDuration` 必须大于零，默认保持 `kThemeAnimationDuration`，不改变既有调用的默认行为。
 2. `TSwiperController.animateTo/next/previous` 未传 `duration` 时使用所附 Swiper 的 `animationDuration`；显式传值覆盖组件配置。
-3. 自动播放和内置 controls 使用组件的 `animationDuration` 与 `animationCurve`，每次页面稳定后重新等待完整 `autoplayInterval`。
+3. 自动播放和内置 controls 使用组件的 `animationDuration` 与 `animationCurve`，每次页面稳定后重新等待完整 `autoplayInterval`；父组件或主题更新时，若自动播放配置未变且页面控制器未重建，则不重新计时。
 4. 用户拖拽、应用非 resumed、TickerMode 关闭和动画进行中均暂停自动播放。
 5. Swiper 内容默认按 TDesign 大圆角裁剪；外置分页不被内容裁剪。
 6. 默认覆盖式 dots/dots-bar 使用反色前景；卡片 Demo 显式使用品牌色导航。
