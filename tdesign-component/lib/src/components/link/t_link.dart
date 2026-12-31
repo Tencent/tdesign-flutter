@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../theme/t_internal_material.dart';
 import '../text/t_text_resolve.dart';

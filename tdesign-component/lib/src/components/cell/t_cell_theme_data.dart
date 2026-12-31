@@ -1,6 +1,6 @@
 import 'dart:ui' show lerpDouble;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:meta/meta.dart';
 
 import '../../theme/t_token_double_lerp.dart';
@@ -241,9 +241,8 @@ class TCellThemeData extends ThemeExtension<TCellThemeData> {
 class _InterpolatedTCellThemeData extends TCellThemeData {
   _InterpolatedTCellThemeData(
     TCellThemeData data, {
-    TokenValueLerp<BorderRadius>? cardBorderRadiusTransition,
-  }) : _cardBorderRadiusTransition = cardBorderRadiusTransition,
-       super(
+    this._cardBorderRadiusTransition,
+  }) : super(
          titleStyle: data.titleStyle,
          requiredStyle: data.requiredStyle,
          subtitleStyle: data.subtitleStyle,

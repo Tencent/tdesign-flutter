@@ -18,10 +18,9 @@ class TPopupHandle {
     required this.themeContext,
     this.navigatorContext,
     this.useRootNavigator = false,
-    bool reusable = true,
-    Color Function(BuildContext)? verticalSafeAreaColor,
-  }) : _reusable = reusable,
-       _verticalSafeAreaColor = verticalSafeAreaColor;
+    this._reusable = true,
+    this._verticalSafeAreaColor,
+  });
 
   /// [TPopup.show] 合并显式配置与 [TPopupThemeData] 后的配置；重新 [open] 不重新解析已合并的主题值，并按 [TPopupOptions.placement] 裁剪无效字段。
   final TPopupOptions options;

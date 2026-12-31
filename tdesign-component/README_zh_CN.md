@@ -49,17 +49,18 @@
 
 从 0.2.7 升级时，请先阅读 [1.0 迁移指南](https://tdesign.tencent.com/flutter/migration-1-0)。1.0 包含不兼容的接口与默认行为变化，不能只替换组件前缀。
 
-要求 Flutter ≥ 3.32.0、Dart ≥ 3.8.0。
+要求 Flutter ≥ 3.47.0、Dart ≥ 3.13.0。
 
-在 `pubspec.yaml` 中添加 `tdesign_flutter: ^1.1.0`，运行 `flutter pub get`。完整接入步骤见[快速开始](https://tdesign.tencent.com/flutter/getting-started)。
+运行 `flutter pub add tdesign_flutter material_ui`。完整接入步骤见[快速开始](https://tdesign.tencent.com/flutter/getting-started)。
 
 ### 最小导入
 
 ```dart
+import 'package:material_ui/material_ui.dart';
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 ```
 
-TD 入口导出 Flutter Material 组件，可通过同一个入口使用 `MaterialApp`、`Scaffold`、`Text` 和 TDesign 组件。
+从 1.2.0 起，使用 Material 的应用需直接导入 `material_ui`。旧项目请参阅 [1.2.0 迁移指南](https://tdesign.tencent.com/flutter/migration-1.2.0)。
 
 ### 最小使用
 

@@ -1,6 +1,6 @@
 import 'dart:ui' show lerpDouble;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:meta/meta.dart';
 
 import '../../theme/basic.dart' show Font;
@@ -366,22 +366,15 @@ class _InterpolatedTagThemeData extends TTagThemeData {
     super.overflow,
     super.maxLines,
     super.fixedWidth,
-    _TagColorLerp? dangerTransition,
-    _TagColorLerp? successTransition,
-    _TagColorLerp? successLightTransition,
-    _TagDoubleLerp? squareBorderRadiusTransition,
-    _TagColorLerp? textColorTransition,
-    _TagColorLerp? backgroundColorTransition,
-    _TagPaddingLerp? paddingTransition,
+    this._dangerTransition,
+    this._successTransition,
+    this._successLightTransition,
+    this._squareBorderRadiusTransition,
+    this._textColorTransition,
+    this._backgroundColorTransition,
+    this._paddingTransition,
     Map<TTagSize, _TagPaddingLerp?> sizePaddingTransitions = const {},
-  }) : _dangerTransition = dangerTransition,
-       _successTransition = successTransition,
-       _successLightTransition = successLightTransition,
-       _squareBorderRadiusTransition = squareBorderRadiusTransition,
-       _textColorTransition = textColorTransition,
-       _backgroundColorTransition = backgroundColorTransition,
-       _paddingTransition = paddingTransition,
-       _sizePaddingLerps = sizePaddingTransitions;
+  }) : _sizePaddingLerps = sizePaddingTransitions;
 
   final _TagColorLerp? _dangerTransition;
   final _TagColorLerp? _successTransition;

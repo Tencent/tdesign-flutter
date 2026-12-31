@@ -31,6 +31,7 @@ void main() {
 
   Future<ProcessResult> analyze(String body) {
     source.writeAsStringSync(
+      "import 'package:flutter/widgets.dart';\n"
       "import 'package:tdesign_flutter/tdesign_flutter.dart';\n$body",
     );
     return Process.run(_dartExecutable(), [

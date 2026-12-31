@@ -3,9 +3,9 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tdesign_flutter_icons/tdesign_flutter_icons.dart';
 
 import '../../theme/t_colors.dart';
@@ -139,8 +139,8 @@ class TDropdownMenuTriggerState {
 class TDropdownMenuPanelController {
   const TDropdownMenuPanelController._({
     required this.index,
-    required Future<void> Function(TDropdownMenuCloseReason reason) close,
-  }) : _close = close;
+    required this._close,
+  });
 
   /// 当前面板所属筛选项的下标。
   final int index;
@@ -1470,8 +1470,8 @@ class _DropdownTransformTarget extends CompositedTransformTarget {
 class _DropdownRenderLeaderLayer extends RenderLeaderLayer {
   _DropdownRenderLeaderLayer({
     required super.link,
-    required bool trackTransforms,
-  }) : _trackTransforms = trackTransforms;
+    required this._trackTransforms,
+  });
 
   bool _trackTransforms;
   bool get trackTransforms => _trackTransforms;

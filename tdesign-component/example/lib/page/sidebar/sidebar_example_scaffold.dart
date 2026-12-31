@@ -1,3 +1,4 @@
+import 'package:material_ui/material_ui.dart';
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 
 /// Standalone shell for the full-screen SideBar auxiliary examples.

@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: flutter-actions/setup-flutter@v4
         with:
-          version: 3.32.0
+          version: 3.47.0
           channel: stable
           cache: true
           cache-sdk: true

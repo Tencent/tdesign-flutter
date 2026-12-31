@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'sticky_header_layout_builder.dart';
 import 'sticky_header_widget.dart';
@@ -14,14 +14,11 @@ class RenderSliverStickyHeader extends RenderSliver with RenderSliverHelpers {
   RenderSliverStickyHeader({
     RenderObject? header,
     RenderSliver? child,
-    bool overlapsContent = false,
-    bool sticky = true,
-    double pinnedOffset = 0.0,
-    StickyHeaderController? controller,
-  })  : _overlapsContent = overlapsContent,
-        _sticky = sticky,
-        _pinnedOffset = pinnedOffset,
-        _controller = controller {
+    this._overlapsContent = false,
+    this._sticky = true,
+    this._pinnedOffset = 0.0,
+    this._controller,
+  }) {
     this.header = header as RenderBox?;
     this.child = child;
   }

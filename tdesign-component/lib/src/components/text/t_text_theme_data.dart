@@ -1,6 +1,6 @@
 import 'dart:ui' as ui show TextHeightBehavior;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// TText 子树的通用默认值，不是强制覆盖所有文字的最终样式。
 ///

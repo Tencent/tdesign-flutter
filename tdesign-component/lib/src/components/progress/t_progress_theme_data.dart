@@ -1,6 +1,6 @@
 import 'dart:ui' show lerpDouble;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:meta/meta.dart';
 
 import 't_progress_defaults.dart';
@@ -290,18 +290,13 @@ class _InterpolatedProgressThemeData extends TProgressThemeData {
     super.indeterminateAnimationDuration,
     super.indeterminateLinearSegmentFraction,
     super.indeterminateCircularValue,
-    _ProgressColorLerp? circleInnerBgTransition,
-    _ProgressColorLerp? colorTransition,
-    _ProgressColorLerp? backgroundColorTransition,
-    _ProgressDoubleLerp? strokeWidthTransition,
-    _ProgressDoubleLerp? circleSizeTransition,
-    _ProgressBorderRadiusLerp? linearBorderRadiusTransition,
-  }) : _circleInnerBgTransition = circleInnerBgTransition,
-       _colorTransition = colorTransition,
-       _backgroundColorTransition = backgroundColorTransition,
-       _strokeWidthTransition = strokeWidthTransition,
-       _circleSizeTransition = circleSizeTransition,
-       _linearBorderRadiusTransition = linearBorderRadiusTransition;
+    this._circleInnerBgTransition,
+    this._colorTransition,
+    this._backgroundColorTransition,
+    this._strokeWidthTransition,
+    this._circleSizeTransition,
+    this._linearBorderRadiusTransition,
+  });
 
   final _ProgressColorLerp? _circleInnerBgTransition;
   final _ProgressColorLerp? _colorTransition;

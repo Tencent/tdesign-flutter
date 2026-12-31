@@ -21,8 +21,6 @@ linter:
     - always_put_control_body_on_new_line
     # 可变类不要重载 == 和 hashCode
     - avoid_equals_and_hash_code_on_mutable_classes
-    # 重载 == 时不必判空
-    - avoid_null_checks_in_equality_operators
     # 不要返回 this 来实现链式调用
     - avoid_returning_this
     # 避免单独使用 setter 而没有 getter

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 
 /// 覆盖 [TResourceDelegate] 默认实现的全部 getter（含 @override 行）。

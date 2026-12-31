@@ -10,7 +10,7 @@ TDesign Flutter 通过 `TResourceDelegate` 提供组件内部文案，通过 `se
 
 ## 1. 生成应用本地化资源
 
-以下示例要求 Flutter ≥ 3.32.0。请在应用中创建以下文件：
+以下示例要求 Flutter ≥ 3.47.0、Dart ≥ 3.13.0 且 < 4.0.0。请在应用中创建以下文件：
 
 ```text
 lib/
@@ -30,7 +30,8 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: any
-  tdesign_flutter: ^1.1.0
+  material_ui: ^1.14.0
+  tdesign_flutter: ^1.2.0
 
 flutter:
   generate: true
@@ -192,9 +193,10 @@ synthetic-package: false
 
 ## 2. 实现资源代理
 
-将以下代码保存为 `lib/base/intl_resource_delegate.dart`，并在文件顶部加入两个导入：
+将以下代码保存为 `lib/base/intl_resource_delegate.dart`，并在文件顶部加入以下导入：
 
 ```dart
+import 'package:material_ui/material_ui.dart';
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 import '../l10n/app_localizations.dart';
 ```
@@ -406,6 +408,7 @@ class IntlResourceDelegate extends TResourceDelegate {
 在 `lib/main.dart` 导入：
 
 ```dart
+import 'package:material_ui/material_ui.dart';
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 import 'base/intl_resource_delegate.dart';
 import 'l10n/app_localizations.dart';
@@ -423,7 +426,10 @@ Widget documentationLocalizedApp(Locale locale, Widget home) {
   return MaterialApp(
     locale: locale,
     supportedLocales: AppLocalizations.supportedLocales,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: const [
+      AppLocalizations.delegate,
+      ...GlobalMaterialLocalizations.delegates,
+    ],
     home: home,
   );
 }

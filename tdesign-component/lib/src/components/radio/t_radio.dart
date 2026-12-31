@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tdesign_flutter_icons/tdesign_flutter_icons.dart' show TIcons;
 
 import '../../theme/t_colors.dart';
@@ -540,15 +540,23 @@ class TRadioGroup<T> extends StatelessWidget {
          'showDivider can only be enabled for TRadioVariant.block.',
        ),
        child = const SizedBox.shrink(),
+       // API 文档生成器需要显式的公开参数名和类型，不能从 this._field 推断。
+       // ignore: prefer_initializing_formals
        _options = options,
+       // ignore: prefer_initializing_formals
        _direction = direction,
        _columns = columns,
        _variant = variant,
        _showDivider = showDivider,
+       // ignore: prefer_initializing_formals
        _contentDirection = contentDirection,
+       // ignore: prefer_initializing_formals
        _size = size,
+       // ignore: prefer_initializing_formals
        _iconType = iconType,
+       // ignore: prefer_initializing_formals
        _titleMaxLines = titleMaxLines,
+       // ignore: prefer_initializing_formals
        _subTitleMaxLines = subTitleMaxLines;
 
   /// 受控选中值。

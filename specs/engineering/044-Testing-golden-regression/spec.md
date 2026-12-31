@@ -23,7 +23,7 @@ Golden 覆盖和执行归属分散会使图片存在却未被 CI 运行，重复
 2. 真实操作后出现且能稳定停留的视觉状态必须通过真实手势触发，并分别保存 light/dark Golden。
 3. 瞬时动画只在其视觉本身属于组件契约时保存；测试先创建并保持手势或精确 `pump` 到指定时点，不使用 `pumpAndSettle` 跳过动画。
 4. 无限动画、平台纹理、系统输入法或仅回调结果由功能测试负责，并在覆盖矩阵说明不截图原因。
-5. Golden 更新只在 Linux Flutter 3.32.0 环境进行，更新后使用相同命令无更新参数复跑。
+5. Golden 更新只在 Linux Flutter 3.47.0 环境进行，更新后使用相同命令无更新参数复跑。
 6. 新增的视觉测试必须登记到对应组件的 `visualTests`，功能断言仍由双版本 example regression 执行。
 7. 所有 Golden 使用 Flutter 默认精确比较器，禁止像素比例容差；空格、标点、字形、位置或颜色造成的任意像素变化都必须使测试失败。
 8. 每个公开 API 组件必须拥有 `VisualTestKind.demo` 类型的视觉套件，且组件目录至少包含同名状态集合的 light/dark PNG；组件聚焦快照使用 `VisualTestKind.component` 明确区分。

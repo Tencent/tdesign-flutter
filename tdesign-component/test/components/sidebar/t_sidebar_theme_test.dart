@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tdesign_flutter/src/components/sidebar/t_sidebar_theme_data.dart';
 
 /// TSideBarThemeData 纯函数覆盖（copyWith / lerp），用于提升覆盖率。

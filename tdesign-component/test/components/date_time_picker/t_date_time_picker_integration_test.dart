@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 // 测试在包内，可以直接 import @internal 的 Snapshot 做白盒测试。
+import 'package:material_ui/material_ui.dart';
 import 'package:tdesign_flutter/src/components/date_time_picker/t_date_time_picker_internal.dart';
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 

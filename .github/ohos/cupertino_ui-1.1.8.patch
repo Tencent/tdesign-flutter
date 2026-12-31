@@ -1,0 +1,160 @@
+--- a/lib/src/adaptive_text_selection_toolbar.dart
++++ b/lib/src/adaptive_text_selection_toolbar.dart
+@@ -195,6 +195,7 @@
+     List<ContextMenuButtonItem> buttonItems,
+   ) {
+     switch (defaultTargetPlatform) {
++      case TargetPlatform.ohos:
+       case TargetPlatform.android:
+       case TargetPlatform.fuchsia:
+       case TargetPlatform.iOS:
+@@ -221,6 +222,7 @@
+         children ?? getAdaptiveButtons(context, buttonItems!).toList();
+ 
+     switch (defaultTargetPlatform) {
++      case TargetPlatform.ohos:
+       case TargetPlatform.android:
+       case TargetPlatform.iOS:
+       case TargetPlatform.fuchsia:
+--- a/lib/src/app.dart
++++ b/lib/src/app.dart
+@@ -508,6 +508,7 @@
+       case TargetPlatform.windows:
+         assert(details.controller != null);
+         return CupertinoScrollbar(controller: details.controller, child: child);
++      case TargetPlatform.ohos:
+       case TargetPlatform.android:
+       case TargetPlatform.fuchsia:
+       case TargetPlatform.iOS:
+--- a/lib/src/button.dart
++++ b/lib/src/button.dart
+@@ -312,7 +312,7 @@
+   /// The opacity changes when the position moved is this distance away from the button.
+   static double tapMoveSlop() {
+     return switch (defaultTargetPlatform) {
+-      TargetPlatform.iOS ||
++      TargetPlatform.ohos || TargetPlatform.iOS ||
+       TargetPlatform.android ||
+       TargetPlatform.fuchsia => kCupertinoButtonTapMoveSlop,
+       TargetPlatform.macOS || TargetPlatform.linux || TargetPlatform.windows => 0.0,
+--- a/lib/src/checkbox.dart
++++ b/lib/src/checkbox.dart
+@@ -439,7 +439,7 @@
+     final Size effectiveSize =
+         widget.tapTargetSize ??
+         switch (defaultTargetPlatform) {
+-          TargetPlatform.iOS ||
++          TargetPlatform.ohos || TargetPlatform.iOS ||
+           TargetPlatform.android ||
+           TargetPlatform.fuchsia => const Size.square(kMinInteractiveDimensionCupertino),
+           TargetPlatform.macOS ||
+--- a/lib/src/dialog.dart
++++ b/lib/src/dialog.dart
+@@ -1668,6 +1668,7 @@
+     implements _SlideTarget {
+   void _emitVibration() {
+     switch (defaultTargetPlatform) {
++      case TargetPlatform.ohos:
+       case TargetPlatform.iOS:
+       case TargetPlatform.android:
+         HapticFeedback.selectionClick();
+@@ -2177,6 +2178,7 @@
+     implements _SlideTarget {
+   void _emitVibration() {
+     switch (defaultTargetPlatform) {
++      case TargetPlatform.ohos:
+       case TargetPlatform.iOS:
+       case TargetPlatform.android:
+         HapticFeedback.selectionClick();
+--- a/lib/src/expansion_tile.dart
++++ b/lib/src/expansion_tile.dart
+@@ -187,6 +187,7 @@
+         semanticsHint = _tileController.isExpanded
+             ? '${localizations.collapsedHint}\n ${localizations.expansionTileExpandedHint}'
+             : '${localizations.expandedHint}\n ${localizations.expansionTileCollapsedHint}';
++      case TargetPlatform.ohos:
+       case TargetPlatform.android:
+       case TargetPlatform.fuchsia:
+       case TargetPlatform.linux:
+--- a/lib/src/menu_anchor.dart
++++ b/lib/src/menu_anchor.dart
+@@ -36,6 +36,7 @@
+     case TargetPlatform.iOS:
+     case TargetPlatform.macOS:
+       return true;
++    case TargetPlatform.ohos:
+     case TargetPlatform.android:
+     case TargetPlatform.fuchsia:
+     case TargetPlatform.linux:
+@@ -2530,6 +2531,7 @@
+     }
+ 
+     switch (defaultTargetPlatform) {
++      case TargetPlatform.ohos:
+       case TargetPlatform.iOS:
+       case TargetPlatform.android:
+         HapticFeedback.selectionClick();
+--- a/lib/src/picker.dart
++++ b/lib/src/picker.dart
+@@ -282,6 +282,7 @@
+           HapticFeedback.selectionClick();
+           SystemSound.play(SystemSoundType.tick);
+         }
++      case TargetPlatform.ohos:
+       case TargetPlatform.android:
+       case TargetPlatform.fuchsia:
+       case TargetPlatform.linux:
+--- a/lib/src/slider.dart
++++ b/lib/src/slider.dart
+@@ -284,6 +284,7 @@
+         } else {
+           HapticFeedback.selectionClick();
+         }
++      case TargetPlatform.ohos:
+       case TargetPlatform.android:
+       case TargetPlatform.fuchsia:
+       case TargetPlatform.linux:
+--- a/lib/src/switch.dart
++++ b/lib/src/switch.dart
+@@ -702,6 +702,7 @@
+     switch (defaultTargetPlatform) {
+       case TargetPlatform.iOS:
+         HapticFeedback.lightImpact();
++      case TargetPlatform.ohos:
+       case TargetPlatform.android:
+       case TargetPlatform.fuchsia:
+       case TargetPlatform.linux:
+--- a/lib/src/text_field.dart
++++ b/lib/src/text_field.dart
+@@ -1140,6 +1140,7 @@
+           ValueNotifier<MagnifierInfo> magnifierInfo,
+         ) {
+           switch (defaultTargetPlatform) {
++            case TargetPlatform.ohos:
+             case TargetPlatform.android:
+             case TargetPlatform.iOS:
+               return CupertinoTextMagnifier(controller: controller, magnifierInfo: magnifierInfo);
+@@ -1318,6 +1319,7 @@
+     }
+ 
+     switch (defaultTargetPlatform) {
++      case TargetPlatform.ohos:
+       case TargetPlatform.iOS:
+       case TargetPlatform.macOS:
+       case TargetPlatform.linux:
+@@ -1330,6 +1332,7 @@
+     }
+ 
+     switch (defaultTargetPlatform) {
++      case TargetPlatform.ohos:
+       case TargetPlatform.iOS:
+       case TargetPlatform.fuchsia:
+       case TargetPlatform.android:
+@@ -1538,6 +1541,7 @@
+     VoidCallback? handleDidGainAccessibilityFocus;
+     VoidCallback? handleDidLoseAccessibilityFocus;
+     switch (defaultTargetPlatform) {
++      case TargetPlatform.ohos:
+       case TargetPlatform.iOS:
+       case TargetPlatform.android:
+       case TargetPlatform.fuchsia:

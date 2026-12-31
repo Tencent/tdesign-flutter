@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter_markdown/flutter_markdown.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 
 import 'syntax_highlighter.dart';
@@ -44,6 +45,7 @@ class ExampleCodeViewer {
     final selected = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
+      barrierColor: Theme.of(context).bottomSheetTheme.modalBarrierColor ?? Colors.black54,
       builder: (sheetContext) => SafeArea(
         child: SizedBox(
           height: MediaQuery.sizeOf(sheetContext).height * 0.7,
@@ -102,17 +104,21 @@ class ExampleCodeViewer {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      barrierColor: Theme.of(context).bottomSheetTheme.modalBarrierColor ?? Colors.black54,
       backgroundColor: context.tTheme.bgColorSecondaryContainer,
       builder: (_) => SafeArea(
         child: SizedBox(
           height: height,
           child: code.trim().isEmpty
               ? const Center(child: TText('暂无演示代码'))
-              : Markdown(
-                  padding: const EdgeInsets.all(16),
-                  selectable: true,
-                  syntaxHighlighter: DartSyntaxHighlighter(style),
-                  data: '```dart\n$code\n```',
+              // Remove when flutter_markdown uses the independent Material library.
+              : MaterialUiCompatibilityBridge(
+                  child: Markdown(
+                    padding: const EdgeInsets.all(16),
+                    selectable: true,
+                    syntaxHighlighter: DartSyntaxHighlighter(style),
+                    data: '```dart\n$code\n```',
+                  ),
                 ),
         ),
       ),

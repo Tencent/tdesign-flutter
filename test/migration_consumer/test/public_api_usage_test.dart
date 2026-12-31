@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 
 Widget host(
@@ -28,6 +29,52 @@ void main() {
     expect(copied.spacerMap['spacer'], 10);
     expect(copied.radiusMap['radiusDefault'], 20);
     expect(transitionTheme(token, copied).name, 'consumer');
+  });
+
+  testWidgets('independent Material host localizes dialog and popup barriers', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('zh'),
+        supportedLocales: const [Locale('zh')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        theme: TThemeBuilder.light(TThemeData.defaultData()),
+        home: const Scaffold(body: Text('host')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final context = tester.element(find.text('host'));
+    final label = MaterialLocalizations.of(context).modalBarrierDismissLabel;
+    expect(label, '关闭');
+
+    TDialog.show<void>(
+      context,
+      barrierDismissible: true,
+      dialog: const TDialog(content: Text('dialog')),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      ModalRoute.of(tester.element(find.text('dialog')))?.barrierLabel,
+      label,
+    );
+    Navigator.of(context).pop();
+    await tester.pumpAndSettle();
+
+    TPopup.show(
+      context,
+      options: TPopupOptions.bottom(child: const Text('popup')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('popup'), findsOneWidget);
+    expect(
+      tester
+          .widgetList<ModalBarrier>(find.byType(ModalBarrier))
+          .map((barrier) => barrier.semanticsLabel),
+      contains(label),
+    );
+    Navigator.of(context).pop();
+    await tester.pumpAndSettle();
   });
 
   testWidgets(

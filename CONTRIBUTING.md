@@ -18,7 +18,7 @@ tdesign-site/       // tdesign flutter 站点
 
 ## 本地开发
 
-同时兼容 Flutter 3.32.0 与当前稳定版本。先安装目标 SDK，在仓库根目录执行：
+同时兼容 Flutter 3.47.0 与当前稳定版本。先安装目标 SDK，在仓库根目录执行：
 
 ```bash
 cd tdesign-component

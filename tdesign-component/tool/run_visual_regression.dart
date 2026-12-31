@@ -102,7 +102,7 @@ Future<void> main(List<String> arguments) async {
   final updateGoldens = arguments.contains('--update-goldens');
   if (updateGoldens) {
     stdout.writeln(
-      'Golden update mode enabled; use only in Linux Flutter 3.32.0.',
+      'Golden update mode enabled; use only in Linux Flutter 3.47.0.',
     );
   }
   exitCode = await runVisualRegression(

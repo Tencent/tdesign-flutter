@@ -2,7 +2,7 @@
 
 import 'dart:ui' show lerpDouble;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:meta/meta.dart';
 
 import '../../theme/t_theme.dart';
@@ -301,18 +301,13 @@ class _InterpolatedAvatarThemeData extends TAvatarThemeData {
     super.groupBorderWidth,
     super.groupBorderColor,
     super.groupShadow,
-    _AvatarDoubleLerp? dimensionTransition,
-    _AvatarDoubleLerp? iconSizeTransition,
-    _AvatarDoubleLerp? circleBorderRadiusTransition,
-    _AvatarDoubleLerp? squareBorderRadiusTransition,
-    _AvatarDoubleLerp? groupBorderWidthTransition,
-    _AvatarDoubleLerp? groupSpacingTransition,
-  }) : _dimensionTransition = dimensionTransition,
-       _iconSizeTransition = iconSizeTransition,
-       _circleBorderRadiusTransition = circleBorderRadiusTransition,
-       _squareBorderRadiusTransition = squareBorderRadiusTransition,
-       _groupBorderWidthTransition = groupBorderWidthTransition,
-       _groupSpacingTransition = groupSpacingTransition;
+    this._dimensionTransition,
+    this._iconSizeTransition,
+    this._circleBorderRadiusTransition,
+    this._squareBorderRadiusTransition,
+    this._groupBorderWidthTransition,
+    this._groupSpacingTransition,
+  });
 
   final _AvatarDoubleLerp? _dimensionTransition;
   final _AvatarDoubleLerp? _iconSizeTransition;

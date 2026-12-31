@@ -8,6 +8,7 @@
 // 运行：flutter test test/acceptance/theme_acceptance_test.dart
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 
 /// 验收辅助：用 TThemeData + 组件 Theme 包裹组件

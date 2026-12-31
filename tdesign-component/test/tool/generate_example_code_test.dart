@@ -106,7 +106,7 @@ void demo() {}
 
   test('standalone widget includes imports and only its associated State', () {
     writeSource('stateful', '''
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../annotation/example_code.dart';
 import '../base/example_widget.dart';
 
@@ -131,7 +131,7 @@ class _OtherState extends State<Other> {}
     final snippet = File(
       '${outputDirectory.path}/counter.Counter.txt',
     ).readAsStringSync();
-    expect(snippet, startsWith("import 'package:flutter/material.dart';"));
+    expect(snippet, startsWith("import 'package:material_ui/material_ui.dart';"));
     expect(snippet, contains('class Counter extends StatefulWidget'));
     expect(snippet, contains('class _CounterState extends State<Counter>'));
     expect(snippet, contains('int value = 3;'));
@@ -193,7 +193,7 @@ class MoreExamples {
 
   test('exports a complete standalone example file', () {
     writeSource('counter_example', '''
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../annotation/example_code.dart';
 
 const initialValue = 3;
@@ -221,7 +221,7 @@ String formatValue(int value) => 'value: \$value';
 
   test('inlines declared sibling helper files into a standalone example', () {
     writeSource('helper', '''
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class IncludedHelper extends StatelessWidget {
   const IncludedHelper({super.key});
@@ -230,7 +230,7 @@ class IncludedHelper extends StatelessWidget {
 }
 ''');
     writeSource('included_example', '''
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../annotation/example_code.dart';
 import 'helper.dart';
 

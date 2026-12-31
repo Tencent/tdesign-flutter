@@ -3,11 +3,12 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 
 /// 下拉刷新「逐公开 Demo」Golden / 固定视口证据。
 ///
-/// baseline（goldens/*.png）已随仓库提交，仅在 Flutter 3.32.0 Linux
+/// baseline（goldens/*.png）已随仓库提交，仅在 Flutter 3.47.0 Linux
 /// 权威环境中执行 0% 像素差异的严格视觉回归断言。若视觉基线需要更新，在该
 /// 权威环境执行一次
 /// `flutter test test/components/refresh/t_refresh_golden_test.dart --update-goldens`

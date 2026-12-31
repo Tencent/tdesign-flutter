@@ -4,9 +4,7 @@
  *
  */
 
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
-import 'package:tdesign_flutter/tdesign_flutter.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../annotation/example_code.dart';
 import '../../base/example_widget.dart';

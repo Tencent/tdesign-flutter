@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show debugPrintSynchronously;
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 // The example forwards package logs to its own log printer.
 // ignore: implementation_imports
@@ -130,7 +131,10 @@ class _MyAppState extends State<MyApp> {
             // 设置国际化处理
             locale: localeProvider.locale,
             supportedLocales: AppLocalizations.supportedLocales,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              ...GlobalMaterialLocalizations.delegates,
+            ],
             onGenerateRoute: TExampleRoute.onGenerateRoute,
             routes: _getRoutes(delegate),
           );

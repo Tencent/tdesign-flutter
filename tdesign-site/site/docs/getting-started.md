@@ -18,7 +18,7 @@ flutterExample: getting-started
 
 从 0.2.7 升级时，请先阅读 [1.0 迁移指南](./migration-0.2.7-to-1.0.md)。1.0 包含不兼容的接口与默认行为变化，不能只替换组件前缀。
 
-TDesign Flutter 1.0.0 至 1.1.2 声明的 SDK 约束为 Flutter ≥ 3.32.0、Dart ≥ 3.8.0 且 < 4.0.0。这些版本依赖 Flutter SDK 内置的 `package:flutter/material.dart`。
+TDesign Flutter 1.2.0 要求 Flutter ≥ 3.47.0、Dart ≥ 3.13.0 且 < 4.0.0。 HarmonyOS 构建请使用 [OH-Flutter 3.47.9 稳定版的准备步骤](https://github.com/Tencent/tdesign-flutter/blob/develop/tdesign-component/example/ohos/ohos-help.md)。
 
 ### 添加依赖
 
@@ -28,31 +28,27 @@ TDesign Flutter 1.0.0 至 1.1.2 声明的 SDK 约束为 Flutter ≥ 3.32.0、Dar
 dependencies:
   flutter:
     sdk: flutter
-  tdesign_flutter: ^1.1.0
+  material_ui: ^1.14.0
+  tdesign_flutter: ^1.2.0
 ```
 
-`^1.1.0` 允许兼容的 1.x 更新。应用应提交依赖锁文件，升级后回归关键业务页面。
+添加依赖后执行 `flutter pub get`。
 
-安装依赖：
+<a id="material-import-1-2-0"></a>
 
-```bash
-flutter pub get
-```
+### 导入组件
 
-### 最小导入
+从 1.2.0 起，TDesign 主入口不再转导出 Material。使用 Material 的应用分别导入 `material_ui` 和 `tdesign_flutter`。仅使用 TDesign 和 Flutter 基础组件时，可按需导入 `package:flutter/widgets.dart`，无需直接声明 `material_ui`。
 
-```dart
-import 'package:tdesign_flutter/tdesign_flutter.dart';
-```
-
-TDesign Flutter 1.0.0 至 1.1.2 的入口转导出 SDK 内置的 `package:flutter/material.dart`，可通过同一个入口使用 `MaterialApp`、`Scaffold`、`Text` 和 TDesign 组件。如果项目已使用独立的 `material_ui`，请按实际安装的 TD 版本选择导入方式。 [Material 导入兼容性](./custom-theme.md#material-导入兼容性)
+1.0.0 至 1.1.2 的主入口转导出 SDK 内置的 Material。升级时请按 [1.2.0 迁移指南](./migration-1.2.0.md) 补齐或替换导入，并检查[主题类型](./custom-theme.md#material-theme-1-2-0)。
 
 ### 运行第一个应用
 
-将 `lib/main.dart` 替换为以下内容，执行 `flutter run`。点击按钮，计数会随之增加，无需提前配置主题。
+将以下代码复制到 `lib/main.dart`，然后执行 `flutter run`。点击按钮即可增加计数。
 
 <!-- documentation-example:quick-start:start -->
 ```dart
+import 'package:material_ui/material_ui.dart';
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 
 void main() => runApp(const MaterialApp(home: CounterPage()));
@@ -82,7 +78,7 @@ class _CounterPageState extends State<CounterPage> {
 ```
 <!-- documentation-example:quick-start:end -->
 
-如果应用已有 `MaterialApp` 和页面，只复制按钮及其业务状态即可。`onPressed: null` 会禁用按钮；需要操作的按钮必须传入回调。
+如果应用已使用 `material_ui` 的 `MaterialApp` 和 `Scaffold`，可以直接复制按钮及其业务状态。使用 SDK 内置 Material 的应用请先[迁移应用入口和本地化委托](./migration-1.2.0.md#material-host)。`onPressed: null` 会禁用按钮；需要操作的按钮必须传入回调。
 
 <span id="自定义主题" aria-hidden="true"></span>
 

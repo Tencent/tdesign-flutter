@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 
 import 'base/intl_resource_delegate.dart';
@@ -49,9 +50,8 @@ Widget documentationThemeApp(
 // documentation:theme-local:start
 Widget documentationLocalTheme(BuildContext context, Widget child) {
   return Theme(
-    data: Theme.of(
-      context,
-    ).mergeExtension(const TTagThemeData(squareBorderRadius: 6)),
+    data: Theme.of(context)
+        .mergeExtension(const TTagThemeData(squareBorderRadius: 6)),
     child: child,
   );
 }
@@ -66,7 +66,10 @@ Widget documentationLocalizedApp(Locale locale, Widget home) {
   return MaterialApp(
     locale: locale,
     supportedLocales: AppLocalizations.supportedLocales,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: const [
+      AppLocalizations.delegate,
+      ...GlobalMaterialLocalizations.delegates,
+    ],
     home: home,
   );
 }

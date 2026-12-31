@@ -4,12 +4,12 @@
 
 import 'dart:ui' show lerpDouble;
 
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 // Examples can assume:
 // bool _lights = false;
@@ -458,21 +458,16 @@ const Duration _kToggleDuration = Duration(milliseconds: 200);
 
 class _RenderTDCupertinoSwitch extends RenderConstrainedBox {
   _RenderTDCupertinoSwitch({
-    required bool value,
-    required Color activeColor,
-    required Color trackColor,
+    required this._value,
+    required this._activeColor,
+    required this._trackColor,
     required Color thumbColor,
-    ValueChanged<bool>? onChanged,
-    required TextDirection textDirection,
+    this._onChanged,
+    required this._textDirection,
     required double trackWidth,
     required _TCupertinoSwitchState state,
-  }) : _value = value,
-       _activeColor = activeColor,
-       _trackColor = trackColor,
-       _trackWidth = trackWidth,
+  }) : _trackWidth = trackWidth,
        _thumbPainter = CupertinoThumbPainter.switchThumb(color: thumbColor),
-       _onChanged = onChanged,
-       _textDirection = textDirection,
        _state = state,
        super(
          additionalConstraints: BoxConstraints.tightFor(

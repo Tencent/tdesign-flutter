@@ -1,6 +1,16 @@
 # ===== 公共可复用片段（以 . 开头，不会被识别为分支名）=====
 # 本文件由 .cnb.yml 通过 include + !reference 引入使用
 
+# 复用 CNB 的 Android 和 Web 构建工具，固定 Flutter 最低支持版本。
+.setup-minimum-flutter:
+  name: set up minimum Flutter
+  script: |
+    flutter_root="$(dirname "$(dirname "$(readlink -f "$(command -v flutter)")")")"
+    git -C "$flutter_root" fetch --depth=1 https://github.com/flutter/flutter.git refs/tags/3.47.0
+    git -C "$flutter_root" checkout --detach FETCH_HEAD
+    test "$(git -C "$flutter_root" rev-parse HEAD)" = 4cf24164269a5ebf0c16a028a00727d0e77bbb05
+    flutter --version
+
 # 安装组件依赖
 .install-component:
   name: install component dependencies
@@ -31,7 +41,7 @@
   name: flutter test (example shared regression)
   script: cd tdesign-component && dart run tool/run_example_regression.dart
 
-# Demo 结构与 Golden 固定在 Flutter 3.32.0 Linux 执行，测试清单由 Dart 统一维护。
+# Demo 结构与 Golden 固定在 Flutter 3.47.0 Linux 执行，测试清单由 Dart 统一维护。
 .visual-regression-tests:
   name: flutter test (visual regression)
   script: cd tdesign-component && dart run tool/run_visual_regression.dart
@@ -63,14 +73,15 @@
         username: ${GIT_USERNAME}
         password: ${GIT_ACCESS_TOKEN}
 
-# 静态分析：flutter 3.32.0
-.analyze-332:
-  name: analyze (flutter 3.32.0)
+# 静态分析：flutter 3.47.0
+.analyze-minimum:
+  name: analyze (flutter 3.47.0)
   docker:
     image: docker.cnb.cool/liweijie0812/docker/flutter-3.32.0
     volumes:
       - /root/.pub-cache:cow
   stages:
+    - !reference [.setup-minimum-flutter]
     - !reference [.install-component]
     - !reference [.analyze]
 
@@ -85,15 +96,16 @@
     - !reference [.install-component]
     - !reference [.analyze]
 
-# 测试 + 覆盖率：flutter 3.32.0
-.test-332:
-  name: test (flutter 3.32.0)
+# 测试 + 覆盖率：flutter 3.47.0
+.test-minimum:
+  name: test (flutter 3.47.0)
   docker:
     image: docker.cnb.cool/liweijie0812/docker/flutter-3.32.0
     volumes:
       - /root/.pub-cache:cow
       - /root/.cache/tdesign-tooling-node:cow
   stages:
+    - !reference [.setup-minimum-flutter]
     - !reference [.install-component]
     - !reference [.install-example]
     - !reference [.component-regression-tests]
@@ -116,15 +128,16 @@
     - !reference [.tooling-checks]
     - !reference [.example-regression-tests]
 
-# 构建 APK：flutter 3.32.0
-.build-apk-332:
-  name: build apk (flutter 3.32.0)
+# 构建 APK：flutter 3.47.0
+.build-apk-minimum:
+  name: build apk (flutter 3.47.0)
   docker:
     image: docker.cnb.cool/liweijie0812/docker/flutter-3.32.0
     volumes:
       - /root/.gradle:cow
       - /root/.pub-cache:cow
   stages:
+    - !reference [.setup-minimum-flutter]
     - !reference [.install-component]
     - !reference [.install-example]
     - !reference [.build-apk]
@@ -142,14 +155,15 @@
     - !reference [.install-example]
     - !reference [.build-apk]
 
-# 构建 Web：flutter 3.32.0
-.build-web-332:
-  name: build web (flutter 3.32.0)
+# 构建 Web：flutter 3.47.0
+.build-web-minimum:
+  name: build web (flutter 3.47.0)
   docker:
     image: docker.cnb.cool/liweijie0812/docker/flutter-3.32.0
     volumes:
       - /root/.pub-cache:cow
   stages:
+    - !reference [.setup-minimum-flutter]
     - !reference [.install-component]
     - !reference [.install-example]
     - !reference [.build-web]

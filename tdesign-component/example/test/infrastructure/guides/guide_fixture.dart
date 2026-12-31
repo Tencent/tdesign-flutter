@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/services.dart';
-import 'package:tdesign_flutter/tdesign_flutter.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tdesign_flutter_example/documentation_theme_demo.dart';
 
 import '../../demo_page_test_utils.dart';

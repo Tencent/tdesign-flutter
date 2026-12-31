@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:markdown/markdown.dart' as md;
+import 'package:material_ui/material_ui.dart';
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 
 import 'example_base.dart';
@@ -46,15 +47,18 @@ class _ApiWidgetState extends State<ApiWidget> {
         if (snapshot.connectionState == ConnectionState.done) {
           return Container(
             margin: const EdgeInsets.only(bottom: 64),
-            child: Markdown(
-              padding: EdgeInsets.zero,
-              physics: const NeverScrollableScrollPhysics(),
-              shrinkWrap: true,
-              selectable: true,
-              data: snapshot.data ?? '',
-              extensionSet: md.ExtensionSet(
-                md.ExtensionSet.gitHubWeb.blockSyntaxes,
-                [md.EmojiSyntax(), ...md.ExtensionSet.gitHubWeb.inlineSyntaxes],
+            // Remove when flutter_markdown uses the independent Material library.
+            child: MaterialUiCompatibilityBridge(
+              child: Markdown(
+                padding: EdgeInsets.zero,
+                physics: const NeverScrollableScrollPhysics(),
+                shrinkWrap: true,
+                selectable: true,
+                data: snapshot.data ?? '',
+                extensionSet: md.ExtensionSet(
+                  md.ExtensionSet.gitHubWeb.blockSyntaxes,
+                  [md.EmojiSyntax(), ...md.ExtensionSet.gitHubWeb.inlineSyntaxes],
+                ),
               ),
             ),
           );

@@ -4,7 +4,7 @@ title: TDesign Flutter 1.2.0 导入与升级
 
 # TDesign Flutter 1.2.0 导入与升级
 
-本文适用于 TDesign Flutter 1.2.0。最低支持 Flutter 3.47.0 和 Dart 3.13.0。使用更早版本的 Flutter 时，可以继续使用 TDesign Flutter 1.1.2。
+本文适用于 TDesign Flutter 1.2.0。最低支持 Flutter 3.47.0 和 Dart 3.13.0。使用 Flutter ≥ 3.32.0 且 < 3.47.0 时，可继续使用 TDesign Flutter 1.1.2。
 
 **破坏性变更**：1.0.0 至 1.1.2 的 TDesign 主入口转导出 Flutter SDK 内置的 Material。1.2.0 移除该转导出，改为在组件内部依赖独立的 `material_ui` 和 `cupertino_ui`，主入口不转导出这两个包。原先只导入 TDesign 的代码可能需要补充导入，包括只用到 `Widget`、`BuildContext` 或 `Text` 的文件。
 
@@ -45,6 +45,8 @@ void main() {
 
 ## 从 1.0.0 至 1.1.2 升级
 
+`^1.1.2` 允许解析到 1.2.0。若暂时无法迁移，可将依赖约束设为 `tdesign_flutter: ">=1.1.2 <1.2.0"`，运行 `flutter pub get` 并核对锁文件。完成迁移后再更新约束。
+
 ### 1. 更新应用依赖
 
 如果应用直接使用 Material API，在 `pubspec.yaml` 的 `dependencies` 中同时声明两个包。以下约束适用于本文的 1.2.0 示例，保留项目中已有的 Flutter SDK 和其他依赖。
@@ -55,7 +57,7 @@ dependencies:
   material_ui: ^1.14.0
 ```
 
-修改后运行 `flutter pub get`。如果应用只用 TDesign 和 Flutter 基础组件，无需额外声明 `material_ui`。只有应用直接使用独立 Cupertino API 时，才需要自行声明并导入 `cupertino_ui`。
+修改后运行 `flutter pub get`。如果整个应用只使用不依赖 Material 宿主的组件和 Flutter 基础类型，无需额外声明 `material_ui`。只有应用直接使用独立 Cupertino API 时，才需要自行声明并导入 `cupertino_ui`。
 
 ### 2. 按文件调整导入
 
@@ -74,7 +76,15 @@ dependencies:
  import 'package:tdesign_flutter/tdesign_flutter.dart';
 ```
 
-### 3. 检查主题和组件类型
+<a id="material-host"></a>
+
+### 3. 检查应用入口、主题和本地化
+
+单个文件只导入 `widgets.dart` 和 TDesign，并不能保证整个应用具备组件所需的祖先。请从应用入口开始迁移，确保打开浮层时所用的 `Navigator` 也位于正确的宿主下。
+
+- 使用 `material_ui` 的 `MaterialApp` 和 `Scaffold`。旧 SDK 的 `MaterialApp` 提供不同类型的本地化资源，即使页面编译通过，调用 `TDialog.show`、`TPopup.show` 或显示轮播控制按钮时仍可能找不到独立包的 `MaterialLocalizations`。
+- 多语言应用保留自己的 `AppLocalizations.delegate`，同时使用 `material_ui` 导出的 `GlobalMaterialLocalizations.delegates`，详见[国际化](./internationalization.md)。仅使用 SDK 生成的委托列表不能替代独立包的委托。
+- 使用 `WidgetsApp` 或 `CupertinoApp` 时，不能假设宿主已提供独立 Material 的主题、本地化和 `Material` 祖先。使用依赖这些资源的组件时，建议采用上面的独立 Material 入口。
 
 `TThemeBuilder.light()` 和 `TThemeBuilder.dark()` 返回独立 Material 的 `ThemeData`。请检查应用入口、主题、传给 TDesign 的 `ButtonStyle` 和 Material 本地化委托，确保来自同一套 Material。导入前缀或 `hide` 可以消除同名歧义，但无法让两套库中不同的类型互换。
 
