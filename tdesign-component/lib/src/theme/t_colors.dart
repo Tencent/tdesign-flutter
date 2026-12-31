@@ -475,6 +475,24 @@ extension TColors on TThemeData {
   /// 反色文字颜色，默认引用 [fontWhite1]。
   Color get textColorAnti => colorMap['textColorAnti'] ?? fontWhite1;
 
+  /// 品牌色填充上的文字颜色。
+  ///
+  /// 优先读取同名颜色 Token；未配置时，仅当品牌色为浅色（相对亮度大于 0.3，
+  /// 例如生成器的黄色预设）且反色文字本身为浅色（相对亮度大于 0.5）时改用
+  /// 深色 [fontGray1]，其余保持 [textColorAnti]。默认亮色/暗色主色以及显式配置
+  /// 为深色的 [textColorAnti] 都不改变。
+  Color get textColorOnBrand {
+    final configured = colorMap['textColorOnBrand'];
+    if (configured != null) {
+      return configured;
+    }
+    final anti = textColorAnti;
+    if (brandColor.computeLuminance() > 0.3 && anti.computeLuminance() > 0.5) {
+      return fontGray1;
+    }
+    return anti;
+  }
+
   /// 品牌文字颜色；优先读取同名颜色 Token，否则使用内置回退色。
   Color get textColorBrand =>
       colorMap['textColorBrand'] ?? brandColor; // coverage:ignore-line
