@@ -12,8 +12,6 @@ void main() {
       for (final scene in tabBarDemoSceneIds)
         'scene:$scene:selected:${mode.name}',
       'double_layer:menu_open:${mode.name}',
-      'text:toast:${mode.name}',
-      'double_layer:menu_toast:${mode.name}',
     },
   };
 
@@ -57,21 +55,6 @@ void main() {
       await disposeDemoPage(tester);
     }, tags: 'golden');
 
-    testWidgets('TabBar 纯文本点击反馈 ${mode.name}', (tester) async {
-      await pumpDemoPageAtPhoneViewport(tester, tabBarDemoPageTestSpec, mode);
-      final bar = find.byType(TTabBar).first;
-      await tester.tap(find.descendant(of: bar, matching: find.text('应用')));
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('第 2 项'), findsOneWidget);
-
-      await expectLater(
-        find.byType(Overlay),
-        matchesGoldenFile('goldens/tab_bar_text_toast_${mode.name}.png'),
-      );
-      await tester.pump(const Duration(seconds: 3));
-      await disposeDemoPage(tester);
-    }, tags: 'golden');
-
     testWidgets('TabBar 双层菜单展开 ${mode.name}', (tester) async {
       await pumpDemoPageAtPhoneViewport(tester, tabBarDemoPageTestSpec, mode);
       final bar = find.byWidgetPredicate(
@@ -91,30 +74,6 @@ void main() {
         find.byType(Overlay),
         matchesGoldenFile('goldens/tab_bar_menu_opened_${mode.name}.png'),
       );
-      await disposeDemoPage(tester);
-    }, tags: 'golden');
-
-    testWidgets('TabBar 双层菜单选择反馈 ${mode.name}', (tester) async {
-      await pumpDemoPageAtPhoneViewport(tester, tabBarDemoPageTestSpec, mode);
-      final bar = find.byWidgetPredicate(
-        (widget) => widget is TTabBar && widget.type == TTabBarType.doubleLayer,
-      );
-      await tester.ensureVisible(bar);
-      await tester.pumpAndSettle();
-      await tester.tap(find.descendant(of: bar, matching: find.text('我的')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('个人主页'));
-      await tester.pumpAndSettle();
-      expect(find.text('选择了个人主页'), findsOneWidget);
-      expect(find.byType(TTabBarMenuItem), findsNothing);
-
-      await expectLater(
-        find.byType(Overlay),
-        matchesGoldenFile(
-          'goldens/tab_bar_menu_selected_toast_${mode.name}.png',
-        ),
-      );
-      await tester.pump(const Duration(seconds: 3));
       await disposeDemoPage(tester);
     }, tags: 'golden');
   }
