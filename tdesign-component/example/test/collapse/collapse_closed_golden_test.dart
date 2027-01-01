@@ -5,7 +5,7 @@ import '../demo_page_test_utils.dart';
 import 'collapse_demo_test.dart' show collapseDemoSpec;
 
 void main() {
-  registerDemoGoldenTests(collapseDemoSpec);
+  setUpAll(() => loadDemoGoldenFonts(collapseDemoSpec));
 
   for (final mode in [ThemeMode.light, ThemeMode.dark]) {
     testWidgets('collapse basic closed ${mode.name} golden', (tester) async {

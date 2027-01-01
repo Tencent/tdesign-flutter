@@ -32,6 +32,34 @@ TD内置外观使用全局Token、组件Theme及公开实例配置。Material的
 
 使用目标 Navigator 和 Theme 子树中仍处于挂载状态、能够访问 Overlay 的 context；异步操作后先检查 `context.mounted`。避免长期缓存页面 context 或用全局 context 绕过局部主题。持续加载需要显式 `Duration.zero` 并在业务结束后关闭；具体句柄和关闭方式见[Toast](/flutter/components/toast)及迁移指南。
 
+## 如何让错误 Toast 更宽并显示多行？
+
+`TToast.showFail` 默认横向排列图标和文案，最大宽度为 185 逻辑像素，文案默认显示一行。用 `TToastThemeData.maxWidth` 调整整个 Toast 的宽度上限，用 `maxLines` 设置文案最多显示的行数。下面的按钮使用局部主题，并从该主题下方取得显示 Toast 所需的 `context`。
+
+```dart
+import 'package:tdesign_flutter/tdesign_flutter.dart';
+
+Widget buildErrorToastButton(BuildContext context) {
+  return Theme(
+    data: Theme.of(context).mergeExtension(
+      const TToastThemeData(maxWidth: 280),
+    ),
+    child: Builder(
+      builder: (toastContext) => TButton(
+        onPressed: () {
+          TToast.showFail(
+            '提交失败，请检查网络连接后重试',
+            context: toastContext,
+            maxLines: 2,
+          );
+        },
+        child: const Text('显示错误提示'),
+      ),
+    ),
+  );
+}
+```
+
 ## 图片是否有独立缓存配置？
 
 `TImage`使用Flutter的Image/ImageProvider机制。缓存与图片来源、ImageProvider及Flutter图片缓存有关，不应假定每次重建都会重新下载。加载、失败占位和裁剪配置见[Image](/flutter/components/image)。

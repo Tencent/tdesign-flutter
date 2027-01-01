@@ -51,11 +51,20 @@ const sharedExampleTests = [
   'test/demo_page_test_utils_test.dart',
 ];
 
+// Share the Theme Demo process without adding a separate Flutter startup.
+const demoInfrastructureGoldens = [
+  'test/infrastructure/code_viewer/example_code_viewer_golden_test.dart',
+  'test/infrastructure/guides/documentation_golden_test.dart',
+];
+
 const componentTestManifests = <ComponentTestManifest>[
   ComponentTestManifest(
     name: 'avatar',
     coverageTargets: ['lib/src/components/avatar/'],
-    componentTests: ['test/components/avatar/t_avatar_test.dart'],
+    componentTests: [
+      'test/components/avatar/t_avatar_test.dart',
+      'test/components/avatar/t_avatar_label_layout_test.dart',
+    ],
     exampleTests: ['test/avatar/avatar_demo_test.dart'],
     visualTests: [
       VisualTestManifest(
@@ -125,6 +134,7 @@ const componentTestManifests = <ComponentTestManifest>[
       VisualTestManifest(
         name: 'Cell Demo',
         workingDirectory: 'example',
+        arguments: ['--tags', 'golden'],
         testFiles: [
           'test/cell/cell_page_test.dart',
           'test/cell/cell_demo_golden_test.dart',
@@ -159,20 +169,20 @@ const componentTestManifests = <ComponentTestManifest>[
     name: 'button',
     coverageTargets: ['lib/src/components/button/'],
     componentTests: [
+      'test/components/button/t_button_label_layout_test.dart',
+      'test/components/text/t_text_label_frame_test.dart',
       'test/components/button/t_button_test.dart',
       'test/components/button/t_button_text_layout_test.dart',
       'test/components/button/t_button_theme_priority_test.dart',
       'test/components/button/t_button_theme_test.dart',
       'test/components/button/t_button_widget_test.dart',
     ],
+    exampleTests: ['test/button/button_layout_test.dart'],
     visualTests: [
       VisualTestManifest(
         name: 'Button Demo',
         workingDirectory: 'example',
-        testFiles: [
-          'test/button/button_demo_test.dart',
-          'test/button/button_layout_test.dart',
-        ],
+        testFiles: ['test/button/button_demo_test.dart'],
       ),
     ],
   ),
@@ -301,8 +311,8 @@ const componentTestManifests = <ComponentTestManifest>[
       VisualTestManifest(
         name: 'Tag Demo',
         workingDirectory: 'example',
+        arguments: ['--tags', 'golden'],
         testFiles: ['test/tag/tag_page_test.dart'],
-        arguments: ['--exclude-tags', 'demo'],
       ),
     ],
   ),
@@ -333,10 +343,7 @@ const componentTestManifests = <ComponentTestManifest>[
       VisualTestManifest(
         name: 'Checkbox Demo',
         workingDirectory: 'example',
-        testFiles: [
-          'test/checkbox/checkbox_page_test.dart',
-          'test/checkbox/checkbox_alignment_test.dart',
-        ],
+        testFiles: ['test/checkbox/checkbox_page_test.dart'],
       ),
     ],
   ),
@@ -480,17 +487,9 @@ const componentTestManifests = <ComponentTestManifest>[
     exampleTests: ['test/fab/fab_page_test.dart'],
     visualTests: [
       VisualTestManifest(
-        name: 'Demo code viewer',
-        workingDirectory: 'example',
-        testFiles: ['test/example_code_viewer_golden_test.dart'],
-      ),
-      VisualTestManifest(
         name: 'Fab Demo',
         workingDirectory: 'example',
-        testFiles: [
-          'test/fab/fab_demo_test.dart',
-          'test/fab/fab_structure_test.dart',
-        ],
+        testFiles: ['test/fab/fab_demo_test.dart'],
       ),
     ],
   ),
@@ -626,6 +625,7 @@ const componentTestManifests = <ComponentTestManifest>[
     name: 'navbar',
     coverageTargets: ['lib/src/components/navbar/'],
     componentTests: [
+      'test/components/navbar/t_navbar_label_layout_test.dart',
       'test/components/navbar/t_nav_bar_test.dart',
       'test/components/navbar/t_nav_bar_text_layout_test.dart',
       'test/components/navbar/t_navbar_test.dart',
@@ -731,10 +731,7 @@ const componentTestManifests = <ComponentTestManifest>[
       VisualTestManifest(
         name: 'Icon Demo',
         workingDirectory: 'example',
-        testFiles: [
-          'test/icon/icon_demo_test.dart',
-          'test/icon/icon_structure_test.dart',
-        ],
+        testFiles: ['test/icon/icon_demo_test.dart'],
       ),
     ],
   ),
@@ -751,10 +748,7 @@ const componentTestManifests = <ComponentTestManifest>[
       VisualTestManifest(
         name: 'Link Demo',
         workingDirectory: 'example',
-        testFiles: [
-          'test/link/link_demo_test.dart',
-          'test/link/link_structure_test.dart',
-        ],
+        testFiles: ['test/link/link_demo_test.dart'],
       ),
     ],
   ),
@@ -883,6 +877,8 @@ const componentTestManifests = <ComponentTestManifest>[
       'test/components/text/t_single_line_leading_test.dart',
       'test/components/text/t_component_centering_test.dart',
       'test/components/text/t_text_style_scope_test.dart',
+      'test/components/text/t_text_label_slot_test.dart',
+      'test/components/text/t_text_label_frame_test.dart',
       'test/components/text/t_text_test.dart',
     ],
     visualTests: [
@@ -904,16 +900,16 @@ const componentTestManifests = <ComponentTestManifest>[
   ComponentTestManifest(
     name: 'search',
     coverageTargets: ['lib/src/components/search/'],
-    componentTests: ['test/components/search/t_search_test.dart'],
+    componentTests: [
+      'test/components/search/t_search_label_layout_test.dart',
+      'test/components/search/t_search_test.dart',
+    ],
     exampleTests: ['test/search/search_page_test.dart'],
     visualTests: [
       VisualTestManifest(
         name: 'Search Demo',
         workingDirectory: 'example',
-        testFiles: [
-          'test/search/search_demo_test.dart',
-          'test/search/search_structure_test.dart',
-        ],
+        testFiles: ['test/search/search_demo_test.dart'],
       ),
     ],
   ),
@@ -994,10 +990,7 @@ const componentTestManifests = <ComponentTestManifest>[
       VisualTestManifest(
         name: 'Stepper Demo',
         workingDirectory: 'example',
-        testFiles: [
-          'test/stepper/stepper_demo_golden_test.dart',
-          'test/stepper/stepper_incremented_golden_test.dart',
-        ],
+        testFiles: ['test/stepper/stepper_demo_golden_test.dart'],
       ),
       VisualTestManifest(
         name: 'Stepper Component',
@@ -1020,10 +1013,7 @@ const componentTestManifests = <ComponentTestManifest>[
       VisualTestManifest(
         name: 'Switch Demo',
         workingDirectory: 'example',
-        testFiles: [
-          'test/switch/switch_demo_test.dart',
-          'test/switch/switch_structure_test.dart',
-        ],
+        testFiles: ['test/switch/switch_demo_test.dart'],
       ),
     ],
   ),
@@ -1036,10 +1026,7 @@ const componentTestManifests = <ComponentTestManifest>[
       VisualTestManifest(
         name: 'TreeSelect Demo',
         workingDirectory: 'example',
-        testFiles: [
-          'test/tree_select/tree_select_demo_golden_test.dart',
-          'test/tree_select/tree_select_changed_golden_test.dart',
-        ],
+        testFiles: ['test/tree_select/tree_select_demo_golden_test.dart'],
       ),
     ],
   ),
@@ -1071,6 +1058,7 @@ const componentTestManifests = <ComponentTestManifest>[
       VisualTestManifest(
         name: 'Form Demo',
         workingDirectory: 'example',
+        arguments: ['--tags', 'golden'],
         testFiles: ['test/form/form_demo_test.dart'],
       ),
     ],
@@ -1142,28 +1130,33 @@ const componentTestManifests = <ComponentTestManifest>[
         kind: VisualTestKind.component,
       ),
       VisualTestManifest(
-        name: 'Theme Demo',
+        name: 'Theme Demo and Demo infrastructure',
         workingDirectory: 'example',
-        testFiles: ['test/theme/theme_demo_test.dart'],
+        arguments: ['--tags', 'golden'],
+        testFiles: [
+          'test/theme/theme_demo_test.dart',
+          ...demoInfrastructureGoldens,
+        ],
       ),
     ],
   ),
   ComponentTestManifest(
     name: 'toast',
-    exampleTests: [
-      'test/toast/toast_demo_test.dart',
-      'test/toast/toast_structure_test.dart',
-    ],
+    exampleTests: ['test/toast/toast_demo_test.dart'],
     coverageTargets: ['lib/src/components/toast/'],
     componentTests: ['test/components/toast/t_toast_test.dart'],
     visualTests: [
       VisualTestManifest(
+        name: 'Toast viewport',
+        workingDirectory: '.',
+        kind: VisualTestKind.component,
+        testFiles: ['test/components/toast/t_toast_viewport_golden_test.dart'],
+      ),
+      VisualTestManifest(
         name: 'Toast Demo',
         workingDirectory: 'example',
-        testFiles: [
-          'test/toast/toast_demo_test.dart',
-          'test/toast/toast_structure_test.dart',
-        ],
+        arguments: ['--tags', 'golden'],
+        testFiles: ['test/toast/toast_demo_test.dart'],
       ),
     ],
   ),

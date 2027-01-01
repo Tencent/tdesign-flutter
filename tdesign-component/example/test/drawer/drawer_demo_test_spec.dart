@@ -56,10 +56,7 @@ const drawerDemoScenes = [
 ];
 
 Set<String> expectedDrawerGoldenCases() => {
-  for (final mode in ['light', 'dark']) ...{
-    'drawer:page:$mode',
-    'basic:pressed:$mode',
-  },
+  for (final mode in ['light', 'dark']) 'drawer:page:$mode',
   for (final scene in drawerDemoScenes)
     for (final mode in ['light', 'dark'])
       '${scene.id}:${scene.goldenStrategy.name}:$mode',

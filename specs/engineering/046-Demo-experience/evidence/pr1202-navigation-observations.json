@@ -33,7 +33,7 @@
       false,
       false
     ],
-    "url": "http://127.0.0.1:19041/flutter/migration-1-0",
+    "url": "/flutter/migration-1-0",
     "y": 2339
   },
   "historyB": {
@@ -46,7 +46,7 @@
       false,
       false
     ],
-    "url": "http://127.0.0.1:19041/flutter/migration-1-0",
+    "url": "/flutter/migration-1-0",
     "y": 2483
   },
   "backB": {
@@ -59,7 +59,7 @@
       false,
       false
     ],
-    "url": "http://127.0.0.1:19041/flutter/migration-1-0",
+    "url": "/flutter/migration-1-0",
     "y": 2483
   },
   "backA": {
@@ -72,7 +72,7 @@
       false,
       false
     ],
-    "url": "http://127.0.0.1:19041/flutter/migration-1-0",
+    "url": "/flutter/migration-1-0",
     "y": 2339
   },
   "forwardB": {
@@ -85,7 +85,8 @@
       false,
       false
     ],
-    "url": "http://127.0.0.1:19041/flutter/migration-1-0",
+    "url": "/flutter/migration-1-0",
     "y": 2483
-  }
+  },
+  "metadata_redaction_note": "Personal branch names, local preview origins and installation/probe paths are omitted or normalized. SDK versions, page routes, candidate/code/input/log hashes, results and verification boundaries retain their original meaning. This metadata edit does not rerun validation."
 }

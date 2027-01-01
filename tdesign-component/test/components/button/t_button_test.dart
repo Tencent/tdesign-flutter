@@ -1,9 +1,13 @@
+import 'dart:io';
+
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tdesign_flutter/src/components/loading/t_circle_indicator.dart';
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 
 import '../../helpers/button_navbar_text_slots.dart';
+import '../../helpers/component_golden_fonts.dart';
 
 import '../../support/token_consumption_evidence.dart';
 
@@ -12,6 +16,7 @@ import '../../support/token_consumption_evidence.dart';
 /// 覆盖所有公开 API 和关键行为路径，目标覆盖率 95%+。
 void main() {
   registerButtonTextSlotTests();
+  _labelAlignmentRegressionTests();
   _sizeIconComponentTokenTests();
   testWidgets(
     'base size token scales every size and preserves explicit styles',
@@ -3681,4 +3686,540 @@ void _sizeIconComponentTokenTests() {
       );
     }
   }
+}
+
+void _labelAlignmentRegressionTests() {
+  const style = TextStyle(
+    fontFamily: 'ButtonAlignmentRegression',
+    fontFamilyFallback: ['ButtonMultilingualRegression'],
+  );
+  const labels = [
+    '按钮',
+    'Button',
+    'Agjpqy',
+    'かな',
+    'カナ',
+    '確認',
+    '확인',
+    '저장',
+    '012345',
+    '6789',
+    '中A1',
+    'かなA1',
+    '한글A1',
+    '一',
+    '二',
+    '三',
+    '一二三',
+    'A',
+    'aa',
+    '不',
+    'A不aa',
+  ];
+  Widget host(Widget child, double scale) => MaterialApp(
+    theme: TThemeBuilder.light(
+      TThemeData.defaultData().copyWith(
+        fontFamilyMap: {
+          'fontFamily': FontFamily(
+            fontFamily: 'ButtonAlignmentRegression',
+            fallback: const ['ButtonMultilingualRegression'],
+          ),
+        },
+      ),
+    ),
+    home: MediaQuery(
+      data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+      child: Scaffold(body: Center(child: child)),
+    ),
+  );
+  Finder paragraphIn(String key) => find.descendant(
+    of: find.byKey(ValueKey(key)),
+    matching: find.byType(RichText),
+  );
+  double baselineIn(WidgetTester tester, String key) {
+    final p = tester.renderObject<RenderParagraph>(paragraphIn(key));
+    return p.localToGlobal(Offset.zero).dy +
+        p.getDryBaseline(p.constraints, TextBaseline.alphabetic)! -
+        tester.getTopLeft(find.byKey(ValueKey(key))).dy;
+  }
+
+  group('small label native layout regression', () {
+    setUpAll(() async {
+      await loadComponentGoldenFonts();
+      for (final entry in [
+        ('ButtonAlignmentRegression', 'TDesignGoldenCJK-Regular.otf'),
+        (
+          'ButtonMultilingualRegression',
+          'ButtonAlignmentMultilingual-Regular.otf',
+        ),
+      ]) {
+        await (FontLoader(entry.$1)..addFont(
+              File(
+                'example/test/fonts/${entry.$2}',
+              ).readAsBytes().then(ByteData.sublistView),
+            ))
+            .load();
+      }
+    });
+    for (final scale in [1.0, 2.0, 3.0]) {
+      for (final td in [false, true]) {
+        testWidgets('matches Tabs and TabBar line policy ${scale}x TText=$td', (
+          tester,
+        ) async {
+          double? referenceBaseline;
+          for (final label in labels) {
+            await tester.pumpWidget(
+              host(
+                SizedBox(
+                  width: 700,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TButton(
+                        key: const ValueKey('button-policy'),
+                        size: TButtonSize.small,
+                        onPressed: () {},
+                        child: td ? TText(label) : Text(label),
+                      ),
+                      DefaultTabController(
+                        length: 1,
+                        child: TTabsBar(
+                          key: const ValueKey('tabs-policy'),
+                          tabs: [TTab(text: label)],
+                        ),
+                      ),
+                      TTabBar(
+                        key: const ValueKey('tabbar-policy'),
+                        type: TTabBarType.text,
+                        useSafeArea: false,
+                        value: 0,
+                        onChanged: (_) {},
+                        navigationTabs: [
+                          TTabBarItemConfig(
+                            tabText: label,
+                            selectTabTextStyle: const TextStyle(
+                              fontSize: 14,
+                              height: 22 / 14,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                scale,
+              ),
+            );
+            await tester.pumpAndSettle();
+            for (final key in [
+              'button-policy',
+              'tabs-policy',
+              'tabbar-policy',
+            ]) {
+              final p = tester.renderObject<RenderParagraph>(paragraphIn(key));
+              final centeredBaseline =
+                  p.getDryBaseline(p.constraints, TextBaseline.alphabetic)! -
+                  p.size.height / 2;
+              referenceBaseline ??= centeredBaseline;
+              expect(
+                centeredBaseline,
+                closeTo(referenceBaseline, 0.001),
+                reason: '$key label=$label scale=$scale',
+              );
+              expect(p.strutStyle?.forceStrutHeight, isTrue);
+              expect(
+                p.strutStyle?.leadingDistribution,
+                TextLeadingDistribution.even,
+              );
+              expect(p.didExceedMaxLines, isFalse);
+            }
+            expect(tester.takeException(), isNull);
+          }
+        });
+      }
+    }
+    for (final size in [TButtonSize.small, TButtonSize.extraSmall]) {
+      for (final scale in [1.0, 2.0, 3.0]) {
+        for (final td in [false, true]) {
+          for (final label in labels) {
+            testWidgets('$size ${scale}x ${td ? 'TText' : 'Text'} $label', (
+              tester,
+            ) async {
+              var taps = 0;
+              ButtonStyle? nativeStyle;
+              TextStyle? nativeTextStyle;
+              StrutStyle? nativeStrut;
+              Widget tree() => host(
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TButton(
+                      key: const ValueKey('td'),
+                      size: size,
+                      onPressed: () => taps++,
+                      child: td ? TText(label) : Text(label),
+                    ),
+                    if (nativeStyle != null)
+                      ElevatedButton(
+                        key: const ValueKey('native'),
+                        style: nativeStyle,
+                        onPressed: () {},
+                        child: Text(
+                          label,
+                          style: nativeTextStyle,
+                          strutStyle: nativeStrut,
+                        ),
+                      ),
+                  ],
+                ),
+                scale,
+              );
+              await tester.pumpWidget(tree());
+              await tester.pumpAndSettle();
+              nativeStyle = tester
+                  .widget<ElevatedButton>(
+                    find.descendant(
+                      of: find.byKey(const ValueKey('td')),
+                      matching: find.byType(ElevatedButton),
+                    ),
+                  )
+                  .style!
+                  .copyWith(animationDuration: Duration.zero);
+              nativeTextStyle = tester
+                  .widget<RichText>(paragraphIn('td'))
+                  .text
+                  .style;
+              nativeStrut = StrutStyle.fromTextStyle(
+                nativeTextStyle!,
+                leadingDistribution: TextLeadingDistribution.even,
+                forceStrutHeight: true,
+              );
+              await tester.pumpWidget(tree());
+              await tester.pumpAndSettle();
+              final tdSize = tester.getSize(find.byKey(const ValueKey('td')));
+              expect(
+                tdSize,
+                tester.getSize(find.byKey(const ValueKey('native'))),
+              );
+              expect(
+                tdSize.height,
+                (size == TButtonSize.small ? 32 : 28) + (scale - 1) * 22,
+              );
+              // Independent native paragraph with the intended native strut config;
+              // no copied paint offset or per-label centering formula.
+              expect(
+                baselineIn(tester, 'td'),
+                closeTo(baselineIn(tester, 'native'), 0.001),
+              );
+              expect(
+                tester.getSize(paragraphIn('td')),
+                tester.getSize(paragraphIn('native')),
+              );
+              final buttonRect = tester.getRect(
+                find.byKey(const ValueKey('td')),
+              );
+              final paragraphRect = tester.getRect(paragraphIn('td'));
+              expect(
+                paragraphRect.top - buttonRect.top,
+                closeTo(buttonRect.bottom - paragraphRect.bottom, 0.001),
+              );
+              final p = tester.renderObject<RenderParagraph>(paragraphIn('td'));
+              expect(p.strutStyle?.forceStrutHeight, isTrue);
+              expect(
+                p.strutStyle?.leadingDistribution,
+                TextLeadingDistribution.even,
+              );
+              expect(p.strutStyle?.height, 22 / 14);
+              expect(p.didExceedMaxLines, isFalse);
+              expect((p.text as TextSpan).style!.fontFamily, style.fontFamily);
+              expect(
+                (p.text as TextSpan).style!.fontFamilyFallback,
+                style.fontFamilyFallback,
+              );
+              await tester.tap(find.byKey(const ValueKey('td')));
+              expect(taps, 1);
+              expect(tester.takeException(), isNull);
+            });
+          }
+        }
+      }
+    }
+    for (final td in [false, true]) {
+      for (final mode in [
+        'strut',
+        'height',
+        'multiline',
+        'rich',
+        'inherited',
+      ]) {
+        testWidgets('preserves ${td ? 'TText' : 'Text'} $mode', (tester) async {
+          const behavior = TextHeightBehavior(
+            applyHeightToFirstAscent: false,
+            applyHeightToLastDescent: false,
+          );
+          final label = mode == 'multiline' ? '按\n钮' : '按钮';
+          final strut = mode == 'strut'
+              ? const StrutStyle(fontSize: 14, height: 2)
+              : null;
+          final height = mode == 'height' ? behavior : null;
+          Widget text() => mode == 'rich'
+              ? (td
+                    ? const TText.rich(TextSpan(text: '按钮'), style: style)
+                    : const Text.rich(TextSpan(text: '按钮'), style: style))
+              : (td
+                    ? TText(
+                        label,
+                        style: style,
+                        strutStyle: strut,
+                        textHeightBehavior: height,
+                      )
+                    : Text(
+                        label,
+                        style: style,
+                        strutStyle: strut,
+                        textHeightBehavior: height,
+                      ));
+          Widget button(String key, Widget child) => TButton(
+            key: ValueKey(key),
+            size: TButtonSize.small,
+            onPressed: () {},
+            child: child,
+          );
+          Widget row = Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              button('wrapped', Builder(builder: (_) => text())),
+              button('direct', text()),
+            ],
+          );
+          if (mode == 'inherited') {
+            row = DefaultTextHeightBehavior(
+              textHeightBehavior: behavior,
+              child: row,
+            );
+          }
+          await tester.pumpWidget(host(row, 3));
+          await tester.pumpAndSettle();
+          expect(
+            tester.getSize(find.byKey(const ValueKey('direct'))),
+            tester.getSize(find.byKey(const ValueKey('wrapped'))),
+          );
+          expect(
+            baselineIn(tester, 'direct'),
+            closeTo(baselineIn(tester, 'wrapped'), 0.001),
+          );
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
+    for (final td in [false, true]) {
+      testWidgets(
+        'preserves ${td ? 'TText' : 'Text'} metadata and explicit scaler',
+        (tester) async {
+          const key = ValueKey('label-metadata');
+          const color = Color(0xffbb2222);
+          final child = td
+              ? const TText(
+                  '按钮',
+                  key: key,
+                  style: TextStyle(color: color),
+                  textScaler: TextScaler.linear(2),
+                  locale: Locale('ja'),
+                  textAlign: TextAlign.right,
+                  textDirection: TextDirection.rtl,
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
+                  textWidthBasis: TextWidthBasis.longestLine,
+                  semanticsLabel: 'custom announcement',
+                  semanticsIdentifier: 'label-id',
+                  selectionColor: Colors.lime,
+                )
+              : const Text(
+                  '按钮',
+                  key: key,
+                  style: TextStyle(color: color),
+                  textScaler: TextScaler.linear(2),
+                  locale: Locale('ja'),
+                  textAlign: TextAlign.right,
+                  textDirection: TextDirection.rtl,
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
+                  textWidthBasis: TextWidthBasis.longestLine,
+                  semanticsLabel: 'custom announcement',
+                  semanticsIdentifier: 'label-id',
+                  selectionColor: Colors.lime,
+                );
+          await tester.pumpWidget(
+            host(
+              TButton(
+                key: const ValueKey('td'),
+                size: TButtonSize.small,
+                onPressed: () {},
+                child: child,
+              ),
+              3,
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(find.byKey(key), findsOneWidget);
+          expect(tester.widget(find.byKey(key)).runtimeType, td ? TText : Text);
+          final rich = tester.widget<RichText>(paragraphIn('td'));
+          final p = tester.renderObject<RenderParagraph>(paragraphIn('td'));
+          expect(p.strutStyle?.forceStrutHeight, isTrue);
+          expect(p.textScaler.scale(14), 28);
+          expect(p.textAlign, TextAlign.right);
+          expect(p.textDirection, TextDirection.rtl);
+          expect(p.locale, const Locale('ja'));
+          expect(p.maxLines, 1);
+          expect(rich.softWrap, isFalse);
+          expect(rich.overflow, TextOverflow.ellipsis);
+          expect(rich.textWidthBasis, TextWidthBasis.longestLine);
+          expect(rich.selectionColor, Colors.lime);
+          expect(rich.text.style!.color, color);
+          final labelWidget = tester.widget(find.byKey(key));
+          expect(
+            td
+                ? (labelWidget as TText).semanticsLabel
+                : (labelWidget as Text).semanticsLabel,
+            'custom announcement',
+          );
+          if (td) {
+            expect(
+              tester.widget<TText>(find.byKey(key)).semanticsIdentifier,
+              'label-id',
+            );
+          } else {
+            expect(
+              tester.widget<Text>(find.byKey(key)).semanticsIdentifier,
+              'label-id',
+            );
+          }
+          expect(tester.getSize(find.byKey(const ValueKey('td'))).height, 54);
+          expect(tester.takeException(), isNull);
+        },
+      );
+
+      testWidgets(
+        'handles empty ${td ? 'TText' : 'Text'} without changing layout',
+        (tester) async {
+          Widget text() => td ? const TText('') : const Text('');
+          await tester.pumpWidget(
+            host(
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TButton(
+                    key: const ValueKey('direct'),
+                    size: TButtonSize.extraSmall,
+                    onPressed: () {},
+                    child: text(),
+                  ),
+                  TButton(
+                    key: const ValueKey('wrapped'),
+                    size: TButtonSize.extraSmall,
+                    onPressed: () {},
+                    child: Builder(builder: (_) => text()),
+                  ),
+                ],
+              ),
+              3,
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(
+            tester.getSize(find.byKey(const ValueKey('direct'))),
+            tester.getSize(find.byKey(const ValueKey('wrapped'))),
+          );
+          expect(tester.takeException(), isNull);
+        },
+      );
+
+      testWidgets('updates ${td ? 'TText' : 'Text'} strut font fallbacks', (
+        tester,
+      ) async {
+        for (final fallback in [
+          const ['ButtonMultilingualRegression'],
+          const ['ButtonMultilingualRegression', 'Roboto'],
+        ]) {
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: TThemeBuilder.light(
+                TThemeData.defaultData().copyWith(
+                  fontFamilyMap: {
+                    'fontFamily': FontFamily(
+                      fontFamily: 'ButtonAlignmentRegression',
+                      fallback: fallback,
+                    ),
+                  },
+                ),
+              ),
+              home: Scaffold(
+                body: TButton(
+                  key: const ValueKey('td'),
+                  size: TButtonSize.small,
+                  onPressed: () {},
+                  child: td ? const TText('按钮') : const Text('按钮'),
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          final p = tester.renderObject<RenderParagraph>(paragraphIn('td'));
+          expect(p.strutStyle?.fontFamilyFallback, fallback);
+          expect(p.size.height, 22);
+          expect(tester.takeException(), isNull);
+        }
+      });
+
+      for (final size in [TButtonSize.small, TButtonSize.extraSmall]) {
+        for (final scale in [1.0, 2.0, 3.0]) {
+          for (final label in ['按钮按钮按钮', 'かなA1かなA1']) {
+            testWidgets(
+              'automatic wrapping preserves size $td $size $scale $label',
+              (tester) async {
+                Widget text() => td ? TText(label) : Text(label);
+                Widget button(String key, Widget child) => SizedBox(
+                  width: 110,
+                  child: TButton(
+                    key: ValueKey(key),
+                    size: size,
+                    onPressed: () {},
+                    child: child,
+                  ),
+                );
+                await tester.pumpWidget(
+                  host(
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        button('direct', text()),
+                        button('wrapped', Builder(builder: (_) => text())),
+                      ],
+                    ),
+                    scale,
+                  ),
+                );
+                await tester.pumpAndSettle();
+                expect(
+                  tester.getSize(find.byKey(const ValueKey('direct'))),
+                  tester.getSize(find.byKey(const ValueKey('wrapped'))),
+                );
+                final p = tester.renderObject<RenderParagraph>(
+                  paragraphIn('direct'),
+                );
+                expect(p.didExceedMaxLines, isFalse);
+                expect(
+                  tester.getSize(paragraphIn('direct')),
+                  tester.getSize(paragraphIn('wrapped')),
+                );
+                expect(tester.takeException(), isNull);
+              },
+            );
+          }
+        }
+      }
+    }
+  });
 }

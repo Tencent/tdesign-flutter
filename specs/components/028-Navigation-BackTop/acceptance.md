@@ -29,7 +29,7 @@
 
 ## 1.0.1 backtop-completed 独立候选（2026-10-23）
 
-- 基线 develop `071efaba0111d868efe0b6a7ce55f6f784069a62`；分支 `rss1102/feat/backtop-completed-1.0.1`，直接基于基线，不依赖其他修复分支。只包含本组源码、已登记回归、生成 API 与 Spec；不纳入后续 API 兼容别名/废弃迁移。
+- 基线 develop `071efaba0111d868efe0b6a7ce55f6f784069a62`，直接基于基线，不依赖其他修复分支。只包含本组源码、已登记回归、生成 API 与 Spec；不纳入后续 API 兼容别名/废弃迁移。
 - macOS arm64；Flutter 3.32.0 / 3.47.7（官方 stable ref `abaf9c523780a608bd46686fd5e53740a07077f8` 与已安装高版本一致）。两 SDK 使用独立依赖解析、构建目录，分别离线解析组件包与 Example 的依赖。锁文件指纹保存在[验证数据](evidence/1.0.1-independent.json)。
 - 变更的生产源码、测试及生成 API 按排序路径/NUL/文件字节 SHA-256：`07f22f96192a3f014bf924cf7e971ec4bed9c43ac906e76b980949a9916220dd`；其相对基线的二进制 diff SHA-256：`f2ae5e9659ca290448790be2b62423ebcf462a0fa2f4f9c2e29e1199cc7dfba3`。双版本相关输入逐文件一致。验收文案和证据文件不纳入自引用指纹。
 - 每 SDK：本组 manifest 中 3 个组件文件共 68 项通过；1 个 Example 文件共 3 项通过；三份调度器自测 30 项通过。严格 analyze 零诊断；API 生成并检查 57 份；示例片段 --check 通过。未沿用旧总补丁计数。

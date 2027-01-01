@@ -12,11 +12,11 @@
 | belowTitleWidget | Widget? | - | NavBar 标题区域下方的 Widget。 该内容位于 `height` 所定义的内容高度内；内容较高时，调用方需要同步增大 `height`，避免挤压标题栏。 | 否 |
 | centerTitle | bool | true | 标题是否居中 | 否 |
 | flexibleSpace | Widget? | - | 固定背景 Widget。 位于导航栏内容下层；若 Theme 的背景色完全不透明，背景内容不会透出。 | 否 |
-| height | double | 48 | 高度；作为 `PreferredSizeWidget.preferredSize` 的唯一高度来源 | 否 |
+| height | double | 48 | 导航栏内容高度，默认 48，同时作为 preferredSize 的高度来源。 不随系统字号自动增长；文字较大时可通过该参数预留空间。 | 否 |
 | key | Key? | - | 组件标识，用于区分或保留组件状态。 | 否 |
 | leading | List&lt;TNavBarItem&gt;? | - | 左侧操作项（对齐 AppBar.leading） | 否 |
 | onBack | VoidCallback? | - | 默认返回按钮的点击事件。 仅在 `useDefaultBack` 为 true 时生效。提供该回调时，由调用方完全接管返回 行为；未提供时，默认返回按钮会执行 `Navigator.maybePop`。 | 否 |
-| title | Widget? | - | 标题控件。 文本标题可传入 `Text('标题')` 或 `TText('标题')`。 默认使用 NavBar 的标题字体和标题颜色，单行显示，超出时省略。 标题自身的显式文本样式优先；仅设置部分字段时，其余字段使用标题默认值。 复合标题内部可通过更近的 TTextThemeData 区分主副标题样式。 外层通用 TTextThemeData 的同名字段由本槽默认覆盖；需保持旧外观时显式指定。 | 否 |
+| title | Widget? | - | 标题控件。 文本标题可传入 `Text('标题')` 或 `TText('标题')`。 默认使用 NavBar 的标题字体和标题颜色，单行显示，横向超出时省略。 与 Flutter AppBar 一致，标题子树的继承字号最多放大至 1.34 倍，导航栏不自动增高。 标题自身的 textScaler 或内部 MediaQuery 可覆盖限制；需要时用已有 height 预留空间。 显式字体度量、段落配置及复合标题保留调用方控制。 标题自身的显式文本样式优先；仅设置部分字段时，其余字段使用标题默认值。 复合标题内部可通过更近的 TTextThemeData 区分主副标题样式。 外层通用 TTextThemeData 的同名字段由本槽默认覆盖；需保持旧外观时显式指定。 | 否 |
 | useBorderStyle | bool | false | 是否使用边框模式 | 否 |
 | useDefaultBack | bool | false | 是否使用默认的返回按钮，默认不显示 | 否 |
 | useSafeArea | bool | false | 是否避让顶部系统安全区。 默认为 false。仅当导航栏直接位于页面顶部且外层未处理安全区时开启。 开启后，安全区高度只计入实际渲染高度，不计入 `preferredSize`； `height` 始终表示导航栏内容高度。 | 否 |

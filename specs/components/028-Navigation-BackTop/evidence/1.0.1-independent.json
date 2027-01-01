@@ -1,6 +1,5 @@
 {
   "base": "071efaba0111d868efe0b6a7ce55f6f784069a62",
-  "branch": "rss1102/feat/backtop-completed-1.0.1",
   "code_test_api_files": [
     "tdesign-component/example/assets/api/back-top_api.md",
     "tdesign-component/lib/src/components/backtop/t_backtop.dart",
@@ -115,5 +114,6 @@
     "blocking_findings": [],
     "scope": "onCompleted 是唯一新增可选 API，用于表达旧 onPressed 无法保证的成功结果。旧 onPressed 不废弃，启用规则、无 Controller 即时通知与动画 Future 结束后通知不变。仅按完成时原 Controller/原位置/到顶/挂载状态判断；同帧、跨帧重绑及临时更换后恢复允许完成，完成时解绑/位置替换/中断/卸载拒绝。成功在旧回调副作用前记录，发送前重查身份；两项正式新增回归覆盖旧回调成功后解绑或替换位置。没有逐帧观察、历史计数、观察器或专用 Controller。"
   },
-  "visual": "Nonvisual logic/callback/lifecycle changes. No Golden update or device validation. No remote CI."
+  "visual": "Nonvisual logic/callback/lifecycle changes. No Golden update or device validation. No remote CI.",
+  "metadata_redaction_note": "Personal branch names, local preview origins and installation/probe paths are omitted or normalized. SDK versions, page routes, candidate/code/input/log hashes, results and verification boundaries retain their original meaning. This metadata edit does not rerun validation."
 }

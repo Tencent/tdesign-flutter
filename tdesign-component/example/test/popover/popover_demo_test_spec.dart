@@ -1,3 +1,4 @@
+import 'package:flutter_test/flutter_test.dart';
 import 'package:tdesign_flutter/tdesign_flutter.dart';
 import 'package:tdesign_flutter_example/page/popover/popover_page.dart';
 
@@ -28,3 +29,26 @@ const popoverDemoPageTestSpec = DemoPageTestSpec(
   componentType: TButton,
   expectedComponentCount: 21,
 );
+
+Future<void> openDemoPopover(WidgetTester tester, String label) async {
+  final trigger = find.widgetWithText(TButton, label);
+  final pageScrollable = find
+      .descendant(
+        of: find.byType(CustomScrollView),
+        matching: find.byType(Scrollable),
+      )
+      .first;
+  await tester.scrollUntilVisible(trigger, 240, scrollable: pageScrollable);
+  await tester.pumpAndSettle();
+  expect(trigger, findsOneWidget);
+
+  final triggerCenterY = tester.getRect(trigger).center.dy;
+  final distanceToCenter = triggerCenterY - 406;
+  if (distanceToCenter.abs() > 1) {
+    await tester.drag(pageScrollable, Offset(0, -distanceToCenter));
+    await tester.pumpAndSettle();
+  }
+
+  await tester.tap(trigger);
+  await tester.pumpAndSettle();
+}

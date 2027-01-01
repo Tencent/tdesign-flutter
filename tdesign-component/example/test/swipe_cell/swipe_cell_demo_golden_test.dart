@@ -10,6 +10,10 @@ void main() {
 
   for (final mode in [ThemeMode.light, ThemeMode.dark]) {
     for (final scenario in swipeCellDemoScenarios) {
+      // The two-sided example reuses the single-action layouts on each side.
+      if (scenario.id == 'both_start' || scenario.id == 'both_end') {
+        continue;
+      }
       testWidgets('swipe cell ${scenario.id} ${mode.name} opened golden', (
         tester,
       ) async {

@@ -215,7 +215,12 @@ void _registerContentOverrides(String name, Widget Function(Widget) build) {
         ),
       ),
     );
-    expect(rich, defaults);
+    // Rich text retains its paragraph policy; the plain slot now centers leading.
+    expect(rich.leadingDistribution, isNull);
+    expect(
+      rich.copyWith(leadingDistribution: defaults.leadingDistribution),
+      defaults,
+    );
     final span =
         tester.widget<RichText>(find.byType(RichText).last).text as TextSpan;
     expect(

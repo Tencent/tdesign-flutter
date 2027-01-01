@@ -1,6 +1,5 @@
 {
   "base": "071efaba0111d868efe0b6a7ce55f6f784069a62",
-  "branch": "rss1102/fix/noticebar-gesture-1.0.1",
   "code_test_api_files": [
     "tdesign-component/example/assets/api/notice-bar_api.md",
     "tdesign-component/lib/src/components/notice_bar/t_notice_bar.dart",
@@ -115,5 +114,6 @@
     ],
     "production_change": "Dartdoc only relative to cc8d6603a98b447f0feb7573fe293f031d97841a; executable source tokens unchanged."
   },
-  "visual": "Nonvisual logic/callback/lifecycle changes. No Golden update or device validation. No remote CI."
+  "visual": "Nonvisual logic/callback/lifecycle changes. No Golden update or device validation. No remote CI.",
+  "metadata_redaction_note": "Personal branch names, local preview origins and installation/probe paths are omitted or normalized. SDK versions, page routes, candidate/code/input/log hashes, results and verification boundaries retain their original meaning. This metadata edit does not rerun validation."
 }

@@ -7,6 +7,7 @@ import '../../theme/t_internal_material.dart';
 import '../../theme/t_theme.dart';
 import '../icon/t_icon.dart';
 import '../loading/t_loading_theme_data.dart';
+import '../text/t_text_label_slot.dart';
 import '../text/t_text_style_scope.dart';
 import 't_button_defaults.dart';
 import 't_button_resolve.dart';
@@ -33,6 +34,7 @@ class TButton extends StatefulWidget {
   /// 按钮内容，纯文案可使用 `Text('...')` 或 `TText('...')`。
   ///
   /// 内容文字默认使用按钮尺寸、配色与当前状态解析的文案样式。
+  /// 默认直接 Text/TText 共用原生均分行距策略，字号缩放保留原布局占位。
   /// Text/TText 的实例显式样式优先；仅设置部分字段时，其余字段使用按钮默认值。
   /// 内容内部可通过更近的 TTextThemeData 自行定制；其他调用方主题保持原有行为。
   /// 外层通用 TTextThemeData 的同名字段由本槽默认覆盖；需保持旧外观时显式指定。
@@ -200,7 +202,10 @@ class _TButtonState extends State<TButton> {
                 // Read after the native button theme is restored (or gradient
                 // Material is built), retaining its resolved state/animation.
                 style: DefaultTextStyle.of(context).style,
-                child: widget.child!,
+                child: TTextLabelSlot(
+                  preserveMetrics: widget.style?.textStyle != null,
+                  child: widget.child!,
+                ),
               ),
             ),
           ),

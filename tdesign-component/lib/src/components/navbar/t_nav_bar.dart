@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:tdesign_flutter_icons/tdesign_flutter_icons.dart' show TIcons;
 
 import '../../theme/t_colors.dart';
@@ -7,6 +8,7 @@ import '../../theme/t_fonts.dart';
 import '../../theme/t_internal_material.dart';
 import '../../theme/t_spacers.dart';
 import '../../theme/t_theme.dart';
+import '../text/t_text_label_slot.dart';
 import '../text/t_text_style_scope.dart';
 import 't_nav_bar_theme_data.dart';
 
@@ -29,7 +31,10 @@ class TNavBar extends StatelessWidget implements PreferredSizeWidget {
   /// 标题控件。
   ///
   /// 文本标题可传入 `Text('标题')` 或 `TText('标题')`。
-  /// 默认使用 NavBar 的标题字体和标题颜色，单行显示，超出时省略。
+  /// 默认使用 NavBar 的标题字体和标题颜色，单行显示，横向超出时省略。
+  /// 与 Flutter AppBar 一致，标题子树的继承字号最多放大至 1.34 倍，导航栏不自动增高。
+  /// 标题自身的 textScaler 或内部 MediaQuery 可覆盖限制；需要时用已有 height 预留空间。
+  /// 显式字体度量、段落配置及复合标题保留调用方控制。
   /// 标题自身的显式文本样式优先；仅设置部分字段时，其余字段使用标题默认值。
   /// 复合标题内部可通过更近的 TTextThemeData 区分主副标题样式。
   /// 外层通用 TTextThemeData 的同名字段由本槽默认覆盖；需保持旧外观时显式指定。
@@ -64,7 +69,8 @@ class TNavBar extends StatelessWidget implements PreferredSizeWidget {
   /// 位于导航栏内容下层；若 Theme 的背景色完全不透明，背景内容不会透出。
   final Widget? flexibleSpace;
 
-  /// 高度；作为 [PreferredSizeWidget.preferredSize] 的唯一高度来源
+  /// 导航栏内容高度，默认 48，同时作为 preferredSize 的高度来源。
+  /// 不随系统字号自动增长；文字较大时可通过该参数预留空间。
   final double height;
 
   /// 是否使用边框模式
@@ -94,8 +100,6 @@ class TNavBar extends StatelessWidget implements PreferredSizeWidget {
 
   Color _effectiveBackgroundColor(BuildContext context) =>
       _themeData(context).backgroundColor ?? context.tTheme.bgColorContainer;
-
-  double get _effectiveHeight => preferredSize.height;
 
   EdgeInsetsGeometry _effectivePadding(BuildContext context) =>
       _themeData(context).padding ??
@@ -221,11 +225,21 @@ class TNavBar extends StatelessWidget implements PreferredSizeWidget {
   }
 
   Widget _getTitleWidget(BuildContext context) {
-    return TTextStyleScope(
-      style: _getTitleStyle(context),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      child: title ?? const SizedBox.shrink(),
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.34,
+      child: ClipRect(
+        child: OverflowBox(
+          fit: OverflowBoxFit.deferToChild,
+          minHeight: 0,
+          maxHeight: double.infinity,
+          child: TTextStyleScope(
+            style: _getTitleStyle(context),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            child: TTextLabelSlot(child: title ?? const SizedBox.shrink()),
+          ),
+        ),
+      ),
     );
   }
 
@@ -260,7 +274,8 @@ class TNavBar extends StatelessWidget implements PreferredSizeWidget {
     final paddingTop = useSafeArea ? MediaQuery.paddingOf(context).top : 0.0;
     var effectivePadding = _effectivePadding(context);
     Widget appBar = Container(
-      height: _effectiveHeight + paddingTop,
+      clipBehavior: Clip.hardEdge,
+      height: height + paddingTop,
       padding: effectivePadding.add(EdgeInsets.only(top: paddingTop)),
       decoration: BoxDecoration(
         color: effectiveBackgroundColor,

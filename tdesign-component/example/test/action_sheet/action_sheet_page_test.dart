@@ -371,6 +371,12 @@ void main() {
           .first,
     );
     expect(scrollable.position.maxScrollExtent, 25);
+    await tester.drag(
+      find.byType(TActionSheetGrid<String>),
+      const Offset(-100, 0),
+    );
+    await tester.pumpAndSettle();
+    expect(scrollable.position.pixels, scrollable.position.maxScrollExtent);
     expect(tester.takeException(), isNull);
   });
 

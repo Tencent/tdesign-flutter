@@ -44,7 +44,7 @@
 | overlay | TOverlayConfig? | - | 蒙层行为配置（可见遮罩、拦截点击等）。 | 否 |
 | placement | TToastPlacement | TToastPlacement.middle | Toast 展示位置。 | 否 |
 | backgroundColor | Color? | - | Toast 背景色。 | 否 |
-| maxLines | int? | - | 文案最大行数。 | 否 |
+| maxLines | int? | - | 文案最大行数，默认 1 行。 | 否 |
 | textStyle | TextStyle? | - | Toast 文案样式。 | 否 |
 | iconSize | double? | - | 图标尺寸。 | 否 |
 | iconColor | Color? | - | 图标颜色。 | 否 |
@@ -75,7 +75,7 @@
 | overlay | TOverlayConfig? | - | 蒙层行为配置（可见遮罩、拦截点击等）。 | 否 |
 | placement | TToastPlacement | TToastPlacement.middle | Toast 展示位置。 | 否 |
 | backgroundColor | Color? | - | Toast 背景色。 | 否 |
-| maxLines | int? | - | 文案最大行数。 | 否 |
+| maxLines | int? | - | 文案最大行数，默认 1 行。 | 否 |
 | textStyle | TextStyle? | - | Toast 文案样式。 | 否 |
 | iconSize | double? | - | 图标尺寸。 | 否 |
 | iconColor | Color? | - | 图标颜色。 | 否 |
@@ -154,7 +154,7 @@
 | overlay | TOverlayConfig? | - | 蒙层行为配置（可见遮罩、拦截点击等）。 | 否 |
 | placement | TToastPlacement | TToastPlacement.middle | Toast 展示位置。 | 否 |
 | backgroundColor | Color? | - | Toast 背景色。 | 否 |
-| maxLines | int? | - | 文案最大行数。 | 否 |
+| maxLines | int? | - | 文案最大行数，默认 1 行。 | 否 |
 | textStyle | TextStyle? | - | Toast 文案样式。 | 否 |
 | iconSize | double? | - | 图标尺寸。 | 否 |
 | iconColor | Color? | - | 图标颜色。 | 否 |
@@ -213,7 +213,7 @@
 | overlay | TOverlayConfig? | - | 蒙层行为配置（可见遮罩、拦截点击等）。 | 否 |
 | placement | TToastPlacement | TToastPlacement.middle | Toast 展示位置。 | 否 |
 | backgroundColor | Color? | - | Toast 背景色。 | 否 |
-| maxLines | int? | - | 文案最大行数。 | 否 |
+| maxLines | int? | - | 文案最大行数，默认 1 行。 | 否 |
 | textStyle | TextStyle? | - | Toast 文案样式。 | 否 |
 | iconSize | double? | - | 图标尺寸。 | 否 |
 | iconColor | Color? | - | 图标颜色。 | 否 |

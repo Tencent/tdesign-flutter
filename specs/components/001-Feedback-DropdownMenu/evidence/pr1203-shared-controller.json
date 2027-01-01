@@ -107,11 +107,12 @@
     "negative_control": "flutter test --no-pub test/components/dropdown_menu/t_dropdown_menu_test.dart --plain-name \"shared controller callback isolation\" --reporter expanded"
   },
   "environment_note": "SDKs resolved sequentially with separate saved locks/LCOV; initial 3.47.7 shader cache decode failure resolved by removing local build and .dart_tool/flutter_build before final passing run. No source or assertion change for that retry.",
-  "raw_artifacts": "artifacts/pr1203-review/ under local checkout; not shipped as specs attachments",
+  "raw_artifacts": "Historical local logs are not distributed as repository attachments; recorded hashes are historical identifiers.",
   "not_verified": [
     "remote final-head CI",
     "device behavior",
     "Golden pixels",
     "automatic migration of an open panel between shared owners"
-  ]
+  ],
+  "metadata_redaction_note": "Personal branch names and local installation/artifact locations omitted or normalized. Historical SDKs, candidate/code/input/log hashes, commands arguments, results and verification boundaries remain unchanged; this edit does not rerun validation."
 }

@@ -1,6 +1,5 @@
 {
   "base": "071efaba0111d868efe0b6a7ce55f6f784069a62",
-  "branch": "rss1102/fix/controller-binding-1.0.1",
   "code_test_api_files": [
     "tdesign-component/lib/src/components/dropdown_menu/t_dropdown_menu.dart",
     "tdesign-component/lib/src/components/form/t_form.dart",
@@ -218,5 +217,6 @@
     "blocking_findings": [],
     "scope": "核对 Form/SwipeCell 先校验新绑定再释放旧绑定，替换失败及重复无效替换后保留实际绑定，卸载按实际对象清理。Swiper 保留 StateError 和单目标限制，Refresh/Dropdown 保留后绑定覆盖规则，旧 owner 不清理新 owner。未新增绑定限制或改变异常类型；既有 bind/unbind 签名保留。"
   },
-  "visual": "Nonvisual logic/callback/lifecycle changes. No Golden update or device validation. No remote CI."
+  "visual": "Nonvisual logic/callback/lifecycle changes. No Golden update or device validation. No remote CI.",
+  "metadata_redaction_note": "Personal branch names and local installation/artifact locations omitted or normalized. Historical SDKs, candidate/code/input/log hashes, commands arguments, results and verification boundaries remain unchanged; this edit does not rerun validation."
 }

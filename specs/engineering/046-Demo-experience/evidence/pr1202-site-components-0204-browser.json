@@ -14,43 +14,43 @@
   "theme": {
     "initial": {
       "device": "mobile",
-      "iframe": "http://127.0.0.1:19210/flutter/example/#button",
+      "iframe": "/flutter/example/#button",
       "mode": "dark",
       "radius": "6px"
     },
     "adjusted": {
       "device": "mobile",
-      "iframe": "http://127.0.0.1:19210/flutter/example/#button",
+      "iframe": "/flutter/example/#button",
       "mode": "dark",
       "radius": "4px"
     },
     "reset": {
       "device": "mobile",
-      "iframe": "http://127.0.0.1:19210/flutter/example/#button",
+      "iframe": "/flutter/example/#button",
       "mode": "dark",
       "radius": "6px"
     },
     "light": {
       "device": "mobile",
-      "iframe": "http://127.0.0.1:19210/flutter/example/#button",
+      "iframe": "/flutter/example/#button",
       "mode": "light",
       "radius": "6px"
     },
     "dark": {
       "device": "mobile",
-      "iframe": "http://127.0.0.1:19210/flutter/example/#button",
+      "iframe": "/flutter/example/#button",
       "mode": "dark",
       "radius": "6px"
     },
     "divider": {
       "device": "mobile",
-      "iframe": "http://127.0.0.1:19210/flutter/example/#divider",
+      "iframe": "/flutter/example/#divider",
       "mode": "dark",
       "radius": "6px"
     },
     "buttonReturn": {
       "device": "mobile",
-      "iframe": "http://127.0.0.1:19210/flutter/example/#button",
+      "iframe": "/flutter/example/#button",
       "mode": "dark",
       "radius": "6px"
     }
@@ -64,7 +64,7 @@
     "repeatedHash": {
       "open": true,
       "top": 0,
-      "url": "http://127.0.0.1:19211/flutter/migration-1-0#migration-legacy-types"
+      "url": "/flutter/migration-1-0#migration-legacy-types"
     },
     "ordinary": {
       "anchorTop": 0,
@@ -77,35 +77,35 @@
       "folds": [
         true
       ],
-      "url": "http://127.0.0.1:19211/flutter/migration-1-0",
+      "url": "/flutter/migration-1-0",
       "y": 27966.5
     },
     "B": {
       "folds": [
         false
       ],
-      "url": "http://127.0.0.1:19211/flutter/migration-1-0",
+      "url": "/flutter/migration-1-0",
       "y": 720
     },
     "backA": {
       "folds": [
         true
       ],
-      "url": "http://127.0.0.1:19211/flutter/migration-1-0",
+      "url": "/flutter/migration-1-0",
       "y": 27966.5
     },
     "backB": {
       "folds": [
         false
       ],
-      "url": "http://127.0.0.1:19211/flutter/migration-1-0",
+      "url": "/flutter/migration-1-0",
       "y": 720
     },
     "forwardB": {
       "folds": [
         false
       ],
-      "url": "http://127.0.0.1:19211/flutter/migration-1-0",
+      "url": "/flutter/migration-1-0",
       "y": 720
     },
     "matches": {
@@ -157,5 +157,6 @@
       "https://tdesign-site-services.surge.sh/notice.json",
       "https://tdesign-site-services.surge.sh/components-notice.json"
     ]
-  }
+  },
+  "metadata_redaction_note": "Personal branch names, local preview origins and installation/probe paths are omitted or normalized. SDK versions, page routes, candidate/code/input/log hashes, results and verification boundaries retain their original meaning. This metadata edit does not rerun validation."
 }

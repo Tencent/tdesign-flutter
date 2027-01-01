@@ -12,7 +12,7 @@ void main() {
     expectedTexts: ['01 组件类型', '02 组件状态', '03 组件样式'],
     componentType: TButton,
   );
-  registerDemoPageTests(spec);
+  registerDemoGoldenTests(spec);
 
   for (final mode in [ThemeMode.light, ThemeMode.dark]) {
     testWidgets('button ${mode.name} pressed golden', (tester) async {

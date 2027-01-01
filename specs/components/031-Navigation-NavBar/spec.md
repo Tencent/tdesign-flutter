@@ -115,3 +115,9 @@ NavBar 需要同时对照新版 Figma 的 H5/Flutter 专属移动画板、小程
 验收标准描述应满足的行为，不表示已执行或通过；执行范围与证据见 [acceptance.md](./acceptance.md)，剩余事项只在 [tasks.md](./tasks.md) 维护。
 
 跨组件配置职责见 [Theme 契约](../../engineering/048-Theme-configuration-contracts/spec.md)，视觉方法见 [Golden 规范](../../engineering/044-Testing-golden-regression/spec.md)。
+
+## 默认文字布局
+
+导航栏保持默认 48 dp 内容高度，现有 height 是 preferredSize 的唯一高度来源。标题子树按 Flutter AppBar 策略将继承缩放上限设为 1.34 倍；正文与操作区不继承此限制。标题自身的 textScaler 或内部 MediaQuery 可覆盖限制，更大的自定义内容通过既有 height 预留空间。标题行框居中，超宽默认单行省略，绘制不覆盖正文。默认标题缩放规则变化须按 breaking 评估，不能仅凭未新增参数认定为 patch。
+
+不新增公开 API，现有构造参数保持不变。显式排版及自定义内容保留调用方控制。

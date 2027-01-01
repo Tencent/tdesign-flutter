@@ -28,7 +28,7 @@
         {
           "name": "sdk",
           "command": [
-            "/Users/rs/fvm/versions/3.32.0/bin/flutter",
+            "flutter",
             "--version"
           ],
           "exit_code": 0,
@@ -37,7 +37,7 @@
         {
           "name": "components",
           "command": [
-            "/Users/rs/fvm/versions/3.32.0/bin/flutter",
+            "flutter",
             "test",
             "--no-pub",
             "--coverage",
@@ -58,7 +58,7 @@
         {
           "name": "analyze",
           "command": [
-            "/Users/rs/fvm/versions/3.32.0/bin/flutter",
+            "flutter",
             "analyze",
             "--no-pub",
             "--fatal-infos"
@@ -69,7 +69,7 @@
         {
           "name": "coverage-dropdown_menu",
           "command": [
-            "/Users/rs/fvm/versions/3.32.0/bin/dart",
+            "dart",
             "run",
             "tool/check_component_coverage.dart",
             "dropdown_menu"
@@ -80,7 +80,7 @@
         {
           "name": "coverage-form",
           "command": [
-            "/Users/rs/fvm/versions/3.32.0/bin/dart",
+            "dart",
             "run",
             "tool/check_component_coverage.dart",
             "form"
@@ -91,7 +91,7 @@
         {
           "name": "coverage-refresh",
           "command": [
-            "/Users/rs/fvm/versions/3.32.0/bin/dart",
+            "dart",
             "run",
             "tool/check_component_coverage.dart",
             "refresh"
@@ -102,7 +102,7 @@
         {
           "name": "coverage-swipe_cell",
           "command": [
-            "/Users/rs/fvm/versions/3.32.0/bin/dart",
+            "dart",
             "run",
             "tool/check_component_coverage.dart",
             "swipe_cell"
@@ -113,7 +113,7 @@
         {
           "name": "coverage-swiper",
           "command": [
-            "/Users/rs/fvm/versions/3.32.0/bin/dart",
+            "dart",
             "run",
             "tool/check_component_coverage.dart",
             "swiper"
@@ -137,7 +137,7 @@
         {
           "name": "sdk",
           "command": [
-            "/Users/rs/fvm/versions/3.47.7/bin/flutter",
+            "flutter",
             "--version"
           ],
           "exit_code": 0,
@@ -146,7 +146,7 @@
         {
           "name": "components",
           "command": [
-            "/Users/rs/fvm/versions/3.47.7/bin/flutter",
+            "flutter",
             "test",
             "--no-pub",
             "--coverage",
@@ -167,7 +167,7 @@
         {
           "name": "analyze",
           "command": [
-            "/Users/rs/fvm/versions/3.47.7/bin/flutter",
+            "flutter",
             "analyze",
             "--no-pub",
             "--fatal-infos"
@@ -178,7 +178,7 @@
         {
           "name": "coverage-dropdown_menu",
           "command": [
-            "/Users/rs/fvm/versions/3.47.7/bin/dart",
+            "dart",
             "run",
             "tool/check_component_coverage.dart",
             "dropdown_menu"
@@ -189,7 +189,7 @@
         {
           "name": "coverage-form",
           "command": [
-            "/Users/rs/fvm/versions/3.47.7/bin/dart",
+            "dart",
             "run",
             "tool/check_component_coverage.dart",
             "form"
@@ -200,7 +200,7 @@
         {
           "name": "coverage-refresh",
           "command": [
-            "/Users/rs/fvm/versions/3.47.7/bin/dart",
+            "dart",
             "run",
             "tool/check_component_coverage.dart",
             "refresh"
@@ -211,7 +211,7 @@
         {
           "name": "coverage-swipe_cell",
           "command": [
-            "/Users/rs/fvm/versions/3.47.7/bin/dart",
+            "dart",
             "run",
             "tool/check_component_coverage.dart",
             "swipe_cell"
@@ -222,7 +222,7 @@
         {
           "name": "coverage-swiper",
           "command": [
-            "/Users/rs/fvm/versions/3.47.7/bin/dart",
+            "dart",
             "run",
             "tool/check_component_coverage.dart",
             "swiper"
@@ -240,5 +240,6 @@
         "swiper": "swiper matched files:\n  - lib/src/components/swiper/t_swiper.dart\n  - lib/src/components/swiper/t_swiper_types.dart\n  - lib/src/components/swiper/t_swiper_theme_data.dart\nswiper production LH/LF = 534/550 = 97.09%"
       }
     }
-  }
+  },
+  "metadata_redaction_note": "Personal branch names and local installation/artifact locations omitted or normalized. Historical SDKs, candidate/code/input/log hashes, commands arguments, results and verification boundaries remain unchanged; this edit does not rerun validation."
 }

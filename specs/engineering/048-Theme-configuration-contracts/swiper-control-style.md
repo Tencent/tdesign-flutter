@@ -58,4 +58,4 @@ TSwiperThemeData(
 - 自定义图标、backgroundBuilder、foregroundBuilder 均读取原调用方 Theme，自定义 Icon.size 优先。真实点击、键盘 Enter、Controller/回调、终点禁用及原生 Tooltip/焦点路径保留。
 - 最终 review：本轮未发现阻塞问题。删除 controlIconSize 是明确的编译期 breaking change；原先被错误合并屏蔽的显式样式现在生效。单端缺省颜色/固定尺寸采用文档明确的离散配置切换；最大尺寸无限轴保持无限。有效默认值由 TD 收口，不依赖 Material 默认视觉。
 
-日志位于 `/private/tmp/td1157-swiper-*.log`，逐图对比：`http://127.0.0.1:8765/swiper-control-style/index.html`。
+原日志和逐图对比临时页面未作为仓库附件保存；原候选、验收结论及对应 Golden 保留。
